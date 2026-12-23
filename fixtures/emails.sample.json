@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fake-mail-001",
+    "threadId": "fake-thread-001",
+    "from": "Unstop Notifications <notifications@unstop.example>",
+    "to": "student@example.com",
+    "subject": "Unstop | National AI Hackathon 2027 - registrations open",
+    "body": "Hi Priyanshu,\n\nA new opportunity matches your profile.\n\nOpportunity: National AI Hackathon 2027\nOrganizer: Future Builders Forum\nDeadline: 2027-01-15T18:00:00+05:30\nApply: https://unstop.example/hackathons/national-ai-2027\n\nBuild an AI project in 36 hours. Teams of 1 to 4 students.\n\nManage alerts: https://unstop.example/settings\n",
+    "receivedAt": "2026-12-24T06:10:00.000Z",
+    "source": "fake"
+  },
+  {
+    "id": "fake-mail-002",
+    "threadId": "fake-thread-002",
+    "from": "Unstop Notifications <notifications@unstop.example>",
+    "to": "student@example.com",
+    "subject": "Reminder: National Case Cup 2027 closes in 2 days",
+    "body": "Hi Priyanshu,\n\nThis is a reminder that your saved opportunity is closing soon.\n\nOpportunity: National Case Cup 2027\nOrganizer: Case Circle India\nDeadline: 2026-12-26T23:59:00+05:30\nApply: https://unstop.example/competitions/national-case-cup-2027\n\nSolve a real business case with a team of up to 3 students.\n",
+    "receivedAt": "2026-12-24T06:20:00.000Z",
+    "source": "fake"
+  },
+  {
+    "id": "fake-mail-003",
+    "threadId": "fake-thread-003",
+    "from": "Talent Team <talent@acme-labs.example>",
+    "to": "student@example.com",
+    "subject": "Software Engineering Intern role at Acme Labs",
+    "body": "Hi Priyanshu,\n\nWe are hiring a Software Engineering Intern for summer 2027 in Bengaluru.\n\nRole: Software Engineering Intern\nCompany: Acme Labs\nDeadline: 2027-01-20\nApply: https://careers.acme-labs.example/jobs/se-intern\n\nPlease reply if you have questions about the process.\n\nThanks,\nTalent Team\n",
+    "receivedAt": "2026-12-24T06:30:00.000Z",
+    "source": "fake"
+  },
+  {
+    "id": "fake-mail-004",
+    "threadId": "fake-thread-004",
+    "from": "Campus Weekly <digest@campus-weekly.example>",
+    "to": "student@example.com",
+    "subject": "This week: study tips and a sale on notebooks",
+    "body": "Weekly digest with study tips, a stationery sale and a webinar. Unsubscribe here: https://campus-weekly.example/unsubscribe. No deadlines this week.\n",
+    "receivedAt": "2026-12-24T06:40:00.000Z",
+    "source": "fake"
+  },
+  {
+    "id": "fake-mail-005",
+    "threadId": "fake-thread-005",
+    "from": "Prof. Meera Rao <meera.rao@college.example>",
+    "to": "student@example.com",
+    "subject": "Interview slot tomorrow at 3 PM",
+    "body": "Hi Priyanshu,\n\nYour placement interview is scheduled for tomorrow at 3 PM in room B-204. Please confirm that this slot works, and bring a printed resume.\n\nThanks,\nMeera\n",
+    "receivedAt": "2026-12-24T06:50:00.000Z",
+    "source": "fake"
+  }
+]

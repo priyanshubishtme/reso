@@ -1,0 +1,74 @@
+{
+  "entries": [
+    {
+      "keywords": ["national ai hackathon 2027", "national ai hackathon"],
+      "results": [
+        {
+          "title": "National AI Hackathon 2027 - official page (sample)",
+          "url": "https://unstop.example/hackathons/national-ai-2027",
+          "snippet": "Sample fixture: a 36-hour AI hackathon for students in teams of 1 to 4."
+        },
+        {
+          "title": "Student AI project gallery 2026 (sample)",
+          "url": "https://news.example.org/student-ai-projects-2026",
+          "snippet": "Sample fixture: common AI projects built at student hackathons."
+        }
+      ],
+      "sampleCompetitors": [
+        "AI study assistant (sample project)",
+        "Resume screening chatbot (sample project)",
+        "Event reminder bot (sample project)"
+      ],
+      "sampleGaps": [
+        "Few sample projects show sources for their claims",
+        "Most sample projects do not track deadlines across email and portals"
+      ]
+    },
+    {
+      "keywords": ["national case cup 2027", "national case cup"],
+      "results": [
+        {
+          "title": "National Case Cup 2027 - case pack (sample)",
+          "url": "https://unstop.example/competitions/national-case-cup-2027",
+          "snippet": "Sample fixture: a business case competition for teams of up to 3 students."
+        },
+        {
+          "title": "Case competition prep notes (sample)",
+          "url": "https://notes.example.org/case-competition-prep",
+          "snippet": "Sample fixture: how students prepare case decks and presentations."
+        }
+      ],
+      "sampleCompetitors": [
+        "Case prep slide templates (sample)",
+        "Campus consulting club sessions (sample)"
+      ],
+      "sampleGaps": [
+        "Few sample resources cover eligibility checks for small teams",
+        "Sample prep notes do not include source links for market claims"
+      ]
+    },
+    {
+      "keywords": ["software engineering intern", "acme labs"],
+      "results": [
+        {
+          "title": "Acme Labs careers - engineering internships (sample)",
+          "url": "https://careers.acme-labs.example/internships",
+          "snippet": "Sample fixture: summer internship listings and application steps."
+        },
+        {
+          "title": "Interview guide for internship candidates (sample)",
+          "url": "https://guide.example.org/internship-interviews",
+          "snippet": "Sample fixture: common coding and behavioural interview rounds."
+        }
+      ],
+      "sampleCompetitors": [
+        "Campus placement portal (sample)",
+        "Referral groups on chat apps (sample)"
+      ],
+      "sampleGaps": [
+        "Sample listings do not say how many students are shortlisted",
+        "Sample guides do not explain the relocation or joining date rules"
+      ]
+    }
+  ]
+}

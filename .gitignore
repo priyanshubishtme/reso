@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+data/
+reports/
+coverage/
+.omega/
+.freebuff/
+*.log
+.DS_Store
+Thumbs.db

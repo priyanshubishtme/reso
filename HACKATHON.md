@@ -68,7 +68,8 @@ node src/cli.ts night-shift --source fake --hours 6 --interval 15 --dry-run --qu
 - Log files: `runs/night-shift-2026-12-24T04-14-22Z.log` and `.jsonl` (sanitized: no
   mail bodies, subjects, addresses or tokens).
 - The run is complete only when the log contains `night_shift.end` with
-  `durationMinutes=360` (around 10:14 UTC). Until then the log is partial.
+  `durationMinutes=360`: **2026-12-24 at 10:14 UTC = 15:44 IST**. Until then the log
+  is partial.
 - Commit the complete log only (not `data/` or `.env`):
 
 ```bash

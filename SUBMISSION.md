@@ -80,7 +80,8 @@ node src/cli.ts night-shift --source fake --hours 6 --interval 15 --dry-run --qu
   `runs/night-shift-2026-12-24T04-14-22Z.log` and `.jsonl`.
 - The log holds timestamps, counts, ids and verdicts only. No mail text or addresses.
 - The run is complete only when the log contains `night_shift.end` with
-  `durationMinutes=360` (around 10:14 UTC). Do not commit it before that line exists.
+  `durationMinutes=360`: **2026-12-24 at 10:14 UTC = 15:44 IST**. Do not call it a
+  6-hour log before that line exists.
 - The Agent team is the same code as the browser desk. The sample inbox is used because
   no Gmail keys are in this build environment. With Gmail keys set, run instead:
 

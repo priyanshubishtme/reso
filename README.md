@@ -17,6 +17,7 @@ owner can do (6-hour run, demo video, social posts, feedback form).
 
 - Product requirements: [PRD.md](PRD.md)
 - Phase 0 research and build/skip verdict: [RESEARCH.md](RESEARCH.md)
+- Landing page for the demo video: [`site/index.html`](site/index.html) (see [Landing page (UI)](#landing-page-ui))
 
 ## How the team works
 
@@ -110,6 +111,7 @@ node src/cli.ts baseline 45    # replace 45 with your current minutes per day on
 | `node src/cli.ts baseline <minutes>` | Store your daily mail time baseline |
 | `npm test` / `npm run typecheck` / `npm run check` | Offline tests, TypeScript check |
 | `npm run crash-test` | Pull-the-plug test (SIGKILL during a job, then resume) |
+| `npm run site` | Serve the landing page at `http://127.0.0.1:4173/` (use `SITE_PORT` to change the port) |
 
 Common flags: `--data-dir`, `--runs-dir`, `--reports-dir`, `--run-id`, `--quiet`,
 `--model <vendor:model>`, `--hang-agent <triage|researcher|writer|reporter>` (demo/test
@@ -118,6 +120,35 @@ only), `--dry-run` (never call Telegram even if configured).
 The morning report is due at `DIGEST_HOUR` (local hour, default 8). `--once` forces it
 immediately. In a long run, the next cycle after `DIGEST_HOUR` delivers that day's
 report once.
+
+## Landing page (UI)
+
+The finished landing page is a single file: [`site/index.html`](site/index.html). It
+uses the three visual references for this project: the Nomi-style hero (large headline,
+speech bubble, primary button and proof line), the Metricra-style airplane crew, and the
+Nova-style paper grid with the three.js robot.
+
+![Opportunity Desk landing page, intro section](docs/site-intro.png)
+
+| Section | What is on it |
+| --- | --- |
+| Intro | Paper grid, typing prompt, feature list, speech bubble, CTA row and proof line, and the three.js ceramic robot on its pedestal |
+| Crew | Airplane with six cabin windows: Collector, Triage, Researcher, Writer, Reporter and You. Click a window or use the arrow keys. The card shows that agent's job, Omega step and fixture output. It auto-tours until you pick a window. |
+| Gate | Arrow-switched safety rules. The robot face changes to a check mark, and each rule links to the matching section of this README. |
+
+![Crew section](docs/site-crew.png)
+![Gate section](docs/site-gate.png)
+
+- Plain HTML, CSS and vanilla JS. No framework, no build step. IBM Plex Mono
+  (300/400/500) and Schibsted Grotesk are embedded as base64 in the one file.
+- three.js 0.160.0 loads through an import map from unpkg. If the CDN or WebGL is not
+  available, the text and controls still work; only the 3D robot is missing.
+- Run `npm run site` and open <http://127.0.0.1:4173/>. You can also open
+  `site/index.html` directly, but a local server is more reliable for module imports.
+- The numbers on the page come from the offline fixture run (`npm run demo`): 5 mails,
+  2 urgent, 2 opportunity, 1 ignore, 3 researched, 4 drafts pending, 0 sent.
+- Motion respects `prefers-reduced-motion`. Checked at 1440x900 desktop and 390x844
+  mobile: no horizontal overflow, all buttons and arrow keys work.
 
 ## Pull-the-plug test (crash safety)
 
@@ -280,6 +311,9 @@ src/
   night-shift.ts   DeskSession: collect, process, digest, approvals, loop
   cli.ts           command line
 scripts/crash-test.mjs   pull-the-plug test
+scripts/serve-site.mjs   local static server for the landing page (npm run site)
+site/index.html    single-file landing page (no build step)
+docs/              landing page screenshots used in this README
 fixtures/          fake emails and fake search results (.example domains only)
 tests/             41 offline tests (node:test)
 runs/              timestamped sanitized logs kept for the hackathon

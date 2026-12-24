@@ -25,6 +25,7 @@ Nothing below claims a step is done unless it was done and checked.
 | Telegram approval flow (Approve / Edit / Reject) | Implemented, tested with fake transport; live not tested | `src/approvals.ts`, `src/telegram.ts`; needs your bot token and chat id |
 | Researcher agent with sources and build/skip verdict | Implemented, verified on fixtures; live search not tested | `src/search.ts`, `src/workflow/tools.ts`; add `TAVILY_API_KEY` for live search |
 | Timestamped logs in `runs/`, no private mail | Done | logger whitelist + redaction; tests check sample bodies never appear |
+| Landing page (hero, airplane crew, safety gate) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/index.html`, `docs/site-*.png`; run `npm run site` |
 
 ## What the owner must still do (required for judging)
 
@@ -86,8 +87,10 @@ git push
 
 Suggested shot list:
 
-1. (0:00-0:30) Show the repo, README and SonarQube Cloud passing gate; mention Tirion
-   built/reviewed parts of the code.
+1. (0:00-0:30) Open the landing page (`npm run site`, http://127.0.0.1:4173/): scroll
+   the hero, open the crew airplane (click a window) and the safety gate. Then show the
+   repo, README and SonarQube Cloud passing gate; mention Tirion built/reviewed parts
+   of the code.
 2. (0:30-1:10) `npm run demo`: show the timestamped log, `npm run status` (deadlines and
    build/skip verdicts) and the morning report with honest limits.
 3. (1:10-1:50) `npm run crash-test`: show the real SIGKILL, the saved checkpoint, the
@@ -119,4 +122,7 @@ what was not tested live.
 - The project was not built with the Tirion CLI in this environment and was not yet
   imported into SonarQube Cloud. Both steps are required for judging; do them before
   submitting.
+- The landing page was checked in Chromium (preview panel and headless Edge) at
+  1440x900 and 390x844, not in Firefox or Safari. The 3D robot loads three.js from
+  unpkg, so it needs internet; the text and controls work without it.
 - V2 and V3 PRD features are not built.

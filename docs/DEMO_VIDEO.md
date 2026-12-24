@@ -1,5 +1,20 @@
 # Demo video script - 3 minutes or less
 
+## Recorded draft
+
+`docs/demo/opportunity-desk-demo.mp4` is a recorded 2:00 draft (1280x720, 24 fps,
+captioned, no audio). It was built from real screenshots of the running website:
+title, landing page (crew + gate), live desk (Run the desk, inbox, research, approve,
+edit, reject, morning report, setup), then cards with the real output of
+`npm run crash-test`, `npm run demo`/`npm run status` and the running 6-hour run log.
+It ends with an honest closing card: Omega was used; Tirion was not used for this build;
+live Gmail, Telegram and paid model calls were not tested.
+
+The draft has no Tirion clip. Add one if the rules require it (see below), then
+re-record or append it.
+
+## Shot list (for a manual recording with audio)
+
 Record at 1080p with a screen recorder (Xbox Game Bar `Win+G`, OBS, or your phone).
 Before you record:
 

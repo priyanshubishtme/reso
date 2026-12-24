@@ -14,7 +14,7 @@ Nothing here is marked done unless it was done and checked.
 | Public GitHub repo with README | Ready | https://github.com/priyanshubishtme/reso - README explains the agents and how to run them |
 | SonarQube Cloud project link, quality gate passing on `main` | **Owner step** (~2 min) | Import the repo at https://sonar.sonarcloud.io/ ; config is in `sonar-project.properties`; see section 4 below |
 | Run log of at least 6 hours unattended | **Real run started** | `runs/night-shift-2026-12-24T04-14-22Z.log` and `.jsonl` are written by a real 6-hour run started at 2026-12-24T04:14:22Z. The run ends 6 hours later. Commit the log when the run is complete (section 5) |
-| Demo video, 3 minutes or less | Script ready | `docs/DEMO_VIDEO.md` (shot list + narration). See section 6 for the honest Tirion limit |
+| Demo video, 3 minutes or less | Draft recorded (2:00, captioned, no audio) | `docs/demo/opportunity-desk-demo.mp4` (real site screenshots + real CLI output). Add your Tirion clip and re-record if the rules require it. See section 6 |
 | Feedback form on Tirion and Omega | **Owner step** | Link on the hackathon page; takes a few minutes and goes to Sonar and Future AGI |
 
 ## 2. ENV - what to put in `.env`
@@ -102,7 +102,12 @@ description that the shift is still running. Do not edit timestamps.
 
 ## 6. Demo video (3 minutes or less)
 
-See `docs/DEMO_VIDEO.md` for the shot list, narration and what to show. Key honest point:
+A 2:00 captioned draft is in `docs/demo/opportunity-desk-demo.mp4` (no audio). It shows
+the landing page, the live desk run, research, approve/edit/reject, the morning report
+and setup, then the real `npm run crash-test`, `npm run demo`/`status` output and the
+running 6-hour log. It does not include a Tirion clip or live Gmail/Telegram.
+
+See `docs/DEMO_VIDEO.md` for the full shot list and narration. Key honest point:
 the code uses **Omega** for real (workflows, steps, checkpoints, model provider, memory),
 but **Tirion was not used** to build it because the Tirion CLI is not installed on this
 computer. If the rules require a Tirion clip, install Tirion from the hackathon page,

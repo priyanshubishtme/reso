@@ -19,6 +19,8 @@ owner can do (6-hour run, demo video, social posts, feedback form).
 - Phase 0 research and build/skip verdict: [RESEARCH.md](RESEARCH.md)
 - Hackathon submission status and owner steps: [SUBMISSION.md](SUBMISSION.md), [HACKATHON.md](HACKATHON.md)
 - Website: landing page [`site/index.html`](site/index.html) and live desk [`site/desk.html`](site/desk.html) (see [Website: landing page and live desk](#website-landing-page-and-live-desk))
+- Demo video (2:00, captioned, from the live site and real command output, no audio): [`docs/demo/opportunity-desk-demo.mp4`](docs/demo/opportunity-desk-demo.mp4)
+- Video shot list and narration: [docs/DEMO_VIDEO.md](docs/DEMO_VIDEO.md)
 
 ## How the team works
 
@@ -371,7 +373,7 @@ scripts/crash-test.mjs   pull-the-plug test
 site/index.html    single-file landing page (no build step)
 site/desk.html     live desk app: run the agents and approve drafts in the browser
 site/fonts.css     shared font faces for the live desk
-docs/              screenshots used in this README
+docs/              screenshots and demo video (docs/demo/) used in this README
 fixtures/          fake emails and fake search results (.example domains only)
 tests/             42 offline tests (node:test)
 runs/              timestamped sanitized logs kept for the hackathon

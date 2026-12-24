@@ -30,6 +30,7 @@ The short submission pack (ENV list, links, exact commands) is in
 | Landing page (hero, airplane crew, safety gate) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/index.html`, `docs/site-*.png`; run `npm run site` |
 | Live desk website (run agents, inbox, research, drafts, approve/edit/reject, report, setup) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/desk.html`, `src/web.ts`, `tests/web.test.ts`; `npm run site` then open `/desk.html` |
 | Omega packages used and verified | Done | `@future-agi/omega-core`, `omega-sdk`, `omega-memory`; workflows, steps, runner, checkpoints, model provider, memory |
+| Demo video (2:00, captioned, no audio) | Draft recorded from the real site and real CLI output | `docs/demo/opportunity-desk-demo.mp4`; script in `docs/DEMO_VIDEO.md`; add a Tirion clip if the rules require one |
 | Tirion build / review | **Not done** | Tirion CLI is not installed on this computer; the repo is ready for it |
 
 ## What the owner must still do (required for judging)
@@ -88,7 +89,14 @@ npm run night-shift -- --hours 6 --interval 15 --dry-run   # sample inbox, 6 hou
 
 Leave it running for 6 hours. Do not close the terminal.
 
-### 4. Record the demo video (3 minutes or less)
+### 4. Demo video (3 minutes or less)
+
+A 2:00 captioned draft is recorded: `docs/demo/opportunity-desk-demo.mp4`. It uses
+real screenshots of the landing page, the live desk (run, research, approve, edit,
+reject, report, setup), the real `npm run crash-test` output, `npm run demo`/
+`npm run status` output and the running 6-hour log. It has captions and no audio.
+It does **not** show Tirion or live Gmail/Telegram because neither was available here.
+Add those clips and re-record if the rules require them.
 
 Full shot list and narration: [docs/DEMO_VIDEO.md](docs/DEMO_VIDEO.md). Short version:
 

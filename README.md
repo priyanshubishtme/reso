@@ -4,8 +4,10 @@ One AI agent team for a student who chases hackathons and jobs.
 
 It reads your opportunity email, marks each mail as **urgent**, **opportunity** or
 **ignore**, researches every opportunity with source links and a **build / skip**
-verdict, drafts replies, and sends a short **morning report** with
-**Approve / Edit / Reject** buttons on Telegram.
+verdict, builds a prep kit, drafts replies and social posts, and sends a short
+**morning report** with **Approve / Edit / Reject** buttons on Telegram. Seven named
+characters run the desk: Milo, Tara, Rex, Cora, Wren, Mika and Rhea. You are the
+approver.
 
 **Nothing is sent or posted without your approval.** API keys stay in `.env`.
 
@@ -19,19 +21,24 @@ owner can do (6-hour run, demo video, social posts, feedback form).
 - Phase 0 research and build/skip verdict: [RESEARCH.md](RESEARCH.md)
 - Hackathon submission status and owner steps: [SUBMISSION.md](SUBMISSION.md), [HACKATHON.md](HACKATHON.md)
 - Website: landing page [`site/index.html`](site/index.html) and live desk [`site/desk.html`](site/desk.html) (see [Website: landing page and live desk](#website-landing-page-and-live-desk))
-- Demo video (2:00, captioned, from the live site and real command output, no audio): [`docs/demo/opportunity-desk-demo.mp4`](docs/demo/opportunity-desk-demo.mp4)
+- Features research and what was built: [docs/FEATURES-RESEARCH.md](docs/FEATURES-RESEARCH.md)
+- Where API keys are used and what the model does: [docs/HOW-THE-MODEL-WORKS.md](docs/HOW-THE-MODEL-WORKS.md)
+- Background running and the laptop-off question: [docs/RUNNING-24-7.md](docs/RUNNING-24-7.md)
+- Demo video (2:00, captioned, from the live site and real command output, no audio): [`docs/demo/opportunity-desk-demo.mp4`](docs/demo/opportunity-desk-demo.mp4) (recorded before the crew characters and Prep/Timeline tabs were added)
 - Video shot list and narration: [docs/DEMO_VIDEO.md](docs/DEMO_VIDEO.md)
 
 ## How the team works
 
-| Role | What it does | Omega part |
+| Character | What it does | Omega part |
 | --- | --- | --- |
-| Collector | Wakes on a schedule, reads new mail (fake fixtures or Gmail) and saves each mail once | `collect_context` tool step + `collectEmails` |
-| Triage agent | Marks each item as urgent, opportunity or ignore and extracts title, org, link and deadline | `agentStep` + `save_triage` tool step |
-| Researcher agent | Searches the web, records source links, competitors and gaps, and gives a build or skip verdict | `collect_sources` + `agentStep` + `save_research` tool step |
-| Writer agent | Drafts a reply for urgent and opportunity mail. Never has tools and never sends | `agentStep` + `save_draft` tool step |
-| Reporter agent | Writes the morning report and sends it with draft buttons to Telegram, or writes a report file | `digest_facts` + `agentStep` + `deliver_digest` tool step |
-| Approval handler | Handles Approve, Edit and Reject from the allowed Telegram chat only | `src/approvals.ts` |
+| Milo · Collector (Mail Runner) | Wakes on a schedule, reads new mail (fake fixtures or Gmail) and saves each mail once | `collect_context` tool step + `collectEmails` |
+| Tara · Triage agent (Chief Sorter) | Marks each item as urgent, opportunity or ignore and extracts title, org, link and deadline | `agentStep` + `save_triage` tool step |
+| Rex · Researcher agent (Fact Checker) | Searches the web, records source links, competitors and gaps, and gives a build or skip verdict | `collect_sources` + `agentStep` + `save_research` tool step |
+| Cora · Coach agent (Career Coach) | Builds a prep kit for every urgent mail and opportunity: plan, checklist, likely questions, talking points, questions to ask back | `agentStep` + `save_prep` tool step (`prep_kits` table) |
+| Wren · Writer agent (Wordsmith) | Drafts a reply for urgent and opportunity mail. Never has tools and never sends | `agentStep` + `save_draft` tool step (`kind = reply`) |
+| Mika · Marketer agent (Megaphone) | Drafts one LinkedIn post and one X post for build verdicts only. Never has tools and never posts | `agentStep` + `save_posts` tool step (`kind = post_linkedin / post_x`) |
+| Rhea · Reporter agent (Storyteller) | Writes the morning report and sends it with draft buttons to Telegram, or writes a report file | `digest_facts` + `agentStep` + `deliver_digest` tool step |
+| You · Approval handler (The Approver) | Approves, edits or rejects replies and social posts from the live desk or the allowed Telegram chat only | `src/approvals.ts` |
 
 Every email runs through its own Omega workflow (`defineWorkflow` +
 `AgentWorkflowRunner`, following Omega cookbook recipes 39 and 41). The workflow takes
@@ -43,7 +50,8 @@ Sequence for one email:
 
 ```text
 input -> collect_context -> triage_agent -> save_triage -> collect_sources
-      -> researcher_agent -> save_research -> writer_agent -> save_draft -> final
+      -> researcher_agent -> save_research -> coach_agent -> save_prep
+      -> writer_agent -> save_draft -> marketer_agent -> save_posts -> final
 ```
 
 Morning report workflow:
@@ -54,14 +62,20 @@ input -> digest_facts -> reporter_agent -> deliver_digest -> final
 
 ### Model
 
-- **Default (no API key):** the built-in offline rule model `local-rules` plays the
-  four agents deterministically. Demo, tests and the crash test use it, so they need no
-  network and no key.
+- **Default (no API key):** the built-in offline rule model `local-rules` plays all
+  seven agents deterministically. Demo, tests and the crash test use it, so they need
+  no network and no key.
 - **Real model or Ollama:** set `OMEGA_MODEL` (for example `openai:gpt-4o-mini`) and
-  the matching key in `.env`. The app calls Omega's `createProviderFromModel` and, if
-  that fails, logs a warning and falls back to `local-rules`. Omega resolves vendor
-  keys and OpenAI-compatible endpoints itself; see the
-  [Omega docs](https://docs.futureagi.com/docs/omega/).
+  the matching vendor key in `.env` (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
+  `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` or `MISTRAL_API_KEY`). The
+  app calls Omega's `createProviderFromModel` and, if that fails, logs a warning and
+  falls back to `local-rules`. Omega resolves vendor keys and OpenAI-compatible
+  endpoints itself; see the [Omega docs](https://docs.futureagi.com/docs/omega/) and
+  [docs/HOW-THE-MODEL-WORKS.md](docs/HOW-THE-MODEL-WORKS.md).
+- **When the laptop is off, the desk is off.** The agents run as a Node process on the
+  computer that runs the repo. Keep it on with `deploy/start-night-shift.ps1` or run it
+  on an always-on Linux server with `deploy/opportunity-desk.service`; see
+  [docs/RUNNING-24-7.md](docs/RUNNING-24-7.md).
 
 Agents are offered **no tools** (`tools: []`). Text from emails and web pages is
 wrapped in untrusted-data tags in every prompt and is treated as data, never as
@@ -74,7 +88,7 @@ on Windows and configured for Node 22.18 in CI.
 
 ```bash
 npm install
-npm run check        # typecheck + 42 offline tests
+npm run check        # typecheck + 43 offline tests
 npm run crash-test   # real SIGKILL crash and resume test
 npm run demo         # one offline cycle on fake emails, dry-run Telegram
 npm run status       # counts, opportunities with deadlines and verdicts, drafts
@@ -98,8 +112,9 @@ domains). It writes:
 - `data/checkpoints/...`: Omega checkpoints (plain text; never committed)
 
 Expected result on the fake inbox: 5 emails collected, 2 urgent, 2 opportunity,
-1 ignore, 3 researched opportunities (all `build` with 2 source links each), 4 pending
-drafts, 1 morning report, 0 messages sent.
+1 ignore, 3 researched opportunities (all `build` with 2 source links each), 4 prep
+kits, 4 reply drafts + 6 social post drafts (LinkedIn and X for the 3 build
+verdicts) = 10 pending drafts, 1 morning report, 0 messages sent or posted.
 
 Record your baseline before real use:
 
@@ -121,6 +136,8 @@ node src/cli.ts baseline 45    # replace 45 with your current minutes per day on
 | `npm test` / `npm run typecheck` / `npm run check` | Offline tests, TypeScript check |
 | `npm run crash-test` | Pull-the-plug test (SIGKILL during a job, then resume) |
 | `npm run site` | Serve the website and live desk at `http://127.0.0.1:4173/` (use `SITE_PORT` to change the port) |
+| `powershell -ExecutionPolicy Bypass -File deploy/start-night-shift.ps1` | Windows background launcher for the 6-hour Gmail loop (laptop must stay on) |
+| `deploy/opportunity-desk.service` | systemd unit for an always-on Linux server (real 24/7 without your laptop) |
 
 Common flags: `--data-dir`, `--runs-dir`, `--reports-dir`, `--run-id`, `--quiet`,
 `--model <vendor:model>`, `--hang-agent <triage|researcher|writer|reporter>` (demo/test
@@ -143,16 +160,18 @@ accent, large type and clear labels. No external CDN or 3D library is needed.
 ### Landing page
 
 The landing page is a single file: [`site/index.html`](site/index.html). It explains the
-product in plain words, with a visual mock of the live desk in the hero, an icon card
-for each step, six crew cards and the safety gate. Every button opens the live desk.
+product in plain words, with a visual mock of the live desk in the hero, seven character
+cards for the cycle, eight crew cards with SVG avatars, the "Model, keys and background"
+section and the safety gate. Every button opens the live desk.
 
 ![Opportunity Desk landing page](docs/site-intro.png)
 
 | Section | What is on it |
 | --- | --- |
-| Hero | Headline, short plain-English summary, two buttons ("Run the desk" and "See how it works"), three proof points and a visual mock of a finished desk run with a draft waiting at the approval gate |
-| How it works | Five numbered cards (Collector, Triage, Researcher, Writer, Reporter), each with an icon and one short job, plus the "your turn" approval band |
-| The crew | Six cards with icons: Collector, Triage, Researcher, Writer, Reporter and You, each with its job and sample output |
+| Hero | Headline, short plain-English summary, two buttons ("Run the desk" and "See how it works"), three proof points, a strip of crew avatars and a visual mock with a reply draft, a social post draft and prep work waiting at the approval gate |
+| How it works | Seven numbered cards with character avatars: Milo (Collector), Tara (Triage), Rex (Researcher), Cora (Coach), Wren (Writer), Mika (Marketer), Rhea (Reporter), plus the "your turn" approval band |
+| The crew | Eight cards with SVG avatars: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You, each with a character, role and sample output |
+| Model, keys and background | Where each API key is used, what the model does for each agent, and the honest answer about the laptop being shut down |
 | Safety gate | The big rule "Nothing is sent or posted without your approval" and four safety rules |
 | Try it now | Three steps and the terminal commands to start the local site |
 
@@ -172,19 +191,23 @@ you do on the page is the real agent run and the real approval records.
 
 | Part | What you can do |
 | --- | --- |
-| Run the desk | Pick the inbox source (sample inbox, or Gmail when the keys are set), tick "Keep delivery in the browser" for a dry run, then click **Run the desk**. One click runs the full cycle: Collector, Triage, Researcher, Writer, Reporter and the morning report |
-| Agent pipeline | A visual strip of six steps (Collector, Triage, Researcher, Writer, Reporter, You approve). Each step lights up while a cycle runs, then shows its real count: mails, sorted, researched, drafts, report and drafts waiting for you |
-| Totals + charts | Mails collected, opportunity, researched, drafts pending, urgent, ignore, build verdicts and "sent by agents" (always 0), plus two visual bars for the triage split and research verdicts |
+| Run the desk | Pick the inbox source (sample inbox, or Gmail when the keys are set), tick "Keep delivery in the browser" for a dry run, then click **Run the desk**. One click runs the full cycle: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and the morning report |
+| Agent pipeline | A visual strip of eight steps with character avatars (Milo, Tara, Rex, Cora, Wren, Mika, Rhea, You approve). Each step lights up while a cycle runs, then shows its real count: mails, sorted, researched, prep kits, replies, posts, report and drafts waiting for you |
+| Totals + charts | Mails collected, opportunity, researched, prep kits, drafts pending, urgent, build verdicts and "sent by agents" (always 0), plus visual bars for the triage split, research verdicts and a desk extras summary |
 | Inbox | Every collected mail with its triage badge, reason, deadline, opportunity and the full message text. Filter buttons: All, Urgent, Opportunity, Ignore |
 | Research | Each opportunity with its build/skip verdict, summary, competitors, gaps and clickable source links |
-| Drafts | Edit the text in the box, then **Approve**, **Save edit & approve**, **Reject** or **Copy text**. Approve creates a Gmail draft only when Gmail is connected. Nothing is sent |
+| Prep kits | Cora's prep kit per urgent mail or opportunity: coach note, checklist, likely questions, talking points and questions to ask back |
+| Drafts | Grouped into **Replies from Wren** and **Social posts from Mika** (LinkedIn / X). Edit the text in the box, then **Approve**, **Save edit & approve**, **Reject** or **Copy text**. Approve creates a Gmail draft only for a reply when Gmail is connected; a post is never posted. Nothing is sent |
+| Timeline | Deadlines sorted with live countdowns, a status selector per opportunity (`new`, `planning`, `applied`, `interview`, `offer`, `archived`) and an **Add deadlines to calendar (.ics)** download |
 | Morning report | The latest report, rendered from the stored text, with a copy button |
 | Import | Add your own opportunity mail. Paste one email (From, Subject, Message) or upload/paste a JSON list (`from`, `subject`, `body`, optional `receivedAt`), then optionally run the desk on it at once. Up to 50 emails at a time |
-| Setup | Which keys are connected (Gmail, Telegram, research, model), the baseline form, the sanitized activity log of the latest run and the terminal commands |
+| Setup | Which keys are connected (Gmail, Telegram, research, model), where each API key is used, what each character's model call does, the laptop-on/off background guide, the baseline form, the sanitized activity log of the latest run and the terminal commands |
 | Check Telegram approvals | Polls Telegram once for Approve / Edit / Reject callbacks when a bot is set |
 
 ![Research tab](docs/desk-research.png)
+![Prep kits tab](docs/desk-prep.png)
 ![Drafts tab with approve, edit and reject](docs/desk-drafts.png)
+![Timeline tab with countdowns, status and calendar export](docs/desk-timeline.png)
 ![Morning report tab](docs/desk-report.png)
 ![Import tab](docs/desk-import.png)
 ![Setup tab](docs/desk-setup.png)
@@ -200,6 +223,8 @@ How the local API works (`src/web.ts`):
 | `POST /api/poll` | One Telegram approval poll when the bot is set |
 | `POST /api/baseline` | `{ minutes: number }` saves the daily mail baseline |
 | `POST /api/import` | `{ emails: [{ from?, subject, body, receivedAt? }] }` validates up to 50 emails and saves them as imported mail (source `imported`) for the next run |
+| `POST /api/opportunities/:id/status` | `{ status: "new" \| "planning" \| "applied" \| "interview" \| "offer" \| "archived" }`; saves your local status for an opportunity |
+| `GET /api/calendar.ics` | Downloads a calendar file (`opportunity-desk.ics`) with one event for each opportunity deadline |
 | `GET /api/health` | Server check |
 
 Website limits:
@@ -226,21 +251,22 @@ npm run crash-test
 3. Reads the Omega checkpoint on disk: completed `collect_context`, `triage_agent`,
    `save_triage`, `collect_sources`; next `researcher_agent`.
 4. Starts a new process on the same data directory. It resumes at `researcher_agent`.
-5. Checks that completed steps did not run again (one effect each), `save_research` and
-   `save_draft` ran after resume, all step effects are unique, 4 drafts and 1 morning
-   report exist, and no email text leaked into the logs.
+5. Checks that completed steps did not run again (one effect each), `save_research`,
+   `save_prep`, `save_draft` and `save_posts` ran after resume, all step effects are
+   unique, 4 reply drafts, 3 social post sets, 4 prep kits and 1 morning report exist,
+   and no email text leaked into the logs.
 
 Sample output from the committed run (see `runs/crash-demo/`):
 
 ```text
-crash: killed pid 28384 (SIGKILL) while the researcher agent was running on fake-mail-001
+crash: killed pid 58884 (SIGKILL) while the researcher agent was running on fake-mail-001
 checkpoint: phase=after_superstep superstep=4 completed=[input, collect_context, triage_agent, save_triage, collect_sources] next=[researcher_agent]
 resume: exit 0; checkpoint finished; started at [researcher_agent]
   kept collect_context=1 for fake-mail-001 (not repeated)
   kept save_triage=1 for fake-mail-001 (not repeated)
   kept collect_sources=1 for fake-mail-001 (not repeated)
-  ran after resume: save_research, save_draft for fake-mail-001
-all 5 emails processed: unique step effects=27, drafts saved=4, morning report=morning-2026-12-24.md
+  ran after resume: save_research, save_prep, save_draft, save_posts for fake-mail-001
+all 5 emails processed: unique step effects=37, reply drafts=4, post sets=3, prep kits=4, morning report=morning-2026-12-25.md
 pull-the-plug test PASSED
 ```
 
@@ -347,8 +373,9 @@ The bot client and all approval flows are tested with a fake transport.
   Keep `data/` private.
 - Nothing is sent or posted: Gmail has no send call; approvals only create a draft or
   mark a local draft; there is no WhatsApp login and no social posting.
-- V2/V3 PRD features (social posts, repo explainer, WhatsApp helper, design helper) are
-  **not** built in this version.
+- LinkedIn and X post drafts (Mika) are built as approval-gated drafts; approving one
+  only marks it approved. There is no social API client and nothing is posted. The
+  V2/V3 PRD ideas repo explainer, WhatsApp helper and design helper are **not** built.
 
 ## Project layout
 
@@ -378,9 +405,11 @@ site/index.html    single-file landing page (no build step)
 site/desk.html     live desk app: run the agents, import mail and approve drafts in the browser
 site/app.css       shared theme for the landing page and the live desk
 site/fonts.css     shared font faces
-docs/              screenshots and demo video (docs/demo/) used in this README
+site/crew.js       character names, roles and SVG avatars (window.DESK_CREW, crewAvatar)
+docs/              screenshots, demo video (docs/demo/) and feature/model/24-7 guides
+deploy/            background run files: start-night-shift.ps1, opportunity-desk.service
 fixtures/          fake emails and fake search results (.example domains only)
-tests/             42 offline tests (node:test)
+tests/             43 offline tests (node:test)
 runs/              timestamped sanitized logs kept for the hackathon
 ```
 
@@ -394,7 +423,7 @@ installed from the `@omega` scope.
 ## Checks, SonarQube Cloud and Tirion
 
 ```bash
-npm run check       # tsc --noEmit + node --test (42 tests, offline)
+npm run check       # tsc --noEmit + node --test (43 tests, offline)
 npm run crash-test  # separate pull-the-plug test
 ```
 
@@ -415,8 +444,12 @@ npm run crash-test  # separate pull-the-plug test
 
 ## Known limits
 
-- Live Gmail, Telegram, Tavily and paid model calls were not tested here (no
-  credentials). All are covered by mocked tests.
+- Live Gmail, Telegram, Tavily and live vendor model calls were not tested here (no
+  credentials). All are covered by mocked tests; see
+  [docs/HOW-THE-MODEL-WORKS.md](docs/HOW-THE-MODEL-WORKS.md).
+- When the laptop is shut down the agents do not run (they are a local Node process).
+  Saved data and checkpoints wait for the next run. Background options are in
+  [docs/RUNNING-24-7.md](docs/RUNNING-24-7.md).
 - Omega's `FileMemoryStore` can fail on Windows without Developer Mode because its
   lock uses a symlink. `DeskMemory` catches that and appends to
   `data/memory-fallback.jsonl`; on Linux/macOS/CI it uses Omega Memory.

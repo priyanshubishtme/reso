@@ -1,0 +1,48 @@
+# Opportunity Desk night shift on a small Linux server (systemd).
+#
+# This is the only way the desk keeps running when your own laptop is shut down:
+# the same code runs on a machine that stays on. The app still never sends mail
+# or social posts; approvals stay yours (Telegram buttons or the local web desk).
+#
+# Setup (as root or with sudo):
+#   1. Install Node.js 22.18 or later and git.
+#   2. Create a user and folder:
+#        useradd --system --create-home --shell /usr/sbin/nologin opportunity
+#        git clone https://github.com/priyanshubishtme/reso.git /opt/opportunity-desk
+#        cd /opt/opportunity-desk && npm ci
+#   3. Create /opt/opportunity-desk/.env from .env.example and add your keys.
+#      Never commit .env. Keep it readable only by the service user:
+#        chown -R opportunity:opportunity /opt/opportunity-desk
+#        chmod 600 /opt/opportunity-desk/.env
+#   4. Check the node path below with: command -v node
+#   5. mkdir -p /var/log/opportunity-desk && chown opportunity:opportunity /var/log/opportunity-desk
+#   6. cp deploy/opportunity-desk.service /etc/systemd/system/
+#        systemctl daemon-reload
+#        systemctl enable --now opportunity-desk
+#        systemctl status opportunity-desk
+#
+# The loop runs for 24 hours, then systemd restarts it. Restart=always also
+# brings it back after a crash. A Telegram poller is built into the loop when
+# TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set.
+
+[Unit]
+Description=Opportunity Desk night shift (Omega agent team, approval gated)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opportunity
+Group=opportunity
+WorkingDirectory=/opt/opportunity-desk
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node src/cli.ts night-shift --source gmail --hours 24 --interval 15
+Restart=always
+RestartSec=20
+StandardOutput=append:/var/log/opportunity-desk/night-shift.log
+StandardError=append:/var/log/opportunity-desk/night-shift.log
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

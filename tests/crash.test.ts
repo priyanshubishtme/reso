@@ -24,7 +24,7 @@ test("pull-the-plug test kills the process mid-job and resumes without repeats",
     assert.match(output, /pull-the-plug test PASSED/);
     assert.match(output, /not repeated/);
     assert.match(output, /kept save_triage=1/);
-    assert.match(output, /ran after resume: save_research, save_draft/);
+    assert.match(output, /ran after resume: save_research, save_prep, save_draft, save_posts/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -175,10 +175,13 @@ for (const nodeId of completedWithEffects) {
     fail(`finished node ${nodeId} for ${crashedItem} ran again after the resume (effects ${before} -> ${after})`);
   }
 }
-const ranAfterResume = ["save_research", "save_draft"].filter(
+const expectedAfterResume = ["save_research", "save_prep", "save_draft", "save_posts"];
+const ranAfterResume = expectedAfterResume.filter(
   (step) => effectCount(finalEffects, step, crashedItem) >= 1 && effectCount(crashEffects, step, crashedItem) === 0
 );
-if (ranAfterResume.length !== 2) fail(`expected save_research and save_draft to run after resume, got: ${ranAfterResume.join(", ") || "none"}`);
+if (ranAfterResume.length !== expectedAfterResume.length) {
+  fail(`expected ${expectedAfterResume.join(", ")} to run after resume, got: ${ranAfterResume.join(", ") || "none"}`);
+}
 
 const seen = new Set();
 const effectLines = finalEffects.filter((entry) => entry.kind === "effect");
@@ -190,7 +193,13 @@ for (const entry of effectLines) {
 
 const draftEffects = effectLines.filter((entry) => entry.step === "save_draft");
 const savedDrafts = draftEffects.filter((entry) => entry.detail !== "skipped").length;
-if (savedDrafts !== 4) fail(`expected 4 saved drafts from 5 fake emails, got ${savedDrafts}`);
+if (savedDrafts !== 4) fail(`expected 4 saved reply drafts from 5 fake emails, got ${savedDrafts}`);
+const prepEffects = effectLines.filter((entry) => entry.step === "save_prep");
+const savedPreps = prepEffects.filter((entry) => entry.detail !== "skipped").length;
+if (savedPreps !== 4) fail(`expected 4 saved prep kits from 5 fake emails, got ${savedPreps}`);
+const postEffects = effectLines.filter((entry) => entry.step === "save_posts");
+const savedPostSets = postEffects.filter((entry) => entry.detail !== "skipped").length;
+if (savedPostSets !== 3) fail(`expected 3 saved social post sets from 5 fake emails, got ${savedPostSets}`);
 const digestEffects = effectLines.filter((entry) => entry.step === "deliver_digest");
 if (digestEffects.length !== 1) fail(`expected 1 morning report delivery, got ${digestEffects.length}`);
 const reports = existsSync(reportsDir) ? readdirSync(reportsDir).filter((name) => name.startsWith("morning-")) : [];
@@ -209,6 +218,6 @@ for (const nodeId of completedWithEffects) {
   console.log(`  kept ${nodeId}=${effectCount(finalEffects, nodeId, crashedItem)} for ${crashedItem} (not repeated)`);
 }
 console.log(`  ran after resume: ${ranAfterResume.join(", ")} for ${crashedItem}`);
-console.log(`all 5 emails processed: unique step effects=${seen.size}, drafts saved=${savedDrafts}, morning report=${reports[0]}`);
+console.log(`all 5 emails processed: unique step effects=${seen.size}, reply drafts=${savedDrafts}, post sets=${savedPostSets}, prep kits=${savedPreps}, morning report=${reports[0]}`);
 console.log(`logs: ${runsDir}`);
 console.log("pull-the-plug test PASSED");

@@ -52,6 +52,9 @@
 .mock-row small{font-size:12px;color:var(--muted)}
 .mock-draft{margin-top:14px;border:1px solid #d7e0f8;background:var(--accent-soft);border-radius:12px;padding:12px 13px}
 .mock-draft .h{display:flex;align-items:center;gap:7px;font:600 12.5px/1 var(--sans);color:var(--accent-ink);margin-bottom:6px}
+.mock-draft.social{border-color:#ddd5ff;background:var(--violet-soft)}
+.mock-draft.social .h{color:#4c37a8}
+.mock-steps li .crew-av{margin:0 auto}
 .mock-draft p{margin:0;font-size:13px;line-height:1.5;color:#2b3550}
 .mock-actions{display:flex;gap:7px;margin-top:10px}
 .mock-actions span{font:500 11.5px/1 var(--sans);padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);background:#fff;color:var(--muted)}
@@ -67,10 +70,11 @@ section.band.alt{background:#efede6}
 .sec-head p{margin:0;font-size:16.5px;line-height:1.6;color:var(--muted)}
 
 /* how it works */
-.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
 .flow-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;box-shadow:var(--shadow);position:relative}
 .flow-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);font:600 12.5px/1 var(--sans);margin-bottom:12px}
 .flow-ic{position:absolute;right:16px;top:18px;width:22px;height:22px;color:var(--faint)}
+.flow-av{position:absolute;right:14px;top:14px;border-radius:11px;box-shadow:0 2px 6px rgba(23,24,28,.12)}
 .flow-card h3{margin:0 0 6px;font:600 17px/1.25 var(--sans)}
 .flow-card p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
 .you-band{margin-top:16px;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:var(--radius);border:1px solid #cfe0d6;background:var(--green-soft)}
@@ -79,11 +83,21 @@ section.band.alt{background:#efede6}
 .you-band span{font-size:14px;color:#305a43}
 
 /* crew */
-.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hero-crew{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:24px}
+.hero-crew .hc{display:inline-flex;border-radius:11px;box-shadow:0 2px 8px rgba(23,24,28,.12);transition:transform .15s}
+.hero-crew .hc:hover{transform:translateY(-2px)}
+.hero-crew .hc-label{margin-left:6px;font-size:13px;color:var(--muted)}
+.crew-av{display:inline-flex;flex:none}
+.crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .crew-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .crew-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .crew-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .crew-ic svg{width:20px;height:20px}
+.crew-ic.crew-slot{width:48px;height:48px;background:none;border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(23,24,28,.1)}
+.crew-ic.crew-slot svg{width:48px;height:48px}
+.crew-top > div{min-width:0}
+.crew-top h3{font-size:17px}
+.crew-card{padding:20px 18px}
 .ic-blue{background:var(--accent-soft);color:var(--accent-ink)}
 .ic-green{background:var(--green-soft);color:var(--green)}
 .ic-amber{background:var(--amber-soft);color:var(--amber)}
@@ -107,6 +121,22 @@ section.band.alt{background:#efede6}
 .rules svg{width:20px;height:20px;flex:none;color:var(--green);margin-top:1px}
 .rules b{display:block;font:600 15px/1.35 var(--sans);margin-bottom:2px}
 .rules span{font-size:13.5px;line-height:1.5;color:var(--muted)}
+
+/* model, keys and background */
+.power-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.power-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;box-shadow:var(--shadow)}
+.power-card h3{margin:0 0 8px;font:600 20px/1.25 var(--sans);letter-spacing:-.01em}
+.power-card > p{margin:0 0 14px;font-size:14px;line-height:1.6;color:var(--muted)}
+.power-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.power-ic svg{width:21px;height:21px}
+.key-list{display:flex;flex-direction:column;gap:8px}
+.key-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13px;line-height:1.5}
+.key-row b{display:block;font:600 12.5px/1.3 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.key-row span{display:block;color:var(--muted);margin-top:2px}
+.power-card .fine{margin:12px 0 0;font-size:12.5px;line-height:1.55;color:var(--faint)}
+.power-card .doc-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.power-card .doc-links a{font:500 12.5px/1 var(--sans);padding:8px 11px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink)}
+.power-card .doc-links a:hover{border-color:var(--ink);text-decoration:none}
 
 /* start */
 .start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
@@ -132,6 +162,7 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
   .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .crew{grid-template-columns:repeat(2,minmax(0,1fr))}
   .safety-grid,.start{grid-template-columns:minmax(0,1fr);gap:24px}
+  .power-grid{grid-template-columns:minmax(0,1fr)}
   .nav-links{display:none}
 }
 @media (max-width:640px){
@@ -152,7 +183,8 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
   .quote{padding:26px 22px}
   .quote .q{font-size:22px}
   .mock-float{right:6px;bottom:-14px}
-  .mock-steps li{font-size:9.5px}
+  .mock-steps li{font-size:8.5px}
+  .mock-draft.social{display:none}
   .terminal{padding:16px}
 }
 </style>
@@ -169,6 +201,7 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
     <nav class="nav-links" aria-label="Main menu">
       <a href="#how">How it works</a>
       <a href="#crew">The crew</a>
+      <a href="#power">Model &amp; keys</a>
       <a href="#safety">Safety</a>
       <a href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
@@ -185,16 +218,17 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
       <div>
         <p class="eyebrow"><i aria-hidden="true"></i> Night Shift · approval-gated agent team</p>
         <h1>Your opportunity email, <span>worked overnight.</span></h1>
-        <p class="lead">Five agents collect your mail, sort what matters, research every lead, draft replies and write one short morning report. Every draft waits for your yes. Nothing is sent without it.</p>
+        <p class="lead">Seven agents collect your mail, sort what matters, research every lead, build a prep kit, draft replies and social posts, and write one short morning report. Every draft waits for your yes. Nothing is sent or posted without it.</p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="/desk.html">Run the desk <span aria-hidden="true">→</span></a>
           <a class="btn btn-outline btn-lg" href="#how">See how it works</a>
         </div>
         <ul class="hero-proof">
-          <li><b>5</b> agents, one clear job each</li>
+          <li><b>7</b> agents, each with a name and one clear job</li>
           <li><b>1</b> click per full cycle</li>
-          <li><b>0</b> messages sent without you</li>
+          <li><b>0</b> messages sent or posted without you</li>
         </ul>
+        <div class="hero-crew" id="heroCrew" aria-label="The crew"></div>
       </div>
 
       <div class="mock" aria-hidden="true">
@@ -202,18 +236,26 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
           <div class="mock-top"><i></i><i></i><i></i> Live desk · tonight's run <span>done</span></div>
           <div class="mock-body">
             <ul class="mock-steps">
-              <li class="done"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></span>Collect</li>
-              <li class="done"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M7 12h10M10 18h4"/></svg></span>Triage</li>
-              <li class="done"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg></span>Research</li>
-              <li class="done"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/></svg></span>Draft</li>
-              <li class="done"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-5-3-5 3z"/></svg></span>Report</li>
+              <li class="done"><span class="crew-av" data-crew="milo" data-size="30"></span>Collect</li>
+              <li class="done"><span class="crew-av" data-crew="tara" data-size="30"></span>Triage</li>
+              <li class="done"><span class="crew-av" data-crew="rex" data-size="30"></span>Research</li>
+              <li class="done"><span class="crew-av" data-crew="cora" data-size="30"></span>Coach</li>
+              <li class="done"><span class="crew-av" data-crew="wren" data-size="30"></span>Draft</li>
+              <li class="done"><span class="crew-av" data-crew="mika" data-size="30"></span>Post</li>
+              <li class="done"><span class="crew-av" data-crew="rhea" data-size="30"></span>Report</li>
+              <li class="done"><span class="crew-av" data-crew="you" data-size="30"></span>You</li>
             </ul>
-            <div class="mock-row"><span class="badge b-urgent">URGENT</span><div><b>Reminder: National Case Cup closes in 2 days</b><small>Deadline Dec 26 · Build verdict ready</small></div></div>
-            <div class="mock-row"><span class="badge b-opportunity">OPPORTUNITY</span><div><b>Software Engineering Intern role at Acme Labs</b><small>Deadline Jan 20 · reply draft ready</small></div></div>
+            <div class="mock-row"><span class="badge b-urgent">URGENT</span><div><b>Reminder: National Case Cup closes in 2 days</b><small>Deadline Dec 26 · Build verdict · prep kit ready</small></div></div>
+            <div class="mock-row"><span class="badge b-opportunity">OPPORTUNITY</span><div><b>Software Engineering Intern role at Acme Labs</b><small>Deadline Jan 20 · reply draft + 2 social posts</small></div></div>
             <div class="mock-draft">
-              <div class="h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/></svg> Draft ready · waiting for your yes</div>
+              <div class="h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/></svg> Wren's reply · waiting for your yes</div>
               <p>“Hi Meera, tomorrow at 3 PM works for me. I will bring the printed resume.”</p>
               <div class="mock-actions"><span class="yes">Approve</span><span>Edit</span><span>Reject</span></div>
+            </div>
+            <div class="mock-draft social">
+              <div class="h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7-7 18-2.5-7.5z"/></svg> Mika's post drafts · never posted for you</div>
+              <p>LinkedIn + X: “On my radar: National Case Cup 2027 by Case Circle India. Deadline: 2026-12-26 UTC.”</p>
+              <div class="mock-actions"><span class="yes">Approve</span><span>Copy</span><span>Reject</span></div>
             </div>
           </div>
         </div>
@@ -227,44 +269,56 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow">How it works</p>
-        <h2>One cycle. Five agents. You stay in control.</h2>
-        <p>Each agent has one job. Its work is saved after every step, so a restart continues where it stopped. You only decide on the drafts.</p>
+        <h2>One cycle. Seven agents. You stay in control.</h2>
+        <p>Each agent is a named character with one job. Work is saved after every step, so a restart continues where it stopped. You only decide on the drafts.</p>
       </div>
       <div class="flow">
         <article class="flow-card">
           <span class="flow-num">01</span>
-          <svg class="flow-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
-          <h3>Collector</h3>
+          <span class="crew-av flow-av" data-crew="milo" data-size="40"></span>
+          <h3>Milo · Collector</h3>
           <p>Wakes on a schedule and reads new mail from Gmail or the offline sample inbox. Saves each message once.</p>
         </article>
         <article class="flow-card">
           <span class="flow-num">02</span>
-          <svg class="flow-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
-          <h3>Triage agent</h3>
+          <span class="crew-av flow-av" data-crew="tara" data-size="40"></span>
+          <h3>Tara · Triage</h3>
           <p>Marks each mail as urgent, opportunity or ignore. Pulls out the title, organizer, link and deadline.</p>
         </article>
         <article class="flow-card">
           <span class="flow-num">03</span>
-          <svg class="flow-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>
-          <h3>Researcher</h3>
+          <span class="crew-av flow-av" data-crew="rex" data-size="40"></span>
+          <h3>Rex · Researcher</h3>
           <p>Searches the web for each lead, keeps source links, lists competitors and gaps, and gives a build or skip verdict.</p>
         </article>
         <article class="flow-card">
           <span class="flow-num">04</span>
-          <svg class="flow-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/></svg>
-          <h3>Writer</h3>
-          <p>Drafts a reply for urgent and opportunity mail. It has no send tool, so it can only save a draft.</p>
+          <span class="crew-av flow-av" data-crew="cora" data-size="40"></span>
+          <h3>Cora · Coach</h3>
+          <p>Builds a prep kit for every urgent mail and opportunity: plan, checklist, likely questions and what to ask back.</p>
         </article>
         <article class="flow-card">
           <span class="flow-num">05</span>
-          <svg class="flow-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-5-3-5 3z"/></svg>
-          <h3>Reporter</h3>
+          <span class="crew-av flow-av" data-crew="wren" data-size="40"></span>
+          <h3>Wren · Writer</h3>
+          <p>Drafts a reply for urgent and opportunity mail. Wren has no send tool, so it can only save a draft.</p>
+        </article>
+        <article class="flow-card">
+          <span class="flow-num">06</span>
+          <span class="crew-av flow-av" data-crew="mika" data-size="40"></span>
+          <h3>Mika · Marketer</h3>
+          <p>Turns every build verdict into a LinkedIn post and an X post draft. Mika can save drafts, never post.</p>
+        </article>
+        <article class="flow-card">
+          <span class="flow-num">07</span>
+          <span class="crew-av flow-av" data-crew="rhea" data-size="40"></span>
+          <h3>Rhea · Reporter</h3>
           <p>Writes the short morning report with deadlines, verdicts and pending drafts. Finds you on Telegram when a bot is set.</p>
         </article>
       </div>
       <div class="you-band">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-        <div><b>Then it is your turn.</b> <span>Approve, edit or reject every draft from the live desk or from Telegram. Nothing goes out until you say yes.</span></div>
+        <div><b>Then it is your turn.</b> <span>Approve, edit or reject every reply and social post from the live desk or from Telegram. Nothing goes out until you say yes, and the app has no post or send call at all.</span></div>
       </div>
     </div>
   </section>
@@ -274,37 +328,47 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow">The crew</p>
-        <h2>Six seats at the desk. One of them is yours.</h2>
-        <p>Each agent runs on the Omega framework with its own small set of tools. Every run is logged, step by step.</p>
+        <h2>Eight seats at the desk. One of them is yours.</h2>
+        <p>Seven named agents with their own character, tools and voice, plus you. Each one runs on the Omega framework and every run is logged, step by step.</p>
       </div>
       <div class="crew">
         <article class="crew-card">
-          <div class="crew-top"><span class="crew-ic ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></span><div><small>01 · Collector</small><h3>Reads the mail</h3></div></div>
+          <div class="crew-top"><span class="crew-ic crew-slot" data-crew="milo" data-size="48"></span><div><small>01 · Collector</small><h3>Milo · Mail Runner</h3></div></div>
           <p>Reads new mail from Gmail or the sample inbox and saves each message once. No duplicates, no private mail in logs.</p>
           <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 5 mails saved · 0 duplicates</span>
         </article>
         <article class="crew-card">
-          <div class="crew-top"><span class="crew-ic ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg></span><div><small>02 · Triage</small><h3>Sorts the inbox</h3></div></div>
+          <div class="crew-top"><span class="crew-ic crew-slot" data-crew="tara" data-size="48"></span><div><small>02 · Triage</small><h3>Tara · Chief Sorter</h3></div></div>
           <p>Marks each mail as urgent, opportunity or ignore. Pulls out the opportunity title, organizer, link and deadline.</p>
           <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 2 urgent · 2 opportunity · 1 ignore</span>
         </article>
         <article class="crew-card">
-          <div class="crew-top"><span class="crew-ic ic-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg></span><div><small>03 · Researcher</small><h3>Checks if it is worth it</h3></div></div>
+          <div class="crew-top"><span class="crew-ic crew-slot" data-crew="rex" data-size="48"></span><div><small>03 · Researcher</small><h3>Rex · Fact Checker</h3></div></div>
           <p>Finds sources on the web, lists existing tools and gaps, then says build or skip. A build verdict needs a real source link.</p>
           <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 3 researched · build or skip</span>
         </article>
         <article class="crew-card">
-          <div class="crew-top"><span class="crew-ic ic-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/></svg></span><div><small>04 · Writer</small><h3>Drafts the reply</h3></div></div>
-          <p>Writes a reply for urgent and opportunity mail. It has no send tool, so it can only save a draft for your review.</p>
-          <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 4 drafts · 0 sent</span>
+          <div class="crew-top"><span class="crew-ic crew-slot" data-crew="cora" data-size="48"></span><div><small>04 · Coach</small><h3>Cora · Career Coach</h3></div></div>
+          <p>Turns every urgent mail and opportunity into a prep kit: a short plan, a checklist, likely questions, talking points and questions to ask back.</p>
+          <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 4 prep kits ready</span>
         </article>
         <article class="crew-card">
-          <div class="crew-top"><span class="crew-ic ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-5-3-5 3z"/></svg></span><div><small>05 · Reporter</small><h3>Writes the morning report</h3></div></div>
+          <div class="crew-top"><span class="crew-ic crew-slot" data-crew="wren" data-size="48"></span><div><small>05 · Writer</small><h3>Wren · Wordsmith</h3></div></div>
+          <p>Writes short, polite replies for urgent and opportunity mail. Wren has no send tool, so every draft stops at your approval gate.</p>
+          <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 4 replies drafted · 0 sent</span>
+        </article>
+        <article class="crew-card">
+          <div class="crew-top"><span class="crew-ic crew-slot" data-crew="mika" data-size="48"></span><div><small>06 · Marketer</small><h3>Mika · Megaphone</h3></div></div>
+          <p>Writes one LinkedIn post and one short X post for every build verdict, using only the facts. They wait for your yes and are never posted for you.</p>
+          <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 6 posts drafted · 0 posted</span>
+        </article>
+        <article class="crew-card">
+          <div class="crew-top"><span class="crew-ic crew-slot" data-crew="rhea" data-size="48"></span><div><small>07 · Reporter</small><h3>Rhea · Storyteller</h3></div></div>
           <p>One short report with deadlines, verdicts and drafts that wait for you. It also goes to Telegram when a bot is set.</p>
           <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 1 report · 3 buttons</span>
         </article>
         <article class="crew-card you">
-          <div class="crew-top"><span class="crew-ic ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><small>06 · You</small><h3>You, the approver</h3></div></div>
+          <div class="crew-top"><span class="crew-ic crew-slot" data-crew="you" data-size="48"></span><div><small>08 · You</small><h3>You · The Approver</h3></div></div>
           <p>Nothing leaves the desk until you press Approve. Edit the draft or reject it. The bot only listens to your chat.</p>
           <span class="crew-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> 0 sent without a yes</span>
         </article>
@@ -329,6 +393,59 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Sanitized logs</b><span>Logs hold ids, counts, categories and verdicts only. Never private mail text.</span></div></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>No Unstop scraping</b><span>The desk reads the notification emails Unstop sends you. It never logs in to the site.</span></div></li>
       </ul>
+    </div>
+  </section>
+
+  <!-- power: model, keys, laptop off -->
+  <section class="band" id="power">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Model, keys and background</p>
+        <h2>Where your keys go. What the model does. What happens when the laptop sleeps.</h2>
+        <p>Straight answers about the real setup, with no hidden cloud.</p>
+      </div>
+      <div class="power-grid">
+        <article class="power-card">
+          <span class="power-ic ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg></span>
+          <h3>Where API keys are used</h3>
+          <p>Every key lives in <code>.env</code> on this computer. It never enters git or the browser. You need no key at all to try the sample inbox.</p>
+          <div class="key-list">
+            <div class="key-row"><div><b>GMAIL_CLIENT_ID · GMAIL_CLIENT_SECRET · GMAIL_REFRESH_TOKEN</b><span>Milo reads unread mail (read scope only). Approve creates a draft in the same thread. There is no send call.</span></div></div>
+            <div class="key-row"><div><b>TAVILY_API_KEY</b><span>Rex searches the web for sources, competitors and gaps. Without it the desk uses sample results or DuckDuckGo.</span></div></div>
+            <div class="key-row"><div><b>OPENAI_API_KEY · ANTHROPIC_API_KEY · GEMINI_API_KEY · GROQ_API_KEY · OPENROUTER_API_KEY · MISTRAL_API_KEY</b><span>One vendor key that matches your <code>OMEGA_MODEL</code>, for example <code>openai:gpt-4.1-mini</code>. This makes the agents think with a live model instead of the offline rules.</span></div></div>
+            <div class="key-row"><div><b>TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID</b><span>Rhea sends the report and draft buttons to your chat. The bot only listens to your chat id.</span></div></div>
+          </div>
+          <p class="fine">With <code>OMEGA_MODEL</code> unset, the local-rules model plays every agent: deterministic, free and fully offline. No mail leaves the computer.</p>
+        </article>
+        <article class="power-card">
+          <span class="power-ic ic-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+          <h3>What the model actually does</h3>
+          <p>Each character is an Omega agent with one prompt and a small tool list. The model reads sanitized facts and returns JSON or short text; code saves the result.</p>
+          <div class="key-list">
+            <div class="key-row"><div><b>Tara · Triage</b><span>Reads the mail as data and returns urgent / opportunity / ignore plus title, organizer, link and deadline.</span></div></div>
+            <div class="key-row"><div><b>Rex · Researcher</b><span>Reads search titles and snippets and returns a build or skip verdict with sources, competitors and gaps. No source means skip.</span></div></div>
+            <div class="key-row"><div><b>Cora · Coach</b><span>Returns a prep kit JSON: coach note, checklist, questions, talking points and questions to ask.</span></div></div>
+            <div class="key-row"><div><b>Wren · Writer</b><span>Returns one short reply draft. Wren has no send tool.</span></div></div>
+            <div class="key-row"><div><b>Mika · Marketer</b><span>Returns one LinkedIn post and one X post (280 characters or less) for build verdicts only. Mika has no post tool.</span></div></div>
+            <div class="key-row"><div><b>Rhea · Reporter</b><span>Turns the day's facts into the short morning report. Counts and facts are fixed by code.</span></div></div>
+          </div>
+          <p class="fine">When a live model is on, the email text, titles and search snippets in the prompt go to that vendor. Logs, the database and approvals stay local. Keys never reach the browser.</p>
+        </article>
+        <article class="power-card">
+          <span class="power-ic ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M7.5 6.5a8 8 0 1 0 9 0"/></svg></span>
+          <h3>After the laptop shuts down</h3>
+          <p><b>Honest answer:</b> when the computer is off, the desk is off too. The agents run as a Node process on this machine, not in a cloud. Your data, drafts and approvals are saved on disk and wait for the next run.</p>
+          <div class="key-list">
+            <div class="key-row"><div><b>Keep the laptop on</b><span>Run <code>npm run gmail-night-shift</code>, or start <code>deploy/start-night-shift.ps1</code> with Windows Task Scheduler. It runs cycles for 6 hours and logs each one.</span></div></div>
+            <div class="key-row"><div><b>Real 24/7 without your laptop</b><span>Deploy the same repo to a small Linux server and use <code>deploy/opportunity-desk.service</code> with systemd. The service restarts on boot and on crash.</span></div></div>
+            <div class="key-row"><div><b>Approvals from your phone</b><span>With a Telegram bot set, Rhea sends drafts with Approve / Edit / Reject buttons. <code>npm run listen</code> polls for your answers, or use the live desk in a browser.</span></div></div>
+          </div>
+          <div class="doc-links">
+            <a href="https://github.com/priyanshubishtme/reso/blob/main/docs/HOW-THE-MODEL-WORKS.md" target="_blank" rel="noopener noreferrer">How the model works ↗</a>
+            <a href="https://github.com/priyanshubishtme/reso/blob/main/docs/RUNNING-24-7.md" target="_blank" rel="noopener noreferrer">Running 24/7 ↗</a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -364,8 +481,22 @@ footer.site-foot{border-top:1px solid var(--line);padding:28px 0 44px;font-size:
 <footer class="site-foot">
   <div class="wrap foot-row">
     <span>Opportunity Desk · Nothing is sent or posted without your approval.</span>
-    <span><a href="/desk.html">Live desk</a> · <a href="https://github.com/priyanshubishtme/reso" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+    <span><a href="/desk.html">Live desk</a> · <a href="https://github.com/priyanshubishtme/reso" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/priyanshubishtme/reso/blob/main/docs/HOW-THE-MODEL-WORKS.md" target="_blank" rel="noopener noreferrer">Model docs</a></span>
   </div>
 </footer>
+<script src="/crew.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (!window.DESK_CREW) return;
+  var hero = document.getElementById('heroCrew');
+  if (hero) {
+    hero.innerHTML = window.DESK_CREW.filter(function (c) { return c.id !== 'you'; }).map(function (c) {
+      return '<span class="hc" title="' + c.name + ' · ' + c.role + '">' + window.crewAvatar(c.id, 38) + '</span>';
+    }).join('') + '<span class="hc-label">Milo, Tara, Rex, Cora, Wren, Mika and Rhea work the night shift.</span>';
+  }
+  if (window.hydrateCrew) window.hydrateCrew();
+})();
+</script>
 </body>
 </html>

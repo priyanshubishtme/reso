@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import type { ModelProvider } from "@future-agi/omega-core";
 import { selectModelProvider } from "./agents.ts";
@@ -176,8 +176,17 @@ export class DeskSession {
     const checkpointFile = checkpointPath(this.config.dataDir, "opportunity-email", emailId);
     const saved = readSavedCheckpoint(checkpointFile);
     if (saved !== null && saved.checkpoint.phase === "finished") {
-      this.logger.info("email.skip_finished", { emailId });
-      return "skipped";
+      if (this.db.needsNewAgents(emailId)) {
+        try {
+          unlinkSync(checkpointFile);
+        } catch {
+          // A missing checkpoint still lets the workflow start fresh.
+        }
+        this.logger.info("email.upgrade_rerun", { emailId });
+      } else {
+        this.logger.info("email.skip_finished", { emailId });
+        return "skipped";
+      }
     }
     try {
       const bundle = createEmailRuntime(this.workflowEnv(), checkpointFile);

@@ -1,10 +1,10 @@
-[2026-12-24T04:54:20.062Z] INFO collect.done source=fake fetched=5 newCount=5 errors=0
-[2026-12-24T04:54:20.079Z] INFO workflow.start itemKey=fake-mail-001
-[2026-12-24T04:54:20.102Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=0 next=collect_context
-[2026-12-24T04:54:20.138Z] INFO step.collect_context emailId=fake-mail-001 category=opportunity
-[2026-12-24T04:54:20.145Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=1 next=triage_agent
-[2026-12-24T04:54:20.222Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=2 next=save_triage
-[2026-12-24T04:54:20.263Z] INFO step.save_triage emailId=fake-mail-001 category=opportunity hasOpportunity=true
-[2026-12-24T04:54:20.268Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=3 next=collect_sources
-[2026-12-24T04:54:20.273Z] INFO step.collect_sources emailId=fake-mail-001 sourceCount=2
-[2026-12-24T04:54:20.278Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=4 next=researcher_agent
+[2026-12-24T22:08:24.227Z] INFO collect.done source=fake fetched=5 newCount=5 errors=0
+[2026-12-24T22:08:24.237Z] INFO workflow.start itemKey=fake-mail-001
+[2026-12-24T22:08:24.249Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=0 next=collect_context
+[2026-12-24T22:08:24.256Z] INFO step.collect_context emailId=fake-mail-001 category=opportunity
+[2026-12-24T22:08:24.258Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=1 next=triage_agent
+[2026-12-24T22:08:24.286Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=2 next=save_triage
+[2026-12-24T22:08:24.289Z] INFO step.save_triage emailId=fake-mail-001 category=opportunity hasOpportunity=true
+[2026-12-24T22:08:24.290Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=3 next=collect_sources
+[2026-12-24T22:08:24.292Z] INFO step.collect_sources emailId=fake-mail-001 sourceCount=2
+[2026-12-24T22:08:24.294Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=4 next=researcher_agent

@@ -3,8 +3,12 @@ import assert from "node:assert/strict";
 import {
   buildResearchHint,
   classifyEmail,
+  composePrepKit,
   composeReplyBody,
+  composeSocialPosts,
   extractDeadline,
+  parseCoachOutput,
+  parseMarketerOutput,
   extractOpportunity,
   normalizeOpportunity,
   parseResearchOutput,
@@ -148,6 +152,43 @@ test("reply drafts never exist for ignore items", () => {
   assert.match(opportunityBody, /2027-01-15/);
   assert.equal(replySubject("Re: Hello"), "Re: Hello");
   assert.equal(replySubject("Hello"), "Re: Hello");
+});
+
+test("coach prep kits and social post drafts stay grounded in the facts", () => {
+  const kit = composePrepKit({
+    title: "National AI Hackathon 2027",
+    org: "Future Builders Forum",
+    deadline: "2027-01-15T12:30:00.000Z",
+    url: "https://unstop.example/hackathons/national-ai-2027",
+    category: "opportunity",
+    verdict: "build",
+    gaps: ["Few sample projects show sources for their claims"]
+  });
+  assert.equal(kit.checklist.length >= 5, true);
+  assert.match(kit.coachNote, /2027-01-15/);
+  assert.match(kit.questions.join(" "), /National AI Hackathon 2027/);
+  const parsedKit = parseCoachOutput(
+    JSON.stringify({ coachNote: "Live coach note", checklist: ["One step"], questions: ["Q?"], talkingPoints: ["TP"], askThem: ["Ask?"] }),
+    kit
+  );
+  assert.equal(parsedKit.coachNote, "Live coach note");
+  assert.deepEqual(parsedKit.checklist, ["One step"]);
+  assert.equal(parseCoachOutput("not json", kit).coachNote, kit.coachNote);
+
+  const posts = composeSocialPosts({
+    title: "National AI Hackathon 2027",
+    org: "Future Builders Forum",
+    deadline: "2027-01-15T12:30:00.000Z",
+    url: "https://unstop.example/hackathons/national-ai-2027",
+    gaps: ["Few sample projects show sources for their claims"]
+  });
+  assert.match(posts.linkedin, /National AI Hackathon 2027/);
+  assert.match(posts.linkedin, /unstop\.example/);
+  assert.equal(posts.x.length <= 280, true);
+  const parsedPosts = parseMarketerOutput('{"linkedin":"Post text","x":"Short post"}', posts);
+  assert.equal(parsedPosts.linkedin, "Post text");
+  assert.equal(parsedPosts.x, "Short post");
+  assert.equal(parseMarketerOutput("NO_POSTS", posts).linkedin, posts.linkedin);
 });
 
 test("untrusted text is stripped of control characters and cut to a limit", () => {

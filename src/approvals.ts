@@ -80,7 +80,11 @@ async function handleApprove(draft: DraftRecord, draftId: string, deps: Approval
 
   const creator = deps.gmailDraftCreator ?? null;
   if (creator === null || decided.kind !== "reply") {
-    return `Draft ${draftId} approved. Nothing was sent. Copy the text and send it yourself.`;
+    const howTo =
+      decided.kind === "reply"
+        ? "Copy the text and send it yourself."
+        : "Copy the post and share it yourself. The app never posts.";
+    return `Draft ${draftId} approved. Nothing was sent. ${howTo}`;
   }
   if (decided.externalDraftId !== null) {
     return `Draft ${draftId} approved. Gmail draft ${decided.externalDraftId} already exists. Nothing was sent.`;

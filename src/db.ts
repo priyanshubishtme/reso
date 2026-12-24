@@ -8,6 +8,8 @@ import type {
   EmailMessage,
   OpportunityInfo,
   OpportunityRecord,
+  OpportunityStatus,
+  PrepKit,
   ResearchHint,
   ResearchRecord,
   SearchResultItem,
@@ -38,6 +40,7 @@ export interface StatsSnapshot {
   opportunities: number;
   draftsByStatus: Record<DraftStatus, number>;
   pendingDrafts: number;
+  prepKits: number;
   digests: number;
 }
 
@@ -139,6 +142,18 @@ CREATE TABLE IF NOT EXISTS incidents (
   message TEXT NOT NULL,
   created_at TEXT NOT NULL,
   resolved INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS prep_kits (
+  email_id TEXT PRIMARY KEY,
+  opportunity_id TEXT,
+  content_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS opportunity_status (
+  opportunity_id TEXT PRIMARY KEY,
+  status TEXT NOT NULL,
+  updated_at TEXT NOT NULL
 );
 `;
 
@@ -531,7 +546,7 @@ export class DeskDb {
       id: row.id,
       emailId: row.email_id,
       opportunityId: row.opportunity_id,
-      kind: "reply",
+      kind: row.kind === "post_linkedin" || row.kind === "post_x" ? row.kind : "reply",
       subject: row.subject,
       body: row.body,
       status: row.status as DraftStatus,
@@ -573,6 +588,41 @@ export class DeskDb {
   getDraftByEmail(emailId: string): DraftRecord | null {
     const row = this.getRow<DraftRow>("SELECT * FROM drafts WHERE email_id = ? AND kind = 'reply'", emailId);
     return row === undefined ? null : this.mapDraft(row);
+  }
+
+  createKindDraftIfMissing(
+    input: {
+      emailId: string;
+      opportunityId: string | null;
+      kind: "post_linkedin" | "post_x";
+      subject: string;
+      body: string;
+    },
+    now: Date = new Date()
+  ): { draft: DraftRecord; created: boolean } {
+    const existing = this.getRow<DraftRow>(
+      "SELECT * FROM drafts WHERE email_id = ? AND kind = ?",
+      input.emailId,
+      input.kind
+    );
+    if (existing !== undefined) return { draft: this.mapDraft(existing), created: false };
+    const id = `draft_${safeIdPart(input.emailId)}_${input.kind}`;
+    const nowIso = now.toISOString();
+    this.run(
+      `INSERT INTO drafts (id, email_id, opportunity_id, kind, subject, body, status, external_draft_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'pending', NULL, ?, ?)`,
+      id,
+      input.emailId,
+      input.opportunityId,
+      input.kind,
+      input.subject,
+      input.body,
+      nowIso,
+      nowIso
+    );
+    const draft = this.getDraft(id);
+    if (draft === null) throw new Error(`Draft ${id} was not stored`);
+    return { draft, created: true };
   }
 
   listDrafts(status?: DraftStatus): DraftRecord[] {
@@ -687,6 +737,100 @@ export class DeskDb {
     return counts;
   }
 
+  // --- prep kits, opportunity status and social posts ---------------------
+
+  savePrepKit(
+    input: { emailId: string; opportunityId: string | null; content: PrepKit },
+    now: Date = new Date()
+  ): void {
+    const nowIso = now.toISOString();
+    this.run(
+      `INSERT INTO prep_kits (email_id, opportunity_id, content_json, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(email_id) DO UPDATE SET
+         opportunity_id = excluded.opportunity_id,
+         content_json = excluded.content_json,
+         updated_at = excluded.updated_at`,
+      input.emailId,
+      input.opportunityId,
+      JSON.stringify(input.content),
+      nowIso,
+      nowIso
+    );
+  }
+
+  getPrepKit(emailId: string): PrepKit | null {
+    const row = this.getRow<{ content_json: string }>("SELECT content_json FROM prep_kits WHERE email_id = ?", emailId);
+    return row === undefined ? null : parseJson<PrepKit | null>(row.content_json, null);
+  }
+
+  listPrepKits(): Array<{ emailId: string; opportunityId: string | null; content: PrepKit; updatedAt: string }> {
+    const rows = this.allRows<{
+      email_id: string;
+      opportunity_id: string | null;
+      content_json: string;
+      updated_at: string;
+    }>("SELECT email_id, opportunity_id, content_json, updated_at FROM prep_kits ORDER BY updated_at DESC, rowid DESC");
+    return rows.map((row) => ({
+      emailId: row.email_id,
+      opportunityId: row.opportunity_id,
+      content: parseJson<PrepKit>(row.content_json, {
+        coachNote: "",
+        checklist: [],
+        questions: [],
+        talkingPoints: [],
+        askThem: []
+      }),
+      updatedAt: row.updated_at
+    }));
+  }
+
+  countPrepKits(): number {
+    return this.getRow<{ n: number }>("SELECT COUNT(*) AS n FROM prep_kits")?.n ?? 0;
+  }
+
+  /** True when an old finished item still needs the new Coach or Marketer output. */
+  needsNewAgents(emailId: string): boolean {
+    const triage = this.getTriage(emailId);
+    if (triage === null || triage.category === "ignore") return false;
+    if (this.getPrepKit(emailId) === null) return true;
+    const opportunity = this.getOpportunityByEmail(emailId);
+    if (opportunity === null) return false;
+    const research = this.getResearch(opportunity.id);
+    if (research?.verdict !== "build") return false;
+    const posts =
+      this.getRow<{ n: number }>(
+        "SELECT COUNT(*) AS n FROM drafts WHERE email_id = ? AND kind IN ('post_linkedin','post_x')",
+        emailId
+      )?.n ?? 0;
+    return posts < 2;
+  }
+
+  setOpportunityStatus(opportunityId: string, status: OpportunityStatus, now: Date = new Date()): boolean {
+    const exists = this.getRow<{ id: string }>("SELECT id FROM opportunities WHERE id = ?", opportunityId);
+    if (exists === undefined) return false;
+    this.run(
+      `INSERT INTO opportunity_status (opportunity_id, status, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(opportunity_id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at`,
+      opportunityId,
+      status,
+      now.toISOString()
+    );
+    return true;
+  }
+
+  getOpportunityStatus(opportunityId: string): OpportunityStatus {
+    const row = this.getRow<{ status: string }>(
+      "SELECT status FROM opportunity_status WHERE opportunity_id = ?",
+      opportunityId
+    );
+    const value = row?.status;
+    if (value === "planning" || value === "applied" || value === "interview" || value === "offer" || value === "archived") {
+      return value;
+    }
+    return "new";
+  }
+
   // --- digests, deliveries, incidents -------------------------------------
 
   saveDigest(digestKey: string, content: string, runId: string | null, now: Date = new Date()): void {
@@ -764,6 +908,7 @@ export class DeskDb {
       opportunities,
       draftsByStatus,
       pendingDrafts: draftsByStatus.pending,
+      prepKits: this.countPrepKits(),
       digests
     };
   }

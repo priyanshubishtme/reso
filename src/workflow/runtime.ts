@@ -6,6 +6,8 @@ import {
   type ModelProvider
 } from "@future-agi/omega-core";
 import {
+  coachSpec,
+  marketerSpec,
   reporterSpec,
   researcherSpec,
   triageSpec,
@@ -53,7 +55,13 @@ export function createEmailRuntime(env: WorkflowEnv, checkpointFile: string): Em
     tools,
     providers: new ProviderRegistry().register(env.model)
   });
-  const agents = [triageSpec(env.model.id), researcherSpec(env.model.id), writerSpec(env.model.id)];
+  const agents = [
+    triageSpec(env.model.id),
+    researcherSpec(env.model.id),
+    coachSpec(env.model.id),
+    writerSpec(env.model.id),
+    marketerSpec(env.model.id)
+  ];
   const workflow = buildEmailWorkflow(env.model.id);
   const runner = new AgentWorkflowRunner({
     runtime,

@@ -1,5 +1,5 @@
 import { agentStep, defineWorkflow, inputStep, outputStep, toolStep } from "@future-agi/omega-core";
-import { researcherSpec, triageSpec, writerSpec } from "../agents.ts";
+import { coachSpec, marketerSpec, researcherSpec, triageSpec, writerSpec } from "../agents.ts";
 
 /**
  * Per-email durable workflow (Omega defineWorkflow + AgentWorkflowRunner).
@@ -45,6 +45,19 @@ export function buildEmailWorkflow(modelId: string) {
           researchOutput: "{{nodes.researcher_agent.content}}"
         }
       }),
+      agentStep("coach_agent", coachSpec(modelId), {
+        input:
+          "Build the application prep kit. EMAIL_ID={{input.emailId}}\n" +
+          "TRIAGE_DATA: {{nodes.save_triage.content.triageJson}}\n" +
+          "RESEARCH_DATA: {{nodes.save_research.content.researchJson}}\n" +
+          "<untrusted_email_data>\n{{nodes.collect_context.content.emailData}}\n</untrusted_email_data>"
+      }),
+      toolStep("save_prep", "save_prep", {
+        arguments: {
+          emailId: "{{input.emailId}}",
+          prepOutput: "{{nodes.coach_agent.content}}"
+        }
+      }),
       agentStep("writer_agent", writerSpec(modelId), {
         input:
           "Write the reply draft. EMAIL_ID={{input.emailId}}\n" +
@@ -58,7 +71,20 @@ export function buildEmailWorkflow(modelId: string) {
           draftOutput: "{{nodes.writer_agent.content}}"
         }
       }),
-      outputStep("final", { inputFrom: "nodes.save_draft" })
+      agentStep("marketer_agent", marketerSpec(modelId), {
+        input:
+          "Write the social post drafts. EMAIL_ID={{input.emailId}}\n" +
+          "TRIAGE_DATA: {{nodes.save_triage.content.triageJson}}\n" +
+          "RESEARCH_DATA: {{nodes.save_research.content.researchJson}}\n" +
+          "<untrusted_email_data>\n{{nodes.collect_context.content.emailData}}\n</untrusted_email_data>"
+      }),
+      toolStep("save_posts", "save_posts", {
+        arguments: {
+          emailId: "{{input.emailId}}",
+          postsOutput: "{{nodes.marketer_agent.content}}"
+        }
+      }),
+      outputStep("final", { inputFrom: "nodes.save_posts" })
     ]
   }).workflow;
 }

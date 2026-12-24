@@ -87,13 +87,16 @@ export function renderLocalReport(facts: DigestFacts): string {
   if (facts.pendingDrafts.length === 0) {
     lines.push("- None.");
   } else {
-    for (const draft of facts.pendingDrafts) {
+    for (const draft of facts.pendingDrafts.slice(0, 8)) {
       const context =
         draft.opportunityTitle === null
           ? ""
           : ` [${draft.opportunityTitle}; verdict: ${draft.verdict ?? "not researched"}]`;
       lines.push(`- ${draft.id}: ${draft.subject}${context}`);
       lines.push(`  Preview: "${draft.preview}"`);
+    }
+    if (facts.pendingDrafts.length > 8) {
+      lines.push(`- +${facts.pendingDrafts.length - 8} more draft(s) are listed on the website.`);
     }
   }
   lines.push("");

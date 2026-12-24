@@ -1,9 +1,11 @@
 import type {
   EmailMessage,
   OpportunityInfo,
+  PrepKit,
   ResearchHint,
   ResearchRecord,
   SearchResultItem,
+  SocialPosts,
   TriageCategory,
   TriageHint,
   Verdict
@@ -476,6 +478,127 @@ export function composeReplyBody(input: {
     "",
     "Thanks,"
   ].join("\n");
+}
+
+export function composePrepKit(input: {
+  title: string;
+  org: string | null;
+  deadline: string | null;
+  url: string | null;
+  category: TriageCategory;
+  verdict: Verdict | null;
+  gaps: string[];
+}): PrepKit {
+  const orgText = input.org === null ? "" : ` at ${truncate(input.org, 60)}`;
+  const deadlineDate = input.deadline === null ? null : input.deadline.slice(0, 10);
+  const urgentOnly = input.category === "urgent" && input.verdict === null;
+  const checklist = [
+    `Re-read the original email about "${truncate(input.title, 90)}" and check what it asks you to do.`,
+    urgentOnly
+      ? "Note the time, place or call link from the email, then check it twice."
+      : input.url === null
+        ? "Find the official apply page in the email and open it."
+        : `Open the official page and read the rules: ${input.url}`,
+    "Write a 3-line profile note: your skills, one project you built, and why this fits.",
+    urgentOnly
+      ? "Practice a 60-second answer about your skills and one project you built."
+      : `Practice your answer to: "Why do you want to join${orgText}?"`,
+    deadlineDate === null
+      ? (urgentOnly ? "Confirm the time and place in a short reply today." : "Put the deadline from the email on your calendar.")
+      : `Finish and submit before ${deadlineDate} (UTC).`,
+    urgentOnly
+      ? "Prepare one clear question for them and keep your resume or proof ready."
+      : "Ask the organizer one clear question if a rule is unclear."
+  ];
+  const questions = urgentOnly
+    ? [
+        "Tell us about yourself and one project you built.",
+        `Why do you want this chance${orgText}?`,
+        "What will you do in the first week if you are selected?",
+        "What is one question you have for us?"
+      ]
+    : [
+        `Why do you want to join ${truncate(input.title, 90)}?`,
+        "Tell us about one project you built and what you learned.",
+        input.gaps[0] !== undefined
+          ? `How would you fix this gap: ${truncate(input.gaps[0], 110)}?`
+          : "How would you use this chance to build something new?",
+        "What will you do in the first week if you are selected?"
+      ];
+  const talkingPoints = urgentOnly
+    ? [
+        "Reply today to confirm the time, place or call link from the email.",
+        "Bring one short proof of your work: a link, a demo, or a 2-line result.",
+        "Keep your answers short: situation, what you did, what you learned."
+      ]
+    : [
+        input.verdict === "build"
+          ? "Research verdict is BUILD: a source link was found and the deadline has not passed."
+          : input.verdict === "skip"
+            ? "Research verdict is SKIP: check the missing proof before you spend hours."
+            : "Not researched yet: read the links first, then decide.",
+        input.gaps[0] !== undefined
+          ? `Mention the gap you noticed: ${truncate(input.gaps[0], 140)}`
+          : "Mention one concrete thing you can build or improve.",
+        "Keep one short proof of your work ready: a link, a demo, or a 2-line result."
+      ];
+  const askThem = urgentOnly
+    ? [
+        "What are the next steps after this meeting?",
+        "Is there anything you want me to bring or prepare?",
+        "What does a strong candidate do in the first week?"
+      ]
+    : [
+        "What are the next steps after I apply?",
+        "Are there rules about team size or student eligibility?",
+        "Is there any support for travel, tools or mentorship?"
+      ];
+  const coachNote = urgentOnly
+    ? "Confirm the details in a short reply today, then prepare with the checklist."
+    : input.verdict === "build"
+      ? `This looks worth your time. Block one focused session and finish the checklist${deadlineDate === null ? "." : ` before ${deadlineDate} (UTC).`}`
+      : input.verdict === "skip"
+        ? "Check the missing proof first. Do not spend long hours until a real source or deadline is clear."
+        : "Read the email and the links first, then decide if it is worth your time.";
+  return { coachNote, checklist, questions, talkingPoints, askThem };
+}
+
+export function parseCoachOutput(output: string, hint: PrepKit): PrepKit {
+  const parsed = parseJsonObject(output);
+  if (parsed === null) return hint;
+  return {
+    coachNote: asTrimmedString(parsed.coachNote, 500) ?? hint.coachNote,
+    checklist: stringArray(parsed.checklist, 8, 240) ?? hint.checklist,
+    questions: stringArray(parsed.questions, 6, 240) ?? hint.questions,
+    talkingPoints: stringArray(parsed.talkingPoints, 6, 240) ?? hint.talkingPoints,
+    askThem: stringArray(parsed.askThem, 6, 240) ?? hint.askThem
+  };
+}
+
+export function composeSocialPosts(input: {
+  title: string;
+  org: string | null;
+  deadline: string | null;
+  url: string | null;
+  gaps: string[];
+}): SocialPosts {
+  const org = input.org === null ? "an organizer" : truncate(input.org, 60);
+  const deadline = input.deadline === null ? "" : ` Deadline: ${input.deadline.slice(0, 10)} UTC.`;
+  const gap = input.gaps[0] === undefined ? "" : ` One gap I noticed: ${truncate(input.gaps[0], 110)}`;
+  const url = input.url === null ? "" : ` ${input.url}`;
+  const title = truncate(input.title, 100);
+  const linkedin = `On my radar: ${title} by ${org}.${deadline}${gap}\n\nSharing it in case it helps someone else building this week.${url}`.trim();
+  const x = truncate(`On my radar: ${title} by ${org}.${deadline}${gap}${url}`.trim(), 260);
+  return { linkedin: truncate(linkedin, 1000), x };
+}
+
+export function parseMarketerOutput(output: string, hint: SocialPosts): SocialPosts {
+  const parsed = parseJsonObject(output);
+  if (parsed === null) return hint;
+  return {
+    linkedin: asTrimmedString(parsed.linkedin, 1200) ?? hint.linkedin,
+    x: truncate(asTrimmedString(parsed.x, 300) ?? hint.x, 280)
+  };
 }
 
 export function replySubject(subject: string): string {

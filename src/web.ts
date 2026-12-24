@@ -15,6 +15,8 @@ import { DeskSession } from "./night-shift.ts";
 import type {
   DraftRecord,
   DraftStatus,
+  OpportunityStatus,
+  PrepKit,
   ResearchRecord,
   TriageCategory,
   Verdict
@@ -42,6 +44,7 @@ export interface DeskStatsView {
   build: number;
   skip: number;
   draftsByStatus: Record<DraftStatus, number>;
+  prepKits: number;
   digests: number;
 }
 
@@ -65,7 +68,21 @@ export interface DeskOpportunityView {
   org: string | null;
   url: string | null;
   deadline: string | null;
+  status: OpportunityStatus;
   research: ResearchRecord | null;
+  prep: PrepKit | null;
+}
+
+export interface DeskPrepView {
+  emailId: string;
+  opportunityId: string | null;
+  title: string;
+  org: string | null;
+  deadline: string | null;
+  verdict: Verdict | null;
+  source: string;
+  content: PrepKit;
+  updatedAt: string;
 }
 
 export interface DeskDraftView extends DraftRecord {
@@ -103,6 +120,7 @@ export interface DeskState {
   stats: DeskStatsView;
   emails: DeskEmailView[];
   opportunities: DeskOpportunityView[];
+  prepKits: DeskPrepView[];
   drafts: DeskDraftView[];
   digest: DeskDigestView | null;
   incidents: string[];
@@ -160,7 +178,8 @@ export async function buildState(
     const opportunities = db.listOpportunities();
     const opportunityById = new Map(opportunities.map((item) => [item.id, item] as const));
 
-    const emails: DeskEmailView[] = db.listEmails(500).map((email) => {
+    const emailRows = db.listEmails(500);
+    const emails: DeskEmailView[] = emailRows.map((email) => {
       const triage = db.getTriage(email.id);
       const opportunity = db.getOpportunityByEmail(email.id);
       const research = opportunity === null ? null : db.getResearch(opportunity.id);
@@ -186,8 +205,26 @@ export async function buildState(
       org: item.org,
       url: item.url,
       deadline: item.deadline,
-      research: item.research
+      status: db.getOpportunityStatus(item.id),
+      research: item.research,
+      prep: db.getPrepKit(item.emailId)
     }));
+
+    const prepKits: DeskPrepView[] = db.listPrepKits().map((kit) => {
+      const email = emailRows.find((item) => item.id === kit.emailId);
+      const opportunity = kit.opportunityId === null ? undefined : opportunityById.get(kit.opportunityId);
+      return {
+        emailId: kit.emailId,
+        opportunityId: kit.opportunityId,
+        title: opportunity?.title ?? email?.subject ?? "Untitled",
+        org: opportunity?.org ?? null,
+        deadline: opportunity?.deadline ?? null,
+        verdict: opportunity?.research?.verdict ?? null,
+        source: email?.source ?? "fake",
+        content: kit.content,
+        updatedAt: kit.updatedAt
+      };
+    });
 
     const drafts: DeskDraftView[] = db.listDrafts().map((draft) => {
       const opportunity = draft.opportunityId === null ? undefined : opportunityById.get(draft.opportunityId);
@@ -222,10 +259,12 @@ export async function buildState(
         build,
         skip,
         draftsByStatus: stats.draftsByStatus,
+        prepKits: db.countPrepKits(),
         digests: stats.digests
       },
       emails,
       opportunities: opportunityViews,
+      prepKits,
       drafts,
       digest: latestDigest === null ? null : { ...latestDigest },
       incidents: db.listUnresolvedIncidents(5),
@@ -464,6 +503,87 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     });
   };
 
+  const handleOpportunityStatus = async (
+    opportunityId: string,
+    req: IncomingMessage,
+    res: ServerResponse
+  ): Promise<void> => {
+    const body = await readJsonBody(req);
+    const status = typeof body.status === "string" ? body.status : "";
+    const allowed: OpportunityStatus[] = ["new", "planning", "applied", "interview", "offer", "archived"];
+    if (!allowed.includes(status as OpportunityStatus)) {
+      throw new HttpError(400, "Status must be one of: new, planning, applied, interview, offer, archived.");
+    }
+    const config = configFor();
+    ensureDirs(config);
+    const db = new DeskDb(join(config.dataDir, "opportunity-desk.sqlite"));
+    try {
+      if (!db.setOpportunityStatus(opportunityId, status as OpportunityStatus, config.now())) {
+        throw new HttpError(404, "Opportunity not found.");
+      }
+    } finally {
+      db.close();
+    }
+    sendJson(res, 200, { ok: true, opportunityId, status });
+  };
+
+  const handleCalendar = async (res: ServerResponse): Promise<void> => {
+    const config = configFor();
+    ensureDirs(config);
+    const db = new DeskDb(join(config.dataDir, "opportunity-desk.sqlite"));
+    try {
+      const opportunities = db.listOpportunities();
+      const stamp = (date: Date): string => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+      const escapeIcs = (text: string): string =>
+        text.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Opportunity Desk//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Opportunity Desk deadlines"
+      ];
+      const nowStamp = stamp(config.now());
+      for (const item of opportunities) {
+        if (item.deadline === null) continue;
+        const ms = Date.parse(item.deadline);
+        if (Number.isNaN(ms)) continue;
+        const verdict = item.research?.verdict ?? "not researched";
+        const status = db.getOpportunityStatus(item.id);
+        const description = [
+          `Organizer: ${item.org ?? "unknown"}`,
+          `Verdict: ${verdict}`,
+          `Status: ${status}`,
+          "Nothing is sent automatically."
+        ].join("\n");
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:${escapeIcs(item.id)}@opportunity-desk`,
+          `DTSTAMP:${nowStamp}`,
+          `DTSTART:${stamp(new Date(ms))}`,
+          `DTEND:${stamp(new Date(ms + 30 * 60 * 1000))}`,
+          `SUMMARY:${escapeIcs(`Deadline: ${item.title}`)}`,
+          `DESCRIPTION:${escapeIcs(description)}`
+        );
+        if (item.url !== null) lines.push(`URL:${item.url.replace(/\s/g, "%20")}`);
+        lines.push("END:VEVENT");
+      }
+      lines.push("END:VCALENDAR");
+      const body = `${lines.join("\r\n")}\r\n`;
+      res.writeHead(200, {
+        "Content-Type": "text/calendar; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="opportunity-desk.ics"',
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Length": Buffer.byteLength(body)
+      });
+      res.end(body);
+    } finally {
+      db.close();
+    }
+  };
+
   const handleApi = async (req: IncomingMessage, res: ServerResponse, path: string): Promise<void> => {
     if (path === "/api/health" && req.method === "GET") {
       sendJson(res, 200, { ok: true, name: "opportunity-desk" });
@@ -471,6 +591,17 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     }
     if (path === "/api/state" && req.method === "GET") {
       sendJson(res, 200, await buildState(configFor()));
+      return;
+    }
+    if (path === "/api/calendar.ics" && req.method === "GET") {
+      await handleCalendar(res);
+      return;
+    }
+    const statusMatch = /^\/api\/opportunities\/([^/]+)\/status$/.exec(path);
+    if (req.method === "POST" && statusMatch !== null) {
+      const opportunityId = decodeURIComponent(statusMatch[1] ?? "");
+      if (!/^[A-Za-z0-9_-]{1,120}$/.test(opportunityId)) throw new HttpError(400, "Opportunity id is not valid.");
+      await handleOpportunityStatus(opportunityId, req, res);
       return;
     }
     if (path === "/api/status" && req.method === "GET") {

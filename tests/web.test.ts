@@ -63,7 +63,10 @@ test("website serves the desk, runs the team and takes approvals without sending
     assert.equal(state.stats.emails, 5);
     assert.equal(state.stats.opportunities, 3);
     assert.equal(state.stats.researched, 3);
-    assert.equal(state.stats.draftsByStatus.pending, 4);
+    assert.equal(state.stats.draftsByStatus.pending, 10);
+    assert.equal(state.stats.prepKits, 4);
+    assert.equal(state.prepKits.length, 4);
+    assert.equal(state.opportunities.every((item) => item.prep !== null && item.status === "new"), true);
     assert.equal(state.emails.filter((email) => email.category === "urgent").length, 2);
     assert.equal(state.emails.filter((email) => email.category === "opportunity").length, 2);
     assert.equal(state.emails.filter((email) => email.category === "ignore").length, 1);
@@ -74,8 +77,12 @@ test("website serves the desk, runs the team and takes approvals without sending
     assert.equal(state.activity.lines.some((line) => line.includes("National AI Hackathon")), false);
 
     const pending = state.drafts.filter((draft) => draft.status === "pending");
-    assert.equal(pending.length, 4);
-    const [first, second, third] = pending;
+    assert.equal(pending.length, 10);
+    const replies = pending.filter((draft) => draft.kind === "reply");
+    const posts = pending.filter((draft) => draft.kind === "post_linkedin" || draft.kind === "post_x");
+    assert.equal(replies.length, 4);
+    assert.equal(posts.length, 6);
+    const [first, second, third] = replies;
     assert.ok(first !== undefined && second !== undefined && third !== undefined);
 
     const approved = await jsonRequest<{ ok: boolean; message: string; draft: { status: string } }>(
@@ -125,6 +132,45 @@ test("website serves the desk, runs the team and takes approvals without sending
     assert.equal(missing.status, 400);
     assert.equal(missing.body.ok, false);
 
+    const postDraft = posts[0];
+    assert.ok(postDraft !== undefined);
+    const approvedPost = await jsonRequest<{ ok: boolean; message: string; draft: { status: string; kind: string } }>(
+      `${url}api/drafts/${postDraft.id}/decision`,
+      post({ action: "approve" })
+    );
+    assert.equal(approvedPost.status, 200);
+    assert.equal(approvedPost.body.ok, true);
+    assert.equal(approvedPost.body.draft.status, "approved");
+    assert.match(approvedPost.body.message, /Nothing was sent/);
+    assert.match(approvedPost.body.message, /never posts/);
+
+    const statusUpdate = await jsonRequest<{ ok: boolean; status: string }>(
+      `${url}api/opportunities/opp_fake-mail-001/status`,
+      post({ status: "applied" })
+    );
+    assert.equal(statusUpdate.status, 200);
+    assert.equal(statusUpdate.body.status, "applied");
+    const badStatus = await jsonRequest<{ ok: boolean }>(
+      `${url}api/opportunities/opp_fake-mail-001/status`,
+      post({ status: "lost" })
+    );
+    assert.equal(badStatus.status, 400);
+    const missingStatus = await jsonRequest<{ ok: boolean }>(
+      `${url}api/opportunities/opp_missing/status`,
+      post({ status: "applied" })
+    );
+    assert.equal(missingStatus.status, 404);
+
+    const calendar = await fetch(`${url}api/calendar.ics`);
+    assert.equal(calendar.status, 200);
+    assert.match(calendar.headers.get("content-type") ?? "", /text\/calendar/);
+    const ics = await calendar.text();
+    assert.match(ics, /BEGIN:VCALENDAR/);
+    assert.match(ics, /END:VCALENDAR/);
+    assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 3);
+    assert.match(ics, /SUMMARY:Deadline: National Case Cup 2027/);
+    assert.match(ics, /Status: applied/);
+
     const baseline = await jsonRequest<{ ok: boolean; baselineMinutes: number }>(
       `${url}api/baseline`,
       post({ minutes: 45 })
@@ -146,9 +192,12 @@ test("website serves the desk, runs the team and takes approvals without sending
 
     const finalState = await jsonRequest<DeskState>(`${url}api/state`);
     assert.equal(finalState.body.baselineMinutes, 45);
-    assert.equal(finalState.body.stats.draftsByStatus.approved, 2);
+    assert.equal(finalState.body.stats.draftsByStatus.approved, 3);
     assert.equal(finalState.body.stats.draftsByStatus.rejected, 1);
-    assert.equal(finalState.body.stats.draftsByStatus.pending, 1);
+    assert.equal(finalState.body.stats.draftsByStatus.pending, 6);
+    const oppOne = finalState.body.opportunities.find((item) => item.id === "opp_fake-mail-001");
+    assert.equal(oppOne?.status, "applied");
+    assert.equal(finalState.body.stats.prepKits, 4);
 
     const imported = await jsonRequest<{ ok: boolean; imported: number; message: string }>(
       `${url}api/import`,
@@ -185,6 +234,9 @@ test("website serves the desk, runs the team and takes approvals without sending
     );
     assert.equal(rerun.status, 200);
     assert.equal(rerun.body.summary.processed, 1);
+    const afterRerun = await jsonRequest<DeskState>(`${url}api/state`);
+    assert.equal(afterRerun.body.stats.prepKits, 5);
+    assert.equal(afterRerun.body.emails.filter((email) => email.source === "imported").length, 1);
 
     const unknown = await jsonRequest<{ ok: boolean }>(`${url}api/nope`);
     assert.equal(unknown.status, 404);

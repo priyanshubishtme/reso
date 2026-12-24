@@ -186,12 +186,67 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
 
 .hidden{display:none!important}
 
+/* crew avatars in the pipeline */
+.pipe{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.pipe-step .pi{width:38px;height:38px;border-radius:50%;background:transparent;overflow:hidden}
+.pipe-step .pi svg{width:38px;height:38px}
+.pipe-step.done .pi{background:transparent;box-shadow:0 0 0 2px var(--green)}
+.pipe-step.active .pi{background:transparent;box-shadow:0 0 0 2px var(--amber)}
+
+/* prep kits */
+.prep{position:relative;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;box-shadow:var(--shadow)}
+.prep-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.prep-head .meta{margin-left:auto}
+.prep-note{margin:12px 0 14px;padding:13px 15px;border-radius:10px;background:var(--amber-soft);border:1px solid #f0d3a8;font-size:14.5px;line-height:1.55;color:#5c3c08}
+.prep-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.prep-grid ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.55}
+.prep-grid li{position:relative;padding-left:22px;margin-bottom:8px}
+.prep-grid li:last-child{margin-bottom:0}
+.prep-grid li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:700}
+.prep-grid .ask li::before{content:"?";color:var(--accent);font-weight:700}
+.prep-grid .talk li::before{content:"★";color:var(--amber);font-size:12px;top:1px}
+
+/* timeline */
+.tl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.tl-head p{margin:0;max-width:62ch;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.status-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.status-chip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:2px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:500 12.5px/1.3 var(--sans);color:var(--muted)}
+.status-chip b{color:var(--ink);font-weight:600}
+.tl-item{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;box-shadow:var(--shadow)}
+.tl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tl-top .meta{margin-left:auto}
+.tl-when{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.status-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.status-row label{font:500 12.5px/1 var(--sans);color:var(--muted)}
+.status-select{height:34px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:500 13px/1 var(--sans);cursor:pointer}
+.status-select:hover{border-color:var(--ink)}
+.countdown{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:999px;font:500 11.5px/1.3 var(--sans)}
+.cd-soon{background:var(--red-soft);color:var(--red)}
+.cd-week{background:var(--amber-soft);color:var(--amber)}
+.cd-later{background:var(--green-soft);color:var(--green)}
+.cd-past{background:#f0efe9;color:var(--muted)}
+
+/* draft groups */
+.group-title{display:flex;align-items:center;gap:10px;margin:26px 0 8px;font:600 20px/1.2 var(--sans);letter-spacing:-.01em}
+.group-title .n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font:500 12px/1 var(--sans);color:var(--muted)}
+.group-title:first-of-type{margin-top:4px}
+.group-sub{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--muted);max-width:80ch}
+.badge.b-kind{background:var(--violet-soft);color:var(--violet)}
+.badge.b-kind-x{background:#eef0f3;color:var(--ink)}
+
+/* setup info blocks */
+.info-list{display:grid;gap:8px;margin-top:4px}
+.info-row{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13.5px;line-height:1.55}
+.info-row b{flex:none;min-width:210px;font-weight:600;font-size:13px}
+.info-row span{color:var(--muted)}
+.doc-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
 @media (max-width:1000px){
   .hero{grid-template-columns:1fr;gap:26px;padding:34px 0 24px}
   .top-status{display:none}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .import-grid{grid-template-columns:1fr}
-  .pipe{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pipe{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:640px){
   .wrap{padding:0 16px}
@@ -207,10 +262,16 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
   .run-card-wrap{padding:0}
   .flowline{font-size:11px;gap:5px}
   .flowline i{display:none}
-  .pipe{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .pipe{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .pipe-step{padding:10px 6px}
+  .pipe-step .pi{width:30px;height:30px}
+  .pipe-step .pi svg{width:30px;height:30px}
   .pipe-step b{font-size:11px}
   .pipe-step small{font-size:10px}
+  .prep-grid{grid-template-columns:1fr}
+  .info-row{flex-direction:column;gap:4px}
+  .info-row b{min-width:0}
+  .mail,.opp,.draft,.prep,.tl-item{padding:15px 14px}
   .stats{gap:8px}
   .stat{padding:12px;gap:10px}
   .stat b{font-size:20px}
@@ -254,9 +315,9 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
     <div>
       <p class="eyebrow"><i aria-hidden="true"></i> Live desk · your agents, in the browser</p>
       <h1>Run your <em>agents.</em></h1>
-      <p class="lede">Collect opportunity mail, triage it, research every lead, draft replies and read the morning report. Every draft waits for your yes. Nothing is sent without it.</p>
+      <p class="lede">Milo collects opportunity mail, Tara sorts it, Rex researches every lead, Cora builds a prep kit, Wren drafts replies, Mika drafts social posts and Rhea writes the morning report. Every draft waits for your yes. Nothing is sent or posted without it.</p>
       <div class="flowline" aria-label="How the team works">
-        <span>Collect</span><i>→</i><span>Triage</span><i>→</i><span>Research</span><i>→</i><span>Draft</span><i>→</i><span>Report</span><i>→</i><span class="you">You approve</span>
+        <span>Collect</span><i>→</i><span>Triage</span><i>→</i><span>Research</span><i>→</i><span>Prep</span><i>→</i><span>Reply</span><i>→</i><span>Post</span><i>→</i><span>Report</span><i>→</i><span class="you">You approve</span>
       </div>
     </div>
 
@@ -278,35 +339,43 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
         <button class="btn btn-outline btn-sm" id="pollBtn" type="button">Check Telegram approvals</button>
         <a class="btn btn-outline btn-sm" href="?tab=import" data-goto="import">Import mail</a>
       </div>
-      <p class="run-note" id="runNote" role="status" aria-live="polite">One click runs the full cycle: Collector, Triage, Researcher, Writer and Reporter.</p>
+      <p class="run-note" id="runNote" role="status" aria-live="polite">One click runs the full cycle: Milo, Tara, Rex, Cora, Wren, Mika and Rhea.</p>
     </div>
   </section>
 
   <!-- pipeline visual -->
   <section aria-label="Agent pipeline">
     <ol class="pipe" id="pipe">
-      <li class="pipe-step" data-step="collect">
-        <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></span>
-        <b>Collector</b><small id="ps-collect">waiting</small>
+      <li class="pipe-step" data-step="collect" title="Milo · Collector">
+        <span class="pi" data-crew="milo" data-size="38"></span>
+        <b>Milo</b><small id="ps-collect">waiting</small>
       </li>
-      <li class="pipe-step" data-step="triage">
-        <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg></span>
-        <b>Triage</b><small id="ps-triage">waiting</small>
+      <li class="pipe-step" data-step="triage" title="Tara · Triage">
+        <span class="pi" data-crew="tara" data-size="38"></span>
+        <b>Tara</b><small id="ps-triage">waiting</small>
       </li>
-      <li class="pipe-step" data-step="research">
-        <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg></span>
-        <b>Researcher</b><small id="ps-research">waiting</small>
+      <li class="pipe-step" data-step="research" title="Rex · Researcher">
+        <span class="pi" data-crew="rex" data-size="38"></span>
+        <b>Rex</b><small id="ps-research">waiting</small>
       </li>
-      <li class="pipe-step" data-step="writer">
-        <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/></svg></span>
-        <b>Writer</b><small id="ps-writer">waiting</small>
+      <li class="pipe-step" data-step="coach" title="Cora · Coach">
+        <span class="pi" data-crew="cora" data-size="38"></span>
+        <b>Cora</b><small id="ps-coach">waiting</small>
       </li>
-      <li class="pipe-step" data-step="reporter">
-        <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-5-3-5 3z"/></svg></span>
-        <b>Reporter</b><small id="ps-reporter">waiting</small>
+      <li class="pipe-step" data-step="writer" title="Wren · Writer">
+        <span class="pi" data-crew="wren" data-size="38"></span>
+        <b>Wren</b><small id="ps-writer">waiting</small>
       </li>
-      <li class="pipe-step you" data-step="approve">
-        <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <li class="pipe-step" data-step="marketer" title="Mika · Marketer">
+        <span class="pi" data-crew="mika" data-size="38"></span>
+        <b>Mika</b><small id="ps-marketer">waiting</small>
+      </li>
+      <li class="pipe-step" data-step="reporter" title="Rhea · Reporter">
+        <span class="pi" data-crew="rhea" data-size="38"></span>
+        <b>Rhea</b><small id="ps-reporter">waiting</small>
+      </li>
+      <li class="pipe-step you" data-step="approve" title="You · Approver">
+        <span class="pi" data-crew="you" data-size="38"></span>
         <b>You approve</b><small id="ps-approve">no drafts yet</small>
       </li>
     </ol>
@@ -330,6 +399,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="/crew.js"></script>
 <script>
 (function () {
   'use strict';
@@ -340,16 +410,20 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
   var TABS = [
     { id: 'inbox', label: 'Inbox' },
     { id: 'research', label: 'Research' },
+    { id: 'prep', label: 'Prep kits' },
     { id: 'drafts', label: 'Drafts' },
+    { id: 'timeline', label: 'Timeline' },
     { id: 'report', label: 'Morning report' },
     { id: 'import', label: 'Import' },
     { id: 'setup', label: 'Setup' }
   ];
+  var OPP_STATUSES = ['new', 'planning', 'applied', 'interview', 'offer', 'archived'];
   var STATUS_ORDER = { pending: 0, awaiting_edit: 1, approved: 2, rejected: 3 };
   var SETUP_COMMANDS = [
     'npm run site',
     'node src/cli.ts night-shift --once --source gmail --dry-run',
     'npm run gmail-night-shift -- --interval 15',
+    'powershell -ExecutionPolicy Bypass -File deploy/start-night-shift.ps1',
     'npm run night-shift -- --hours 6 --interval 15 --dry-run',
     'npm run listen',
     'npm run crash-test'
@@ -491,12 +565,17 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
     var emails = d.emails || [];
     var triaged = emails.filter(function (e) { return e.category; }).length;
     var drafts = d.drafts || [];
+    var replies = drafts.filter(function (dr) { return dr.kind === 'reply'; }).length;
+    var posts = drafts.filter(function (dr) { return dr.kind !== 'reply'; }).length;
     var pending = drafts.filter(function (dr) { return dr.status === 'pending' || dr.status === 'awaiting_edit'; }).length;
+    var prep = d.stats.prepKits || 0;
     var steps = [
       ['collect', emails.length > 0, emails.length ? emails.length + ' mails' : 'waiting'],
       ['triage', triaged > 0, triaged ? triaged + ' sorted' : 'waiting'],
       ['research', d.stats.researched > 0, d.stats.researched ? d.stats.researched + ' researched' : 'waiting'],
-      ['writer', drafts.length > 0, drafts.length ? drafts.length + ' drafts' : 'waiting'],
+      ['coach', prep > 0, prep ? prep + ' prep kits' : 'waiting'],
+      ['writer', replies > 0, replies ? replies + ' replies' : 'waiting'],
+      ['marketer', posts > 0, posts ? posts + ' posts' : 'waiting'],
       ['reporter', !!d.digest, d.digest ? 'report ready' : 'waiting'],
       ['approve', drafts.length > 0 && pending === 0, drafts.length === 0 ? 'no drafts yet' : pending > 0 ? pending + ' waiting for you' : 'all decided']
     ];
@@ -504,13 +583,14 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
       var el = $('.pipe-step[data-step="' + s[0] + '"]');
       if (!el) return;
       el.classList.toggle('done', s[1]);
-      $('#ps-' + s[0]).textContent = s[2];
+      var small = $('#ps-' + s[0]);
+      if (small) small.textContent = s[2];
     });
   }
 
   function startPipeAnimation() {
     stopPipeAnimation();
-    var steps = ['collect', 'triage', 'research', 'writer', 'reporter', 'approve'];
+    var steps = ['collect', 'triage', 'research', 'coach', 'writer', 'marketer', 'reporter', 'approve'];
     state.pipeStep = 0;
     $$('.pipe-step').forEach(function (el) { el.classList.remove('done', 'active'); });
     var tick = function () {
@@ -537,9 +617,9 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
       ['Mails collected', d.stats.emails, '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', ''],
       ['Opportunity', cats.opportunity, '<path d="M12 3l2.5 5.5L20 9.5l-4 4 1 5.5-5-2.8-5 2.8 1-5.5-4-4 5.5-1z"/>', ''],
       ['Researched', d.stats.researched, '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/>', ''],
+      ['Prep kits', d.stats.prepKits || 0, '<path d="M5 4h11l3 3v13H5z"/><path d="M9 12l2 2 4-5"/>', ''],
       ['Drafts pending', pending, '<path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/>', ''],
       ['Urgent', cats.urgent, '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>', ''],
-      ['Ignore', cats.ignore, '<path d="M4 12h16"/>', ''],
       ['Build verdicts', d.stats.build, '<path d="M5 12l5 5 9-10"/>', ''],
       ['Sent by agents', 0, '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', 'safe']
     ];
@@ -564,12 +644,18 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
       '<div class="viz-card"><h4>Triage split</h4>' + triageBar +
         '<div class="legend"><span><i style="background:var(--red)"></i>Urgent ' + cats.urgent + '</span><span><i style="background:var(--green)"></i>Opportunity ' + cats.opportunity + '</span><span><i style="background:#c9c6bb"></i>Ignore ' + cats.ignore + '</span></div></div>' +
       '<div class="viz-card"><h4>Research verdicts</h4>' + verdictBar +
-        '<div class="legend"><span><i style="background:var(--green)"></i>Build ' + build + '</span><span><i style="background:#c9c6bb"></i>Skip ' + skip + '</span><span>' + (done ? done : 0) + ' researched</span></div></div>';
+        '<div class="legend"><span><i style="background:var(--green)"></i>Build ' + build + '</span><span><i style="background:#c9c6bb"></i>Skip ' + skip + '</span><span>' + (done ? done : 0) + ' researched</span></div></div>' +
+      '<div class="viz-card" style="grid-column:1/-1"><h4>Desk extras</h4><div class="chips">' +
+        '<span class="chip2">Cora: ' + (d.stats.prepKits || 0) + ' prep kit(s)</span>' +
+        '<span class="chip2">Wren: ' + d.drafts.filter(function (dr) { return dr.kind === 'reply'; }).length + ' reply draft(s)</span>' +
+        '<span class="chip2">Mika: ' + d.drafts.filter(function (dr) { return dr.kind !== 'reply'; }).length + ' social post draft(s)</span>' +
+        '<span class="chip2">Timeline: ' + d.opportunities.length + ' opportunity(ies) tracked</span>' +
+      '</div></div>';
   }
 
   function renderTabs(d) {
     var pending = d.stats.draftsByStatus.pending + (d.stats.draftsByStatus.awaiting_edit || 0);
-    var counts = { inbox: d.stats.emails, research: d.stats.opportunities, drafts: pending, report: d.digest ? 1 : 0, import: null, setup: null };
+    var counts = { inbox: d.stats.emails, research: d.stats.opportunities, prep: d.stats.prepKits || 0, drafts: pending, timeline: d.opportunities.length, report: d.digest ? 1 : 0, import: null, setup: null };
     $('#tabs').innerHTML = TABS.map(function (t) {
       var n = counts[t.id];
       return '<button class="tab" role="tab" type="button" id="tab-' + t.id + '" aria-selected="' + (state.tab === t.id) + '" aria-controls="panel" data-tab="' + t.id + '">' +
@@ -646,36 +732,144 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
     }).join('') + '</div>';
   }
 
+  function crewIcon(id, size) {
+    if (!window.crewAvatar) return '';
+    return '<span style="display:inline-flex;flex:none">' + window.crewAvatar(id, size) + '</span>';
+  }
+
+  function countdownInfo(deadline) {
+    if (!deadline) return { cls: 'cd-past', label: 'no clear deadline' };
+    var ms = new Date(deadline).getTime() - Date.now();
+    if (isNaN(ms)) return { cls: 'cd-past', label: 'deadline unclear' };
+    if (ms < 0) return { cls: 'cd-past', label: 'past due' };
+    var hours = ms / 3600000;
+    if (hours < 72) return { cls: 'cd-soon', label: 'in ' + Math.max(1, Math.round(hours)) + ' hours' };
+    var days = Math.round(hours / 24);
+    if (days <= 8) return { cls: 'cd-week', label: 'in ' + days + ' days' };
+    return { cls: 'cd-later', label: 'in ' + days + ' days' };
+  }
+
+  function prepHtml(d) {
+    var kits = d.prepKits || [];
+    if (!kits.length) {
+      return emptyState('No prep kits yet.', 'Cora builds a prep kit for every urgent mail and opportunity when you run the desk.');
+    }
+    return '<p class="panel-note"><b>Cora\'s prep kits are advice only.</b> They change nothing and send nothing. Use the checklist, questions and talking points when you apply or reply.</p>' +
+      '<div class="list">' + kits.map(function (kit) {
+        var c = kit.content || {};
+        var verdict = kit.verdict;
+        return '<article class="prep">' +
+          '<div class="prep-head">' +
+            crewIcon('cora', 30) +
+            '<span class="badge b-opportunity">PREP KIT</span>' +
+            (verdict ? '<span class="badge ' + (verdict === 'build' ? 'b-build' : 'b-skip') + '">' + esc(verdict.toUpperCase()) + '</span>' : '') +
+            '<span class="meta">' + esc(kit.deadline ? 'Deadline ' + fmtDay(kit.deadline) : 'No clear deadline') + '</span>' +
+          '</div>' +
+          '<h3>' + esc(kit.title) + '</h3>' +
+          '<p class="meta">' + esc(kit.org || 'Organizer not found') + ' · updated ' + esc(fmtWhen(kit.updatedAt)) + '</p>' +
+          '<p class="prep-note">' + esc(c.coachNote || '') + '</p>' +
+          '<div class="prep-grid">' +
+            '<div><h4>Checklist</h4><ul>' + (c.checklist || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+            '<div><h4>Likely questions</h4><ul class="ask">' + (c.questions || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+            '<div><h4>Talking points</h4><ul class="talk">' + (c.talkingPoints || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+            '<div><h4>Ask them back</h4><ul class="ask">' + (c.askThem || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+          '</div>' +
+        '</article>';
+      }).join('') + '</div>';
+  }
+
+  function timelineHtml(d) {
+    var opps = (d.opportunities || []).slice().sort(function (a, b) {
+      var am = a.deadline ? new Date(a.deadline).getTime() : Infinity;
+      var bm = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+      return am - bm;
+    });
+    var head = '<div class="tl-head"><p><b>Your deadline timeline.</b> Dates come from the mail. Countdowns use your local time. Add them to Google Calendar, Outlook or Apple Calendar with the .ics file. Nothing is posted anywhere.</p>' +
+      '<a class="btn btn-outline btn-sm" href="/api/calendar.ics" download="opportunity-desk.ics">Add deadlines to calendar (.ics)</a></div>';
+    if (!opps.length) {
+      return head + emptyState('No opportunities yet.', 'Run the desk. Tara pulls hackathons, internships and other leads out of your mail, and they appear here with countdowns.');
+    }
+    var counts = {};
+    OPP_STATUSES.forEach(function (s) { counts[s] = 0; });
+    opps.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
+    var strip = '<div class="status-strip" aria-label="Opportunity status counts">' + OPP_STATUSES.map(function (s) {
+      return '<span class="status-chip">' + esc(s) + ' <b>' + (counts[s] || 0) + '</b></span>';
+    }).join('') + '</div>';
+    var list = '<div class="list">' + opps.map(function (o) {
+      var cd = countdownInfo(o.deadline);
+      var verdict = o.research ? o.research.verdict : null;
+      var options = OPP_STATUSES.map(function (s) {
+        return '<option value="' + s + '"' + (o.status === s ? ' selected' : '') + '>' + s + '</option>';
+      }).join('');
+      return '<article class="tl-item">' +
+        '<div class="tl-top">' +
+          '<span class="countdown ' + cd.cls + '">' + esc(cd.label) + '</span>' +
+          (verdict ? '<span class="badge ' + (verdict === 'build' ? 'b-build' : 'b-skip') + '">' + esc(verdict.toUpperCase()) + '</span>' : '<span class="badge b-none">NOT RESEARCHED</span>') +
+          (o.prep ? '<span class="badge b-opportunity">PREP KIT</span>' : '') +
+          '<span class="meta">' + esc(o.deadline ? fmtDay(o.deadline) : 'no clear deadline') + '</span>' +
+        '</div>' +
+        '<h3>' + (o.url ? '<a href="' + esc(safeUrl(o.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(o.title) + ' ↗</a>' : esc(o.title)) + '</h3>' +
+        '<p class="meta">' + esc(o.org || 'Organizer not found') + '</p>' +
+        '<p class="tl-when">' + (o.deadline ? 'Deadline: ' + esc(fmtDay(o.deadline)) : 'No deadline was found in the mail. Add one yourself in your calendar if you know it.') + '</p>' +
+        '<div class="status-row"><label for="st-' + esc(o.id) + '">Your status</label>' +
+          '<select class="status-select" id="st-' + esc(o.id) + '" data-opp-status="' + esc(o.id) + '" aria-label="Status for ' + esc(o.title) + '">' + options + '</select>' +
+          '<span class="meta">Saved on this computer. It never changes the mail.</span>' +
+        '</div>' +
+      '</article>';
+    }).join('') + '</div>';
+    return head + strip + list;
+  }
+
+  function draftCardHtml(dr) {
+    var editable = dr.status === 'pending' || dr.status === 'awaiting_edit';
+    var statusLabel = dr.status.replace('_', ' ');
+    var kindBadge = dr.kind === 'post_linkedin'
+      ? '<span class="badge b-kind">LINKEDIN POST</span>'
+      : dr.kind === 'post_x'
+        ? '<span class="badge b-kind-x">X POST</span>'
+        : '<span class="badge b-kind">REPLY</span>';
+    return '<article class="draft ' + esc(dr.status) + '" data-draft="' + esc(dr.id) + '">' +
+      '<div class="mrow">' +
+        '<span class="draft-status st-' + esc(dr.status) + '">' + esc(statusLabel) + '</span>' +
+        kindBadge +
+        (dr.verdict ? '<span class="badge ' + (dr.verdict === 'build' ? 'b-build' : 'b-skip') + '">' + esc(dr.verdict.toUpperCase()) + '</span>' : '') +
+        '<span class="meta">' + esc(dr.id) + '</span>' +
+      '</div>' +
+      '<h3>' + esc(dr.subject) + '</h3>' +
+      '<p class="meta">' + (dr.opportunityTitle ? esc(dr.opportunityTitle) + ' · ' : '') + 'updated ' + esc(fmtWhen(dr.updatedAt)) +
+        (dr.externalDraftId ? ' · Gmail draft ' + esc(dr.externalDraftId) : '') + '</p>' +
+      '<textarea class="draft-body" aria-label="Draft text: ' + esc(dr.subject) + '" spellcheck="false"' + (editable ? '' : ' readonly') + '>' + esc(dr.body) + '</textarea>' +
+      '<div class="draft-actions">' +
+        (dr.status === 'pending' ? '<button class="btn btn-primary btn-sm" type="button" data-action="approve">Approve</button>' : '') +
+        (editable ? '<button class="btn btn-outline btn-sm" type="button" data-action="edit">Save edit &amp; approve</button>' : '') +
+        (editable ? '<button class="btn btn-danger btn-sm" type="button" data-action="reject">Reject</button>' : '') +
+        '<button class="btn btn-ghost btn-sm" type="button" data-action="copy">Copy text</button>' +
+        '<span class="draft-msg" role="status"></span>' +
+      '</div>' +
+    '</article>';
+  }
+
   function draftsHtml(d) {
     if (!d.drafts.length) {
-      return emptyState('No drafts yet.', 'The Writer agent drafts replies for urgent and opportunity mail. Run the desk first.');
+      return emptyState('No drafts yet.', 'Wren drafts replies and Mika drafts social posts for build verdicts. Run the desk first.');
     }
     var sorted = d.drafts.slice().sort(function (a, b) {
       return (STATUS_ORDER[a.status] == null ? 9 : STATUS_ORDER[a.status]) - (STATUS_ORDER[b.status] == null ? 9 : STATUS_ORDER[b.status]);
     });
-    return '<p class="panel-note"><b>Nothing is sent from this app.</b> Approve marks the draft approved. If Gmail is connected it also creates a Gmail draft. Edit the text in the box, then save it to approve your version.</p>' +
-      '<div class="list">' + sorted.map(function (dr) {
-        var editable = dr.status === 'pending' || dr.status === 'awaiting_edit';
-        var statusLabel = dr.status.replace('_', ' ');
-        return '<article class="draft ' + esc(dr.status) + '" data-draft="' + esc(dr.id) + '">' +
-          '<div class="mrow">' +
-            '<span class="draft-status st-' + esc(dr.status) + '">' + esc(statusLabel) + '</span>' +
-            (dr.verdict ? '<span class="badge ' + (dr.verdict === 'build' ? 'b-build' : 'b-skip') + '">' + esc(dr.verdict.toUpperCase()) + '</span>' : '') +
-            '<span class="meta">' + esc(dr.id) + '</span>' +
-          '</div>' +
-          '<h3>' + esc(dr.subject) + '</h3>' +
-          '<p class="meta">' + (dr.opportunityTitle ? esc(dr.opportunityTitle) + ' · ' : '') + 'updated ' + esc(fmtWhen(dr.updatedAt)) +
-            (dr.externalDraftId ? ' · Gmail draft ' + esc(dr.externalDraftId) : '') + '</p>' +
-          '<textarea class="draft-body" aria-label="Draft text: ' + esc(dr.subject) + '" spellcheck="false"' + (editable ? '' : ' readonly') + '>' + esc(dr.body) + '</textarea>' +
-          '<div class="draft-actions">' +
-            (dr.status === 'pending' ? '<button class="btn btn-primary btn-sm" type="button" data-action="approve">Approve</button>' : '') +
-            (editable ? '<button class="btn btn-outline btn-sm" type="button" data-action="edit">Save edit &amp; approve</button>' : '') +
-            (editable ? '<button class="btn btn-danger btn-sm" type="button" data-action="reject">Reject</button>' : '') +
-            '<button class="btn btn-ghost btn-sm" type="button" data-action="copy">Copy text</button>' +
-            '<span class="draft-msg" role="status"></span>' +
-          '</div>' +
-        '</article>';
-      }).join('') + '</div>';
+    var replies = sorted.filter(function (dr) { return dr.kind === 'reply'; });
+    var posts = sorted.filter(function (dr) { return dr.kind !== 'reply'; });
+    var html = '<p class="panel-note"><b>Nothing is sent or posted from this app.</b> Approve marks the draft approved. For a reply with Gmail connected, a Gmail draft is created in the thread; for a social post, copy the text and share it yourself. Edit the text in the box, then save it to approve your version.</p>';
+    if (replies.length) {
+      html += '<h3 class="group-title">' + crewIcon('wren', 28) + ' Replies from Wren <span class="n">' + replies.length + '</span></h3>' +
+        '<p class="group-sub">Short replies for urgent and opportunity mail. Approve only prepares; you stay the sender.</p>' +
+        '<div class="list">' + replies.map(function (dr) { return draftCardHtml(dr); }).join('') + '</div>';
+    }
+    if (posts.length) {
+      html += '<h3 class="group-title">' + crewIcon('mika', 28) + ' Social posts from Mika <span class="n">' + posts.length + '</span></h3>' +
+        '<p class="group-sub">LinkedIn and X drafts for build verdicts. Approve marks them ready; the app has no post tool, so you copy and share them yourself.</p>' +
+        '<div class="list">' + posts.map(function (dr) { return draftCardHtml(dr); }).join('') + '</div>';
+    }
+    return html;
   }
 
   function reportHtml(d) {
@@ -736,7 +930,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
         ['Search provider now: ' + d.searchProvider + '. ' + (d.setup.tavily ? 'Tavily key is set.' : 'Without a Tavily key the Researcher uses the sample results or DuckDuckGo.')]),
       setupCard('Model', d.setup.model,
         ['OMEGA_MODEL', 'OPENAI_API_KEY or matching vendor key'],
-        ['Model now: ' + (d.setup.model ? d.model : 'local-rules') + '. ' + (d.setup.model ? 'A live model is configured.' : 'Without OMEGA_MODEL the offline rule model plays the agents. It is deterministic and needs no key.')])
+        ['Model now: ' + (d.setup.model ? d.model : 'local-rules') + '. ' + (d.setup.model ? 'A live model plays all seven agents.' : 'Without OMEGA_MODEL the offline rule model plays every agent (Milo, Tara, Rex, Cora, Wren, Mika, Rhea). It is deterministic and needs no key.')])
     ].join('');
 
     var baseline = '<div class="block"><div class="block-head"><h3>Your mail baseline</h3></div>' +
@@ -763,10 +957,38 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
       '<button class="btn btn-outline btn-sm" type="button" data-action="copy-commands">Copy commands</button></div>' +
       '<pre class="cmd">' + esc(SETUP_COMMANDS) + '</pre>' +
       '<p class="meta" style="margin:12px 0 0">' +
-      '<code>npm run site</code> starts this website. <code>npm run gmail-night-shift</code> runs the agents for 6 hours on real mail after the Gmail keys are set. ' +
-      '<code>npm run night-shift</code> does the same on the sample inbox. <code>npm run listen</code> polls Telegram for approvals. <code>npm run crash-test</code> is the pull-the-plug test.</p></div>';
+      '<code>npm run site</code> starts this website and the live desk. <code>npm run gmail-night-shift</code> runs all seven agents for 6 hours on real mail after the Gmail keys are set. ' +
+      '<code>deploy/start-night-shift.ps1</code> is the Windows background launcher. <code>npm run night-shift</code> does the same on the sample inbox. <code>npm run listen</code> polls Telegram for approvals. <code>npm run crash-test</code> is the pull-the-plug test.</p></div>';
 
-    return incidents + '<div class="setup-grid">' + cards + '</div>' + baseline + activity + commands;
+    var modelBlock = '<div class="block"><div class="block-head"><h3>Where API keys are used</h3><span class="meta">Keys stay in .env · never in the browser</span></div>' +
+      '<div class="info-list">' +
+        '<div class="info-row"><b>GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN</b><span>Milo reads unread mail (read scope only). Approve creates a Gmail draft in the thread. Without these keys the desk uses the sample inbox or imported mail.</span></div>' +
+        '<div class="info-row"><b>TAVILY_API_KEY</b><span>Rex searches the web for sources, competitors and gaps. Without it the desk uses sample results or DuckDuckGo.</span></div>' +
+        '<div class="info-row"><b>OMEGA_MODEL + one vendor key</b><span>Set <code>OMEGA_MODEL</code> (for example <code>openai:gpt-4.1-mini</code>) and the matching key from .env.example: OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY or MISTRAL_API_KEY. This gives every agent a live model.</span></div>' +
+        '<div class="info-row"><b>TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID</b><span>Rhea sends the report and draft buttons to your chat. The bot only answers your chat id.</span></div>' +
+      '</div><p class="meta" style="margin:12px 0 0">No keys? The sample inbox, imports and all tests work offline with the local-rules model.</p></div>';
+
+    var modelNowBlock = '<div class="block"><div class="block-head"><h3>What the model does</h3><span class="stop' + (d.setup.model ? ' on' : '') + '"><i></i>' + (d.setup.model ? 'live model: ' + esc(d.model) : 'offline local-rules') + '</span></div>' +
+      '<p class="meta" style="margin:0 0 12px">' + (d.setup.model ? 'A live model is configured. Email text, titles and search snippets in the prompt go to that vendor. Logs, database, drafts and approvals stay on this computer.' : 'No OMEGA_MODEL is set, so the deterministic local-rules model plays every agent. Nothing leaves this computer and no key is needed.') + '</p>' +
+      '<div class="info-list">' +
+        '<div class="info-row"><b>Tara · Triage</b><span>Reads the mail as data. Returns urgent / opportunity / ignore and the title, organizer, link and deadline. Code validates every field.</span></div>' +
+        '<div class="info-row"><b>Rex · Researcher</b><span>Reads search titles and snippets. Returns build or skip with sources, competitors and gaps. A build verdict needs a real source link.</span></div>' +
+        '<div class="info-row"><b>Cora · Coach</b><span>Returns the prep kit JSON: coach note, checklist, questions, talking points, questions to ask.</span></div>' +
+        '<div class="info-row"><b>Wren · Writer</b><span>Returns one short reply draft. Wren has no send tool.</span></div>' +
+        '<div class="info-row"><b>Mika · Marketer</b><span>Returns one LinkedIn post and one X post (280 characters or less) for build verdicts only. Mika has no post tool.</span></div>' +
+        '<div class="info-row"><b>Rhea · Reporter</b><span>Turns the day\'s facts into the short report. Counts, deadlines and pending drafts are fixed by code.</span></div>' +
+      '</div>' +
+      '<div class="doc-links"><a class="btn btn-outline btn-sm" href="https://github.com/priyanshubishtme/reso/blob/main/docs/HOW-THE-MODEL-WORKS.md" target="_blank" rel="noopener noreferrer">How the model works ↗</a></div></div>';
+
+    var backgroundBlock = '<div class="block"><div class="block-head"><h3>Run in the background (laptop on or off)</h3></div>' +
+      '<div class="info-list">' +
+        '<div class="info-row"><b>Laptop off = desk off</b><span>The agents run as a Node process on this computer, not in a cloud. Your data, drafts and approvals are saved in data/ and resume on the next run. There is no fake uptime.</span></div>' +
+        '<div class="info-row"><b>Keep the laptop on</b><span>Run <code>npm run gmail-night-shift</code>, or start <code>deploy/start-night-shift.ps1</code> (Windows Task Scheduler can run it at logon). It loops cycles for 6 hours and writes one sanitized log. <code>npm run listen</code> polls Telegram approvals.</span></div>' +
+        '<div class="info-row"><b>24/7 without your laptop</b><span>Deploy the same repo to a small Linux server and enable <code>deploy/opportunity-desk.service</code> with systemd. It restarts on boot and on crash. The server still needs the same .env keys.</span></div>' +
+      '</div>' +
+      '<div class="doc-links"><a class="btn btn-outline btn-sm" href="https://github.com/priyanshubishtme/reso/blob/main/docs/RUNNING-24-7.md" target="_blank" rel="noopener noreferrer">Running 24/7 guide ↗</a></div></div>';
+
+    return incidents + '<div class="setup-grid">' + cards + '</div>' + modelBlock + modelNowBlock + backgroundBlock + baseline + activity + commands;
   }
 
   function renderPanel(d) {
@@ -774,7 +996,9 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
     var html = '';
     if (state.tab === 'inbox') html = inboxHtml(d);
     else if (state.tab === 'research') html = researchHtml(d);
+    else if (state.tab === 'prep') html = prepHtml(d);
     else if (state.tab === 'drafts') html = draftsHtml(d);
+    else if (state.tab === 'timeline') html = timelineHtml(d);
     else if (state.tab === 'report') html = reportHtml(d);
     else if (state.tab === 'import') html = importHtml(d);
     else html = setupHtml(d);
@@ -803,6 +1027,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
     renderStats(d);
     renderTabs(d);
     renderPanel(d);
+    if (window.hydrateCrew) window.hydrateCrew();
   }
 
   async function load() {
@@ -850,7 +1075,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
     setRunBusy(true);
     var note = $('#runNote');
     note.classList.remove('err');
-    note.textContent = 'Agents at work: Collector → Triage → Researcher → Writer → Reporter…';
+    note.textContent = 'Agents at work: Milo → Tara → Rex → Cora → Wren → Mika → Rhea…';
     try {
       var res = await api('/api/run', { method: 'POST', body: { source: $('#source').value, dryRun: $('#dryRun').checked } });
       var s = res.summary;
@@ -949,6 +1174,20 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 15px;backgroun
   }
 
   $('#panel').addEventListener('change', async function (event) {
+    if (event.target.matches && event.target.matches('[data-opp-status]')) {
+      var oppId = event.target.dataset.oppStatus;
+      var newStatus = event.target.value;
+      event.target.disabled = true;
+      try {
+        await api('/api/opportunities/' + encodeURIComponent(oppId) + '/status', { method: 'POST', body: { status: newStatus } });
+        toast('Status saved: ' + newStatus + '.');
+      } catch (error) {
+        toast(error.message || 'Could not save the status.', true);
+      } finally {
+        await load();
+      }
+      return;
+    }
     if (event.target.id !== 'impFile') return;
     var file = event.target.files && event.target.files[0];
     if (!file) return;

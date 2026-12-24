@@ -10,6 +10,10 @@ import { describeError } from "../logger.ts";
 import {
   buildResearchHint,
   classifyEmail,
+  composePrepKit,
+  composeSocialPosts,
+  parseCoachOutput,
+  parseMarketerOutput,
   parseResearchOutput,
   parseTriageOutput,
   parseSender,
@@ -248,7 +252,111 @@ export function createPipelineTools(deps: PipelineToolDeps): ToolDefinition[] {
     }
   });
 
-  return [collectContext, saveTriage, collectSources, saveResearch, saveDraft];
+  const savePrep = tool({
+    name: "save_prep",
+    description: "Save the Coach agent prep kit for an urgent mail or opportunity. It is advice only and changes nothing else.",
+    inputSchema: { emailId: "string", prepOutput: "string" },
+    execute: ({ emailId, prepOutput }: { emailId: string; prepOutput: string }) => {
+      const email = db.getEmail(emailId);
+      if (email === null) throw new Error(`Email not found: ${emailId}`);
+      const triage = db.getTriage(emailId);
+      const opportunity = db.getOpportunityByEmail(emailId);
+      const cleaned = prepOutput.trim();
+      if (
+        triage === null ||
+        triage.category === "ignore" ||
+        cleaned.length === 0 ||
+        /^NO_PREP\b/i.test(cleaned) ||
+        (opportunity === null && triage.category !== "urgent")
+      ) {
+        effects.record("save_prep", emailId, "skipped");
+        logger.info("step.save_prep", { emailId, skipped: true });
+        return { emailId, saved: false, prepJson: "null" };
+      }
+      const research = opportunity === null ? null : db.getResearch(opportunity.id);
+      const senderName = parseSender(email.from).name;
+      const hint = composePrepKit({
+        title: opportunity?.title ?? truncate(email.subject, 140),
+        org: opportunity?.org ?? (senderName.length > 0 ? senderName : null),
+        deadline: opportunity?.deadline ?? null,
+        url: opportunity?.url ?? null,
+        category: triage.category,
+        verdict: research?.verdict ?? null,
+        gaps: research?.gaps ?? []
+      });
+      const kit = parseCoachOutput(cleaned, hint);
+      db.savePrepKit({ emailId, opportunityId: opportunity?.id ?? null, content: kit }, now());
+      effects.record("save_prep", emailId, "saved");
+      logger.info("step.save_prep", { emailId, checklist: kit.checklist.length, questions: kit.questions.length });
+      return { emailId, saved: true, prepJson: JSON.stringify(kit) };
+    }
+  });
+
+  const savePosts = tool({
+    name: "save_posts",
+    description: "Save the Marketer agent LinkedIn and X post drafts for a build verdict. They wait for approval and are never posted.",
+    inputSchema: { emailId: "string", postsOutput: "string" },
+    execute: ({ emailId, postsOutput }: { emailId: string; postsOutput: string }) => {
+      const email = db.getEmail(emailId);
+      if (email === null) throw new Error(`Email not found: ${emailId}`);
+      const opportunity = db.getOpportunityByEmail(emailId);
+      const research = opportunity === null ? null : db.getResearch(opportunity.id);
+      const cleaned = postsOutput.trim();
+      if (
+        opportunity === null ||
+        research === null ||
+        research.verdict !== "build" ||
+        cleaned.length === 0 ||
+        /^NO_POSTS\b/i.test(cleaned)
+      ) {
+        effects.record("save_posts", emailId, "skipped");
+        logger.info("step.save_posts", { emailId, skipped: true });
+        return { emailId, skipped: true, postIds: [], postsJson: "null" };
+      }
+      const hint = composeSocialPosts({
+        title: opportunity.title,
+        org: opportunity.org,
+        deadline: opportunity.deadline,
+        url: opportunity.url,
+        gaps: research.gaps
+      });
+      const posts = parseMarketerOutput(cleaned, hint);
+      const linkedin = db.createKindDraftIfMissing(
+        {
+          emailId,
+          opportunityId: opportunity.id,
+          kind: "post_linkedin",
+          subject: `LinkedIn post: ${opportunity.title}`,
+          body: posts.linkedin
+        },
+        now()
+      );
+      const x = db.createKindDraftIfMissing(
+        {
+          emailId,
+          opportunityId: opportunity.id,
+          kind: "post_x",
+          subject: `X post: ${opportunity.title}`,
+          body: posts.x
+        },
+        now()
+      );
+      effects.record("save_posts", emailId, String(posts.x.length));
+      logger.info("step.save_posts", {
+        emailId,
+        created: linkedin.created || x.created,
+        postCount: 2
+      });
+      return {
+        emailId,
+        skipped: false,
+        postIds: [linkedin.draft.id, x.draft.id],
+        postsJson: JSON.stringify(posts)
+      };
+    }
+  });
+
+  return [collectContext, saveTriage, collectSources, saveResearch, savePrep, saveDraft, savePosts];
 }
 
 export interface DigestToolDeps {

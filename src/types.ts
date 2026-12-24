@@ -1,6 +1,8 @@
 export type TriageCategory = "urgent" | "opportunity" | "ignore";
 export type Verdict = "build" | "skip";
 export type DraftStatus = "pending" | "approved" | "rejected" | "awaiting_edit";
+export type DraftKind = "reply" | "post_linkedin" | "post_x";
+export type OpportunityStatus = "new" | "planning" | "applied" | "interview" | "offer" | "archived";
 export type MailSourceName = "fake" | "gmail";
 export type SearchProviderName = "fixture" | "ddg" | "tavily";
 
@@ -59,11 +61,24 @@ export interface TriageRecord {
   opportunity: OpportunityInfo | null;
 }
 
+export interface PrepKit {
+  coachNote: string;
+  checklist: string[];
+  questions: string[];
+  talkingPoints: string[];
+  askThem: string[];
+}
+
+export interface SocialPosts {
+  linkedin: string;
+  x: string;
+}
+
 export interface DraftRecord {
   id: string;
   emailId: string;
   opportunityId: string | null;
-  kind: "reply";
+  kind: DraftKind;
   subject: string;
   body: string;
   status: DraftStatus;

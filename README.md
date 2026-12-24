@@ -17,7 +17,8 @@ owner can do (6-hour run, demo video, social posts, feedback form).
 
 - Product requirements: [PRD.md](PRD.md)
 - Phase 0 research and build/skip verdict: [RESEARCH.md](RESEARCH.md)
-- Landing page for the demo video: [`site/index.html`](site/index.html) (see [Landing page (UI)](#landing-page-ui))
+- Hackathon submission status and owner steps: [SUBMISSION.md](SUBMISSION.md), [HACKATHON.md](HACKATHON.md)
+- Website: landing page [`site/index.html`](site/index.html) and live desk [`site/desk.html`](site/desk.html) (see [Website: landing page and live desk](#website-landing-page-and-live-desk))
 
 ## How the team works
 
@@ -71,12 +72,18 @@ on Windows and configured for Node 22.18 in CI.
 
 ```bash
 npm install
-npm run check        # typecheck + 41 offline tests
+npm run check        # typecheck + 42 offline tests
 npm run crash-test   # real SIGKILL crash and resume test
 npm run demo         # one offline cycle on fake emails, dry-run Telegram
 npm run status       # counts, opportunities with deadlines and verdicts, drafts
 npm run report       # print the latest morning report
+npm run site         # website + live desk at http://127.0.0.1:4173/
 ```
+
+Then open <http://127.0.0.1:4173/> for the landing page and
+<http://127.0.0.1:4173/desk.html> for the live desk. On the live desk, click
+**Run the desk** to run the whole agent team from the browser and approve, edit or
+reject each draft there. Both need no keys.
 
 `npm run demo` uses `fixtures/emails.sample.json` (fake addresses on `.example`
 domains). It writes:
@@ -111,7 +118,7 @@ node src/cli.ts baseline 45    # replace 45 with your current minutes per day on
 | `node src/cli.ts baseline <minutes>` | Store your daily mail time baseline |
 | `npm test` / `npm run typecheck` / `npm run check` | Offline tests, TypeScript check |
 | `npm run crash-test` | Pull-the-plug test (SIGKILL during a job, then resume) |
-| `npm run site` | Serve the landing page at `http://127.0.0.1:4173/` (use `SITE_PORT` to change the port) |
+| `npm run site` | Serve the website and live desk at `http://127.0.0.1:4173/` (use `SITE_PORT` to change the port) |
 
 Common flags: `--data-dir`, `--runs-dir`, `--reports-dir`, `--run-id`, `--quiet`,
 `--model <vendor:model>`, `--hang-agent <triage|researcher|writer|reporter>` (demo/test
@@ -121,34 +128,83 @@ The morning report is due at `DIGEST_HOUR` (local hour, default 8). `--once` for
 immediately. In a long run, the next cycle after `DIGEST_HOUR` delivers that day's
 report once.
 
-## Landing page (UI)
+## Website: landing page and live desk
 
-The finished landing page is a single file: [`site/index.html`](site/index.html). It
-uses the three visual references for this project: the Nomi-style hero (large headline,
-speech bubble, primary button and proof line), the Metricra-style airplane crew, and the
-Nova-style paper grid with the three.js robot.
+`npm run site` starts one local server (`src/web.ts`, 127.0.0.1 only) that serves the
+website and a small JSON API. Both pages share the same look: paper grid, cream cards,
+orange accent, mono and grotesk type.
+
+- Landing page: <http://127.0.0.1:4173/>
+- Live desk (the working app): <http://127.0.0.1:4173/desk.html>
+
+### Landing page
+
+The landing page is a single file: [`site/index.html`](site/index.html). It uses the
+three visual references for this project: the Nomi-style hero, the Metricra-style
+airplane crew and the Nova-style paper grid with the three.js robot. The hero button,
+the nav button and the crew button open the live desk.
 
 ![Opportunity Desk landing page, intro section](docs/site-intro.png)
 
 | Section | What is on it |
 | --- | --- |
-| Intro | Paper grid, typing prompt, feature list, speech bubble, CTA row and proof line, and the three.js ceramic robot on its pedestal |
-| Crew | Airplane with six cabin windows: Collector, Triage, Researcher, Writer, Reporter and You. Click a window or use the arrow keys. The card shows that agent's job, Omega step and fixture output. It auto-tours until you pick a window. |
-| Gate | Arrow-switched safety rules. The robot face changes to a check mark, and each rule links to the matching section of this README. |
+| Intro | Paper grid, typing prompt, feature list, speech bubble, CTA row ("Open the live desk"), proof line and the three.js ceramic robot |
+| Crew | Airplane with six cabin windows: Collector, Triage, Researcher, Writer, Reporter and You. Click a window or use the arrow keys. The card shows that agent's job, Omega step and fixture output. It auto-tours until you pick a window |
+| Gate | Arrow-switched safety rules. The robot face changes to a check mark, and each rule links to the matching section of this README |
 
 ![Crew section](docs/site-crew.png)
 ![Gate section](docs/site-gate.png)
 
-- Plain HTML, CSS and vanilla JS. No framework, no build step. IBM Plex Mono
-  (300/400/500) and Schibsted Grotesk are embedded as base64 in the one file.
+- Plain HTML, CSS and vanilla JS. No framework, no build step. The landing page embeds
+  its fonts as base64; `site/fonts.css` holds the same faces for the live desk.
 - three.js 0.160.0 loads through an import map from unpkg. If the CDN or WebGL is not
   available, the text and controls still work; only the 3D robot is missing.
-- Run `npm run site` and open <http://127.0.0.1:4173/>. You can also open
-  `site/index.html` directly, but a local server is more reliable for module imports.
-- The numbers on the page come from the offline fixture run (`npm run demo`): 5 mails,
-  2 urgent, 2 opportunity, 1 ignore, 3 researched, 4 drafts pending, 0 sent.
-- Motion respects `prefers-reduced-motion`. Checked at 1440x900 desktop and 390x844
-  mobile: no horizontal overflow, all buttons and arrow keys work.
+
+### Live desk: use the agents from the browser
+
+Open <http://127.0.0.1:4173/desk.html>. This is the product in the browser. It uses the
+same `DeskSession`, SQLite database and Omega workflows as the command line, so what
+you do on the page is the real agent run and the real approval records.
+
+![Live desk: inbox after a run](docs/desk-inbox.png)
+
+| Part | What you can do |
+| --- | --- |
+| Run the desk | Pick the inbox source (sample inbox, or Gmail when the keys are set), tick "Keep delivery in the browser" for a dry run, then click **Run the desk**. One click runs the full cycle: Collector, Triage, Researcher, Writer, Reporter and the morning report |
+| Totals | Mails collected, urgent, opportunity, ignore, researched, build verdicts, drafts pending and "sent by agents" (always 0) |
+| Inbox | Every collected mail with its triage badge, reason, deadline, opportunity and the full message text |
+| Research | Each opportunity with its build/skip verdict, summary, competitors, gaps and clickable source links |
+| Drafts | Edit the text in the box, then **Approve**, **Save edit & approve**, **Reject** or **Copy text**. Approve creates a Gmail draft only when Gmail is connected. Nothing is sent |
+| Morning report | The latest report, rendered from the stored text, with a copy button |
+| Setup | Which keys are connected (Gmail, Telegram, research, model), the baseline form, the sanitized activity log of the latest run and the terminal commands |
+| Check Telegram approvals | Polls Telegram once for Approve / Edit / Reject callbacks when a bot is set |
+
+![Research tab](docs/desk-research.png)
+![Drafts tab with approve, edit and reject](docs/desk-drafts.png)
+![Morning report tab](docs/desk-report.png)
+![Setup tab](docs/desk-setup.png)
+![Mobile desk, 390px wide](docs/desk-mobile.png)
+
+How the local API works (`src/web.ts`):
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/state` | Full desk state for the page: totals, mails, triage, research, drafts, report, activity, key status |
+| `POST /api/run` | Runs one full cycle (`{ source: "fake" \| "gmail", dryRun: boolean }`) and writes a `runs/web-*.log` |
+| `POST /api/drafts/:id/decision` | `{ action: "approve" \| "edit" \| "reject", body?: string }`; same rules as Telegram, never sends |
+| `POST /api/poll` | One Telegram approval poll when the bot is set |
+| `POST /api/baseline` | `{ minutes: number }` saves the daily mail baseline |
+| `GET /api/health` | Server check |
+
+Website limits:
+
+- The server binds to `127.0.0.1` only and has no login. It is a local personal tool;
+  do not expose it to the internet.
+- Run logs are sanitized. Mail text and addresses stay in SQLite and in the page response.
+- Checked in headless Edge (Chromium) at 1440x900 and 390x844, not in Firefox or Safari.
+  All tabs and buttons were clicked in that check: run, approve, edit, reject, baseline,
+  reload and mobile layout. No console errors.
+- The 3D robot on the landing page needs internet (unpkg). The live desk works without it.
 
 ## Pull-the-plug test (crash safety)
 
@@ -310,12 +366,14 @@ src/
     digest-facts.ts report facts and local report text
   night-shift.ts   DeskSession: collect, process, digest, approvals, loop
   cli.ts           command line
+  web.ts           local website server + JSON API for the live desk (npm run site)
 scripts/crash-test.mjs   pull-the-plug test
-scripts/serve-site.mjs   local static server for the landing page (npm run site)
 site/index.html    single-file landing page (no build step)
-docs/              landing page screenshots used in this README
+site/desk.html     live desk app: run the agents and approve drafts in the browser
+site/fonts.css     shared font faces for the live desk
+docs/              screenshots used in this README
 fixtures/          fake emails and fake search results (.example domains only)
-tests/             41 offline tests (node:test)
+tests/             42 offline tests (node:test)
 runs/              timestamped sanitized logs kept for the hackathon
 ```
 
@@ -329,7 +387,7 @@ installed from the `@omega` scope.
 ## Checks, SonarQube Cloud and Tirion
 
 ```bash
-npm run check       # tsc --noEmit + node --test (41 tests, offline)
+npm run check       # tsc --noEmit + node --test (42 tests, offline)
 npm run crash-test  # separate pull-the-plug test
 ```
 

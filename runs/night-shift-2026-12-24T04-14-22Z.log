@@ -1,0 +1,25 @@
+[2026-12-24T04:14:22.041Z] INFO night_shift.start hours=6 intervalMinutes=15 source=fake liveModel=false
+[2026-12-24T04:14:22.048Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T04:14:22.068Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T04:14:22.079Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T04:14:22.094Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T04:14:22.105Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T04:14:22.120Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T04:14:22.132Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T04:14:22.136Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T04:29:22.151Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T04:29:22.159Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T04:29:22.162Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T04:29:22.164Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T04:29:22.166Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T04:29:22.168Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T04:29:22.169Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T04:29:22.169Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T04:44:22.174Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T04:44:22.177Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T04:44:22.179Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T04:44:22.180Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T04:44:22.182Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T04:44:22.183Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T04:44:22.184Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T04:44:22.184Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped

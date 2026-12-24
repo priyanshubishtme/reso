@@ -1,0 +1,3 @@
+[2026-12-24T04:36:05.421Z] INFO approval.web_decision draftId=draft_fake-mail-001 action=approve status=approved
+[2026-12-24T04:36:05.628Z] INFO approval.web_edit_saved draftId=draft_fake-mail-002 status=approved
+[2026-12-24T04:36:05.852Z] INFO approval.web_decision draftId=draft_fake-mail-003 action=reject status=rejected

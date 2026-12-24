@@ -1,0 +1,530 @@
+// Local website + API for Opportunity Desk.
+// Run: npm run site  (open http://127.0.0.1:4173/desk.html)
+// The server binds to 127.0.0.1 only and never sends email or social posts.
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { readFile, readdir, stat } from "node:fs/promises";
+import { extname, join, normalize, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { decideDraftFromWeb, formatStatus } from "./approvals.ts";
+import { ensureDirs, loadConfig, loadDotEnv, type AppConfig } from "./config.ts";
+import { DeskDb } from "./db.ts";
+import { GmailClient } from "./gmail.ts";
+import { describeError, makeRunId, RunLogger } from "./logger.ts";
+import { DeskSession } from "./night-shift.ts";
+import type {
+  DraftRecord,
+  DraftStatus,
+  ResearchRecord,
+  TriageCategory,
+  Verdict
+} from "./types.ts";
+
+const MAX_BODY_BYTES = 65_536;
+const DRAFT_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
+const ACTIVITY_LINES = 40;
+
+const STATIC_TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".json": "application/json; charset=utf-8"
+};
+
+export interface DeskStatsView {
+  emails: number;
+  opportunities: number;
+  researched: number;
+  build: number;
+  skip: number;
+  draftsByStatus: Record<DraftStatus, number>;
+  digests: number;
+}
+
+export interface DeskEmailView {
+  id: string;
+  from: string;
+  subject: string;
+  body: string;
+  receivedAt: string;
+  source: string;
+  category: TriageCategory | null;
+  reason: string | null;
+  opportunity: { id: string; title: string; deadline: string | null } | null;
+  verdict: Verdict | null;
+}
+
+export interface DeskOpportunityView {
+  id: string;
+  emailId: string;
+  title: string;
+  org: string | null;
+  url: string | null;
+  deadline: string | null;
+  research: ResearchRecord | null;
+}
+
+export interface DeskDraftView extends DraftRecord {
+  opportunityTitle: string | null;
+  verdict: Verdict | null;
+}
+
+export interface DeskDigestView {
+  digestKey: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface DeskActivityView {
+  runId: string | null;
+  logPath: string | null;
+  lines: string[];
+}
+
+export interface DeskSetupView {
+  gmail: boolean;
+  telegram: boolean;
+  tavily: boolean;
+  model: boolean;
+}
+
+export interface DeskState {
+  generatedAt: string;
+  source: string;
+  searchProvider: string;
+  model: string;
+  digestHour: number;
+  baselineMinutes: number | null;
+  setup: DeskSetupView;
+  stats: DeskStatsView;
+  emails: DeskEmailView[];
+  opportunities: DeskOpportunityView[];
+  drafts: DeskDraftView[];
+  digest: DeskDigestView | null;
+  incidents: string[];
+  activity: DeskActivityView;
+}
+
+function hasValue(value: string | undefined): boolean {
+  return value !== undefined && value.trim().length > 0;
+}
+
+export function detectSetup(env: NodeJS.ProcessEnv = process.env): DeskSetupView {
+  return {
+    gmail:
+      hasValue(env.GMAIL_CLIENT_ID) &&
+      hasValue(env.GMAIL_CLIENT_SECRET) &&
+      hasValue(env.GMAIL_REFRESH_TOKEN),
+    telegram: hasValue(env.TELEGRAM_BOT_TOKEN) && hasValue(env.TELEGRAM_CHAT_ID),
+    tavily: hasValue(env.TAVILY_API_KEY),
+    model: hasValue(env.OMEGA_MODEL)
+  };
+}
+
+export async function readActivity(
+  runsDir: string,
+  maxLines: number = ACTIVITY_LINES
+): Promise<DeskActivityView> {
+  try {
+    // Cycle logs only: skip the short web-approval and web-poll logs.
+    const names = (await readdir(runsDir)).filter((name) => /^(web|night-shift|demo|listen)-\d{4}-\d{2}-\d{2}T.*\.log$/.test(name));
+    const dated = await Promise.all(
+      names.map(async (name) => ({ name, mtime: (await stat(join(runsDir, name))).mtimeMs }))
+    );
+    dated.sort((a, b) => b.mtime - a.mtime);
+    const latest = dated[0];
+    if (latest === undefined) return { runId: null, logPath: null, lines: [] };
+    const text = await readFile(join(runsDir, latest.name), "utf8");
+    const all = text.trimEnd().split("\n").filter((line) => line.length > 0);
+    return {
+      runId: latest.name.replace(/\.log$/, ""),
+      logPath: join(runsDir, latest.name),
+      lines: all.slice(-maxLines)
+    };
+  } catch {
+    return { runId: null, logPath: null, lines: [] };
+  }
+}
+
+export async function buildState(
+  config: AppConfig,
+  env: NodeJS.ProcessEnv = process.env
+): Promise<DeskState> {
+  const db = new DeskDb(join(config.dataDir, "opportunity-desk.sqlite"));
+  try {
+    const stats = db.stats();
+    const opportunities = db.listOpportunities();
+    const opportunityById = new Map(opportunities.map((item) => [item.id, item] as const));
+
+    const emails: DeskEmailView[] = db.listEmails(500).map((email) => {
+      const triage = db.getTriage(email.id);
+      const opportunity = db.getOpportunityByEmail(email.id);
+      const research = opportunity === null ? null : db.getResearch(opportunity.id);
+      return {
+        id: email.id,
+        from: email.from,
+        subject: email.subject,
+        body: email.body,
+        receivedAt: email.receivedAt,
+        source: email.source,
+        category: triage?.category ?? null,
+        reason: triage?.reason ?? null,
+        opportunity:
+          opportunity === null ? null : { id: opportunity.id, title: opportunity.title, deadline: opportunity.deadline },
+        verdict: research?.verdict ?? null
+      };
+    });
+
+    const opportunityViews: DeskOpportunityView[] = opportunities.map((item) => ({
+      id: item.id,
+      emailId: item.emailId,
+      title: item.title,
+      org: item.org,
+      url: item.url,
+      deadline: item.deadline,
+      research: item.research
+    }));
+
+    const drafts: DeskDraftView[] = db.listDrafts().map((draft) => {
+      const opportunity = draft.opportunityId === null ? undefined : opportunityById.get(draft.opportunityId);
+      return {
+        ...draft,
+        opportunityTitle: opportunity?.title ?? null,
+        verdict: opportunity?.research?.verdict ?? null
+      };
+    });
+
+    const latestDigest = db.getLatestDigest();
+    const triageCounts: Record<TriageCategory, number> = { urgent: 0, opportunity: 0, ignore: 0 };
+    for (const email of emails) {
+      if (email.category !== null) triageCounts[email.category] += 1;
+    }
+    const researched = opportunityViews.filter((item) => item.research !== null).length;
+    const build = opportunityViews.filter((item) => item.research?.verdict === "build").length;
+    const skip = opportunityViews.filter((item) => item.research?.verdict === "skip").length;
+
+    return {
+      generatedAt: new Date().toISOString(),
+      source: config.source,
+      searchProvider: config.searchProvider,
+      model: config.modelSpec ?? "local-rules",
+      digestHour: config.digestHour,
+      baselineMinutes: db.getBaselineMinutes(),
+      setup: detectSetup(env),
+      stats: {
+        emails: stats.emails,
+        opportunities: stats.opportunities,
+        researched,
+        build,
+        skip,
+        draftsByStatus: stats.draftsByStatus,
+        digests: stats.digests
+      },
+      emails,
+      opportunities: opportunityViews,
+      drafts,
+      digest: latestDigest === null ? null : { ...latestDigest },
+      incidents: db.listUnresolvedIncidents(5),
+      activity: await readActivity(config.runsDir)
+    };
+  } finally {
+    db.close();
+  }
+}
+
+class HttpError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
+    size += buffer.length;
+    if (size > MAX_BODY_BYTES) throw new HttpError(413, "Request body is too large.");
+    chunks.push(buffer);
+  }
+  if (size === 0) return {};
+  try {
+    const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new HttpError(400, "Request body must be a JSON object.");
+    }
+    return parsed as Record<string, unknown>;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(400, "Request body must be valid JSON.");
+  }
+}
+
+function sendJson(res: ServerResponse, status: number, payload: unknown): void {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Length": Buffer.byteLength(body)
+  });
+  res.end(body);
+}
+
+export interface DeskServerOptions {
+  config?: AppConfig;
+  siteDir?: string;
+  quiet?: boolean;
+}
+
+export interface DeskServer {
+  server: Server;
+  listen(port?: number, host?: string): Promise<{ port: number; url: string }>;
+  close(): Promise<void>;
+}
+
+export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
+  const siteDir = options.siteDir ?? resolve(fileURLToPath(new URL("../site", import.meta.url)));
+  const fixedConfig = options.config ?? null;
+  const quiet = options.quiet ?? true;
+  let busy = false;
+
+  const configFor = (): AppConfig => fixedConfig ?? loadConfig(process.env);
+
+  const handleRun = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    const body = await readJsonBody(req);
+    const source = body.source === "gmail" ? "gmail" : "fake";
+    const dryRun = body.dryRun === true;
+    const base = configFor();
+    if (source === "gmail" && base.gmail === null) {
+      throw new HttpError(
+        400,
+        "Gmail is not connected. Add GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET and GMAIL_REFRESH_TOKEN to .env, then restart the website server."
+      );
+    }
+    if (busy) throw new HttpError(409, "The agents are already working on a cycle. Wait for it to finish.");
+    busy = true;
+    const config: AppConfig = { ...base, source, dryRunTelegram: dryRun };
+    ensureDirs(config);
+    const runId = makeRunId("web", config.now());
+    const logger = new RunLogger({ runsDir: config.runsDir, runId, echo: !quiet });
+    const session = new DeskSession(config, logger);
+    try {
+      const summary = await session.runCycle({ forceDigest: true });
+      sendJson(res, 200, { ok: true, runId, summary, logPath: logger.logPath });
+    } finally {
+      session.close();
+      busy = false;
+    }
+  };
+
+  const handleDecision = async (
+    draftId: string,
+    req: IncomingMessage,
+    res: ServerResponse
+  ): Promise<void> => {
+    const body = await readJsonBody(req);
+    const action = typeof body.action === "string" ? body.action : "";
+    const editBody = typeof body.body === "string" ? body.body : undefined;
+    const config = configFor();
+    ensureDirs(config);
+    const db = new DeskDb(join(config.dataDir, "opportunity-desk.sqlite"));
+    const logger = new RunLogger({
+      runsDir: config.runsDir,
+      runId: makeRunId("web-approval", config.now()),
+      echo: false
+    });
+    const gmail = config.gmail === null ? null : new GmailClient({ settings: config.gmail });
+    try {
+      const result = await decideDraftFromWeb(
+        draftId,
+        action,
+        { body: editBody, decidedBy: "web-ui" },
+        { db, gmailDraftCreator: gmail, logger },
+        config.now
+      );
+      sendJson(res, result.ok ? 200 : 400, result);
+    } finally {
+      db.close();
+    }
+  };
+
+  const handlePoll = async (res: ServerResponse): Promise<void> => {
+    const base = configFor();
+    if (base.telegram === null) {
+      sendJson(res, 200, {
+        ok: true,
+        checked: 0,
+        handled: 0,
+        message: "Telegram is not set. Approve drafts with the buttons on this page."
+      });
+      return;
+    }
+    ensureDirs(base);
+    const config: AppConfig = { ...base, dryRunTelegram: false };
+    const logger = new RunLogger({ runsDir: config.runsDir, runId: makeRunId("web-poll", config.now()), echo: false });
+    const session = new DeskSession(config, logger);
+    try {
+      const result = await session.pollApprovals(0);
+      sendJson(res, 200, {
+        ok: true,
+        checked: result.checked,
+        handled: result.handled,
+        message: `Telegram checked: ${result.checked} update(s), ${result.handled} handled.`
+      });
+    } finally {
+      session.close();
+    }
+  };
+
+  const handleBaseline = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    const body = await readJsonBody(req);
+    const minutes = Number(body.minutes);
+    if (!Number.isFinite(minutes) || minutes < 0 || minutes > 1440) {
+      throw new HttpError(400, "Minutes per day must be a number between 0 and 1440.");
+    }
+    const config = configFor();
+    ensureDirs(config);
+    const db = new DeskDb(join(config.dataDir, "opportunity-desk.sqlite"));
+    try {
+      db.setBaselineMinutes(minutes);
+    } finally {
+      db.close();
+    }
+    sendJson(res, 200, { ok: true, baselineMinutes: minutes, message: `Baseline saved: ${minutes} minutes per day.` });
+  };
+
+  const handleApi = async (req: IncomingMessage, res: ServerResponse, path: string): Promise<void> => {
+    if (path === "/api/health" && req.method === "GET") {
+      sendJson(res, 200, { ok: true, name: "opportunity-desk" });
+      return;
+    }
+    if (path === "/api/state" && req.method === "GET") {
+      sendJson(res, 200, await buildState(configFor()));
+      return;
+    }
+    if (path === "/api/status" && req.method === "GET") {
+      const config = configFor();
+      const db = new DeskDb(join(config.dataDir, "opportunity-desk.sqlite"));
+      try {
+        sendJson(res, 200, { ok: true, status: formatStatus(db) });
+      } finally {
+        db.close();
+      }
+      return;
+    }
+    if (req.method === "POST" && path === "/api/run") {
+      await handleRun(req, res);
+      return;
+    }
+    if (req.method === "POST" && path === "/api/poll") {
+      await handlePoll(res);
+      return;
+    }
+    if (req.method === "POST" && path === "/api/baseline") {
+      await handleBaseline(req, res);
+      return;
+    }
+    const decisionMatch = /^\/api\/drafts\/([^/]+)\/decision$/.exec(path);
+    if (req.method === "POST" && decisionMatch !== null) {
+      const draftId = decodeURIComponent(decisionMatch[1] ?? "");
+      if (!DRAFT_ID_RE.test(draftId)) throw new HttpError(400, "Draft id is not valid.");
+      await handleDecision(draftId, req, res);
+      return;
+    }
+    throw new HttpError(404, `Unknown API route: ${req.method ?? "GET"} ${path}`);
+  };
+
+  const handleStatic = async (req: IncomingMessage, res: ServerResponse, path: string): Promise<void> => {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      throw new HttpError(405, "Method not allowed.");
+    }
+    let rel = path === "/" ? "/index.html" : path === "/desk" ? "/desk.html" : path;
+    try {
+      rel = decodeURIComponent(rel);
+    } catch {
+      throw new HttpError(400, "Path is not valid.");
+    }
+    const file = normalize(join(siteDir, rel));
+    if (file !== siteDir && !file.startsWith(siteDir + sep)) {
+      throw new HttpError(403, "Forbidden.");
+    }
+    const body = await readFile(file);
+    res.writeHead(200, {
+      "Content-Type": STATIC_TYPES[extname(file).toLowerCase()] ?? "application/octet-stream",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Length": body.length
+    });
+    res.end(req.method === "HEAD" ? undefined : body);
+  };
+
+  const server = createServer((req, res) => {
+    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    const path = url.pathname;
+    const handler = path.startsWith("/api/") ? handleApi(req, res, path) : handleStatic(req, res, path);
+    handler.catch((error: unknown) => {
+      if (res.headersSent) {
+        res.end();
+        return;
+      }
+      if (error instanceof HttpError) {
+        sendJson(res, error.status, { ok: false, error: error.message });
+        return;
+      }
+      if (path.startsWith("/api/")) {
+        sendJson(res, 500, { ok: false, error: describeError(error) });
+        return;
+      }
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Not found");
+    });
+  });
+
+  return {
+    server,
+    listen(port = 0, host = "127.0.0.1"): Promise<{ port: number; url: string }> {
+      return new Promise((resolveListen, reject) => {
+        const onError = (error: Error): void => reject(error);
+        server.once("error", onError);
+        server.listen(port, host, () => {
+          server.off("error", onError);
+          const address = server.address();
+          const actual = address !== null && typeof address === "object" ? address.port : port;
+          resolveListen({ port: actual, url: `http://${host}:${actual}/` });
+        });
+      });
+    },
+    close(): Promise<void> {
+      return new Promise((resolveClose) => {
+        server.close(() => resolveClose());
+        server.closeAllConnections();
+      });
+    }
+  };
+}
+
+const isMain = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  loadDotEnv();
+  const config = loadConfig(process.env);
+  ensureDirs(config);
+  const port = Number(process.env.SITE_PORT || 4173);
+  const desk = createDeskServer({ config, quiet: true });
+  try {
+    const { url } = await desk.listen(port, "127.0.0.1");
+    console.log(`Opportunity Desk website: ${url}`);
+    console.log(`Live desk: ${url}desk.html`);
+    console.log(`Mail source: ${config.source}. Gmail: ${config.gmail === null ? "not set" : "set"}. Telegram: ${config.telegram === null ? "not set" : "set"}.`);
+    console.log("Press Ctrl+C to stop.");
+  } catch (error) {
+    console.error(`Could not start the website server on port ${port}: ${describeError(error)}`);
+    console.error("Set SITE_PORT to a free port and try again.");
+    process.exitCode = 1;
+  }
+}

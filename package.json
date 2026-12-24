@@ -18,7 +18,7 @@
     "status": "node src/cli.ts status",
     "report": "node src/cli.ts report",
     "baseline": "node src/cli.ts baseline",
-    "site": "node scripts/serve-site.mjs",
+    "site": "node src/web.ts",
     "crash-test": "node scripts/crash-test.mjs",
     "check": "npm run typecheck && npm test"
   },

@@ -1,12 +1,14 @@
 # Night Shift hackathon - checklist and owner steps
 
 Hackathon: **Night Shift** by WeMakeDevs, Sonar and Future AGI.
-Project: **Opportunity Desk** (see PRD.md). Submission deadline printed in the
-hackathon page: **Wednesday, 23 December 2026, 11:59 PM IST** - confirm the current
-deadline on the WeMakeDevs project page before you submit.
+Project: **Opportunity Desk** (see PRD.md).
+Submission deadline printed in the hackathon page: **Wednesday, 23 December 2026,
+11:59 PM IST** - confirm the current deadline on the WeMakeDevs project page.
 
 This file separates what is done in the repo from what only the owner can do.
 Nothing below claims a step is done unless it was done and checked.
+The short submission pack (ENV list, links, exact commands) is in
+[SUBMISSION.md](SUBMISSION.md).
 
 ## What is done and checked
 
@@ -18,7 +20,7 @@ Nothing below claims a step is done unless it was done and checked.
 | Durable checkpoints + resume without repeating finished work | Done, verified with real SIGKILL | `npm run crash-test`; logs in `runs/crash-demo/` |
 | Fake-data demo cycle, morning report file | Done, verified | `npm run demo`; logs `runs/demo-*.log`; report `reports/morning-<date>.md` |
 | Pull-the-plug test | Done, verified | `npm test` (includes `tests/crash.test.ts`), `npm run crash-test` |
-| 41 offline tests + TypeScript check | Passing | `npm run check` (checked on Node 26.15) |
+| 42 offline tests + TypeScript check | Passing | `npm run check` (checked on Node 26.15) |
 | CI workflow for Node 22.18 | Added, not run on GitHub yet | `.github/workflows/ci.yml` - push triggers it; check the Actions tab |
 | SonarQube Cloud config | Prepared, not connected | `sonar-project.properties`; owner must import repo and check the quality gate |
 | Gmail read + draft client, least access, never sends | Implemented, tested with mocks; live not tested | `src/gmail.ts`, `tests/gmail.test.ts`; needs your Google credentials |
@@ -26,6 +28,9 @@ Nothing below claims a step is done unless it was done and checked.
 | Researcher agent with sources and build/skip verdict | Implemented, verified on fixtures; live search not tested | `src/search.ts`, `src/workflow/tools.ts`; add `TAVILY_API_KEY` for live search |
 | Timestamped logs in `runs/`, no private mail | Done | logger whitelist + redaction; tests check sample bodies never appear |
 | Landing page (hero, airplane crew, safety gate) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/index.html`, `docs/site-*.png`; run `npm run site` |
+| Live desk website (run agents, inbox, research, drafts, approve/edit/reject, report, setup) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/desk.html`, `src/web.ts`, `tests/web.test.ts`; `npm run site` then open `/desk.html` |
+| Omega packages used and verified | Done | `@future-agi/omega-core`, `omega-sdk`, `omega-memory`; workflows, steps, runner, checkpoints, model provider, memory |
+| Tirion build / review | **Not done** | Tirion CLI is not installed on this computer; the repo is ready for it |
 
 ## What the owner must still do (required for judging)
 
@@ -36,71 +41,70 @@ Nothing below claims a step is done unless it was done and checked.
 3. Check that automatic analysis runs on `main`. If the assigned project key or
    organization differs from `priyanshubishtme_reso` / `priyanshubishtme`, update
    `sonar-project.properties` and push.
-4. Open the quality gate. Fix any issues it reports locally, run `npm run check`, commit
-   and push again.
+4. Open the quality gate. If it fails, send the issue list here. Do not claim it passes
+   before you see it pass on `main`.
 5. Copy the public project link into your submission.
 
-### 2. Build/verify with Tirion
+### 2. Use Tirion
 
-The Tirion CLI was not installed in the build environment. The project is structured for
-Tirion: small typed modules, tests, `.env.example`, README, CI, Sonar config.
+The Tirion CLI was not installed in the build environment, so **Tirion was not used to
+build this project**. The project is structured for it: small typed modules, tests,
+`.env.example`, README, CI, Sonar config.
 
-1. Install Tirion from https://www.tirion.dev (desktop app, or the install command from
-   the hackathon page).
+1. Install Tirion from the hackathon page or https://www.tirion.dev.
 2. Open this folder in Tirion. Ask it to review/fix SonarQube issues or improve one
    small piece at a time. Commit as you go.
 3. Record a short clip of Tirion working in the repo for the demo video.
 
 ### 3. Run the 6-hour unattended night shift and keep the log
 
-The repo does not contain a fake 6-hour log. You must do a real run during the
-hackathon.
+A real 6-hour run was started on 2026-12-24 at 04:14:22 UTC:
 
 ```bash
-npm run check
-# Optional: record your baseline first
-node src/cli.ts baseline 45
-# Safe fake-data run (no keys, no messages sent):
-npm run night-shift -- --hours 6 --interval 15 --dry-run
-# Or with real Gmail:
-npm run gmail-night-shift -- --interval 15
+node src/cli.ts night-shift --source fake --hours 6 --interval 15 --dry-run --quiet
 ```
 
-- Leave it running for at least 6 hours. Do not close the terminal.
-- Logs are written to `runs/night-shift-<timestamp>.log` and `.jsonl`. They contain no
-  mail bodies, subjects, addresses or tokens.
-- Commit the log file only (not `data/` or `.env`):
+- Log files: `runs/night-shift-2026-12-24T04-14-22Z.log` and `.jsonl` (sanitized: no
+  mail bodies, subjects, addresses or tokens).
+- The run is complete only when the log contains `night_shift.end` with
+  `durationMinutes=360` (around 10:14 UTC). Until then the log is partial.
+- Commit the complete log only (not `data/` or `.env`):
 
 ```bash
-git add runs/night-shift-*.log runs/night-shift-*.jsonl
+grep -c "night_shift.end" runs/night-shift-2026-12-24T04-14-22Z.log   # expect 1
+git add runs/night-shift-2026-12-24T04-14-22Z.log runs/night-shift-2026-12-24T04-14-22Z.jsonl
 git commit -m "chore: add 6-hour night shift run log"
 git push
 ```
 
-- The digest is delivered after `DIGEST_HOUR` (default 8, local time). You can also run
-  `npm run report` in the morning, or run
-  `node src/cli.ts night-shift --once --source gmail --dry-run` to build the report.
-- If you use Gmail and Telegram, run `npm run listen` in another terminal in the morning
-  to approve drafts (or keep the night shift running through the morning).
+To run it again (for example on real Gmail with keys in `.env`):
+
+```bash
+npm run check
+node src/cli.ts baseline 45                         # optional baseline
+npm run gmail-night-shift -- --interval 15          # real Gmail, 6 hours
+npm run night-shift -- --hours 6 --interval 15 --dry-run   # sample inbox, 6 hours
+```
+
+Leave it running for 6 hours. Do not close the terminal.
 
 ### 4. Record the demo video (3 minutes or less)
 
-Suggested shot list:
+Full shot list and narration: [docs/DEMO_VIDEO.md](docs/DEMO_VIDEO.md). Short version:
 
-1. (0:00-0:30) Open the landing page (`npm run site`, http://127.0.0.1:4173/): scroll
-   the hero, open the crew airplane (click a window) and the safety gate. Then show the
-   repo, README and SonarQube Cloud passing gate; mention Tirion built/reviewed parts
-   of the code.
-2. (0:30-1:10) `npm run demo`: show the timestamped log, `npm run status` (deadlines and
-   build/skip verdicts) and the morning report with honest limits.
-3. (1:10-1:50) `npm run crash-test`: show the real SIGKILL, the saved checkpoint, the
-   restart and the proof that finished steps were not repeated.
-4. (1:50-2:30) Show the 6-hour log, Telegram draft with Approve / Edit / Reject, and the
+1. (0:00-0:20) Landing page (`npm run site`): hero, crew airplane, safety gate.
+2. (0:20-1:05) Live desk (`/desk.html`): click **Run the desk**, show inbox, research
+   with source links, approve one draft, edit another, reject a third, show the morning
+   report and the setup tab (key status, activity log).
+3. (1:05-1:25) `npm run demo`, `npm run status`, `npm run report`.
+4. (1:25-1:50) `npm run crash-test`: the real kill, the checkpoint and the resume.
+5. (1:50-2:15) Six-hour log tail (`runs/night-shift-*.log`) and, if keys are set, a
    Gmail draft created on approval (nothing sent).
-5. (2:30-2:50) Close with the 3-minute summary of the morning report and what is next.
+6. (2:15-2:35) Tirion clip (if you installed it) and the SonarQube Cloud gate.
+7. (2:35-2:50) Close: what the agents did, what was not tested live, next step.
 
-Keep it honest: say clearly that the offline model is a deterministic stand-in and
-what was not tested live.
+Keep it honest: say that the offline model is a deterministic stand-in, and do not say
+Tirion built code unless you recorded it doing so.
 
 ### 5. Submit
 
@@ -119,10 +123,12 @@ what was not tested live.
 
 - Live Gmail, Telegram, Tavily and paid model calls were not verified here (no
   credentials in the build environment). Mock tests cover their request/response logic.
-- The project was not built with the Tirion CLI in this environment and was not yet
-  imported into SonarQube Cloud. Both steps are required for judging; do them before
-  submitting.
-- The landing page was checked in Chromium (preview panel and headless Edge) at
-  1440x900 and 390x844, not in Firefox or Safari. The 3D robot loads three.js from
-  unpkg, so it needs internet; the text and controls work without it.
+  The live desk hides Gmail as a source until the keys are set in `.env`.
+- **Tirion was not used** in this environment. **SonarQube Cloud is not connected yet.**
+  Both are judging items and need the owner.
+- The website was checked in Chromium (preview panel and headless Edge) at 1440x900 and
+  390x844, not in Firefox or Safari. The 3D robot loads three.js from unpkg, so it needs
+  internet; the text, controls and the whole live desk work without it.
+- The 6-hour log is a real run on the sample inbox, not on real Gmail, unless you rerun
+  it with Gmail keys set.
 - V2 and V3 PRD features are not built.

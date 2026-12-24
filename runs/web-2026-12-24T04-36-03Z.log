@@ -1,0 +1,8 @@
+[2026-12-24T04:36:03.630Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T04:36:03.639Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T04:36:03.643Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T04:36:03.645Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T04:36:03.651Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T04:36:03.653Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T04:36:03.654Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T04:36:03.655Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped

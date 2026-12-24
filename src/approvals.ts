@@ -191,6 +191,102 @@ async function handleMessage(update: TelegramUpdate, deps: ApprovalDeps): Promis
   return { handled: true, action: "help", detail: help };
 }
 
+export interface WebDecisionDeps {
+  db: DeskDb;
+  gmailDraftCreator: GmailDraftCreator | null;
+  logger: RunLogger;
+}
+
+export interface WebDecisionResult {
+  ok: boolean;
+  action: string;
+  message: string;
+  draft: DraftRecord | null;
+}
+
+/**
+ * Approve, edit or reject a draft from the local website. Like the Telegram
+ * path it never sends email: Approve (and a saved Edit) can create a Gmail
+ * draft when Gmail is configured, and nothing more.
+ */
+export async function decideDraftFromWeb(
+  draftId: string,
+  action: string,
+  options: { body?: string | undefined; decidedBy?: string },
+  deps: WebDecisionDeps,
+  now: () => Date = () => new Date()
+): Promise<WebDecisionResult> {
+  const decidedBy = options.decidedBy ?? "web-ui";
+  const draft = deps.db.getDraft(draftId);
+  if (draft === null) {
+    return { ok: false, action, message: `Draft ${draftId} was not found.`, draft: null };
+  }
+  const baseDeps: ApprovalDeps = {
+    db: deps.db,
+    chatId: decidedBy,
+    telegram: null,
+    gmailDraftCreator: deps.gmailDraftCreator,
+    logger: deps.logger,
+    now
+  };
+
+  if (action === "approve" || action === "reject") {
+    const message =
+      action === "approve"
+        ? await handleApprove(draft, draftId, baseDeps)
+        : await handleReject(draft, draftId, baseDeps);
+    const updated = deps.db.getDraft(draftId);
+    const status = updated?.status ?? null;
+    const ok = action === "approve" ? status === "approved" : status === "rejected";
+    deps.logger.info("approval.web_decision", { draftId, action, status });
+    return { ok, action, message, draft: updated };
+  }
+
+  if (action === "edit") {
+    if (draft.status !== "pending" && draft.status !== "awaiting_edit") {
+      return { ok: false, action, message: `Draft ${draftId} is ${draft.status} and cannot be edited now.`, draft };
+    }
+    const newBody = (options.body ?? "").trim();
+    if (newBody.length === 0) {
+      return { ok: false, action, message: "The edited text is empty. Nothing was changed.", draft };
+    }
+    if (newBody.length > MAX_EDIT_LENGTH) {
+      return {
+        ok: false,
+        action,
+        message: `That text is too long (${newBody.length} characters). Use at most ${MAX_EDIT_LENGTH}.`,
+        draft
+      };
+    }
+    const updated = deps.db.saveEditedDraft(draftId, newBody, decidedBy, now());
+    let message = `Edit saved for ${draftId}. Status: ${updated?.status ?? "unknown"}. Nothing was sent.`;
+    const creator = deps.gmailDraftCreator;
+    if (updated !== null && creator !== null && updated.externalDraftId === null) {
+      const email = deps.db.getEmail(updated.emailId);
+      if (email !== null) {
+        try {
+          const created = await creator.createReplyDraft({
+            threadId: email.threadId,
+            to: email.from,
+            subject: updated.subject,
+            body: updated.body
+          });
+          deps.db.setExternalDraftId(draftId, created.id, now());
+          message = `Edit saved for ${draftId}. Gmail draft ${created.id} is ready in Gmail. Nothing was sent.`;
+        } catch (error) {
+          deps.logger.error("approval.gmail_draft_failed", error, { draftId });
+          deps.db.addIncident(deps.logger.runId, `approval:${draftId}`, "Gmail draft creation failed after an edit.", now());
+          message = `Edit saved for ${draftId}. The Gmail draft could not be created. Copy the text yourself. Nothing was sent.`;
+        }
+      }
+    }
+    deps.logger.info("approval.web_edit_saved", { draftId, status: updated?.status });
+    return { ok: true, action, message, draft: deps.db.getDraft(draftId) };
+  }
+
+  return { ok: false, action, message: "Unknown draft action. Nothing was changed.", draft };
+}
+
 /**
  * Handles one Telegram update. It never sends email or social posts.
  * Only messages from the configured chat are accepted.

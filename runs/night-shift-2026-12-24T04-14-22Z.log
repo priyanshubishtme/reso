@@ -23,3 +23,83 @@
 [2026-12-24T04:44:22.183Z] INFO email.skip_finished emailId=fake-mail-005
 [2026-12-24T04:44:22.184Z] INFO digest.skip_finished digestKey=2026-12-24
 [2026-12-24T04:44:22.184Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T04:59:22.187Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T04:59:22.192Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T04:59:22.197Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T04:59:22.202Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T04:59:22.207Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T04:59:22.211Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T04:59:22.215Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T04:59:22.216Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T05:14:22.223Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T05:14:22.236Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T05:14:22.247Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T05:14:22.254Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T05:14:22.265Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T05:14:22.270Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T05:14:22.274Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T05:14:22.276Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T05:29:22.283Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T05:29:22.289Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T05:29:22.294Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T05:29:22.300Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T05:29:22.304Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T05:29:22.308Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T05:29:22.311Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T05:29:22.313Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T05:44:22.325Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T05:44:22.335Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T05:44:22.342Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T05:44:22.350Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T05:44:22.357Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T05:44:22.365Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T05:44:22.370Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T05:44:22.373Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T05:59:22.378Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T05:59:22.382Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T05:59:22.385Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T05:59:22.389Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T05:59:22.390Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T05:59:22.392Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T05:59:22.393Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T05:59:22.393Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T06:14:22.397Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T06:14:22.401Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T06:14:22.405Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T06:14:22.410Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T06:14:22.416Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T06:14:22.423Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T06:14:22.429Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T06:14:22.433Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T06:29:22.448Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T06:29:22.451Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T06:29:22.455Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T06:29:22.462Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T06:29:22.464Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T06:29:22.468Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T06:29:22.471Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T06:29:22.471Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T06:44:22.474Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T06:44:22.484Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T06:44:22.491Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T06:44:22.495Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T06:44:22.501Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T06:44:22.506Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T06:44:22.511Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T06:44:22.513Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T06:59:22.525Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T06:59:22.537Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T06:59:22.539Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T06:59:22.541Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T06:59:22.544Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T06:59:22.548Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T06:59:22.550Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T06:59:22.551Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped
+[2026-12-24T07:14:22.561Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-24T07:14:22.565Z] INFO email.skip_finished emailId=fake-mail-001
+[2026-12-24T07:14:22.567Z] INFO email.skip_finished emailId=fake-mail-002
+[2026-12-24T07:14:22.569Z] INFO email.skip_finished emailId=fake-mail-003
+[2026-12-24T07:14:22.573Z] INFO email.skip_finished emailId=fake-mail-004
+[2026-12-24T07:14:22.574Z] INFO email.skip_finished emailId=fake-mail-005
+[2026-12-24T07:14:22.576Z] INFO digest.skip_finished digestKey=2026-12-24
+[2026-12-24T07:14:22.577Z] INFO cycle.done fetched=5 newEmails=0 processed=0 resumed=0 skipped=5 failed=0 digestKey=2026-12-24 digestStatus=skipped

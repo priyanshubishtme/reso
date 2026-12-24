@@ -16,21 +16,23 @@ The short submission pack (ENV list, links, exact commands) is in
 | --- | --- | --- |
 | Public GitHub repo | Done | https://github.com/priyanshubishtme/reso |
 | Phase 0 research with sources and verdict | Done | `RESEARCH.md` |
-| Omega agent team (Collector, Triage, Researcher, Writer, Reporter) | Done, offline verified | `src/agents.ts`, `src/workflow/pipeline.ts`, `src/workflow/digest.ts` |
+| Omega agent team: Milo (Collector), Tara (Triage), Rex (Researcher), Cora (Coach), Wren (Writer), Mika (Marketer), Rhea (Reporter) | Done, offline verified | `src/agents.ts`, `src/workflow/pipeline.ts`, `src/workflow/digest.ts`, `src/workflow/tools.ts` |
+| Coach prep kits, Marketer LinkedIn/X post drafts, Timeline status + `.ics` export | Done, verified offline and in headless Edge | `src/rules.ts`, `src/db.ts`, `src/web.ts`, `tests/night-shift.test.ts`, `tests/web.test.ts`; see `docs/FEATURES-RESEARCH.md` |
+| Model, keys and 24/7 docs + background files | Done (configs not run on a server here) | `docs/HOW-THE-MODEL-WORKS.md`, `docs/RUNNING-24-7.md`, `deploy/` |
 | Durable checkpoints + resume without repeating finished work | Done, verified with real SIGKILL | `npm run crash-test`; logs in `runs/crash-demo/` |
 | Fake-data demo cycle, morning report file | Done, verified | `npm run demo`; logs `runs/demo-*.log`; report `reports/morning-<date>.md` |
 | Pull-the-plug test | Done, verified | `npm test` (includes `tests/crash.test.ts`), `npm run crash-test` |
-| 42 offline tests + TypeScript check | Passing | `npm run check` (checked on Node 26.15) |
+| 43 offline tests + TypeScript check | Passing | `npm run check` (checked on Node 26.15) |
 | CI workflow for Node 22.18 | Added, not run on GitHub yet | `.github/workflows/ci.yml` - push triggers it; check the Actions tab |
 | SonarQube Cloud config | Prepared, not connected | `sonar-project.properties`; owner must import repo and check the quality gate |
 | Gmail read + draft client, least access, never sends | Implemented, tested with mocks; live not tested | `src/gmail.ts`, `tests/gmail.test.ts`; needs your Google credentials |
 | Telegram approval flow (Approve / Edit / Reject) | Implemented, tested with fake transport; live not tested | `src/approvals.ts`, `src/telegram.ts`; needs your bot token and chat id |
 | Researcher agent with sources and build/skip verdict | Implemented, verified on fixtures; live search not tested | `src/search.ts`, `src/workflow/tools.ts`; add `TAVILY_API_KEY` for live search |
 | Timestamped logs in `runs/`, no private mail | Done | logger whitelist + redaction; tests check sample bodies never appear |
-| Landing page (hero mock, how it works, crew cards, safety gate) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/index.html`, `site/app.css`, `docs/site-*.png`; run `npm run site` |
-| Live desk website (run agents, pipeline visual, inbox, research, drafts, approve/edit/reject, report, import mail, setup) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/desk.html`, `src/web.ts`, `tests/web.test.ts`; `npm run site` then open `/desk.html` |
+| Landing page (hero mock, 7 cycle cards, 8 crew cards with characters, model/keys/background section, safety gate) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/index.html`, `site/crew.js`, `site/app.css`, `docs/site-*.png`; run `npm run site` |
+| Live desk website (run agents, 8-step avatar pipeline, inbox, research, prep kits, grouped drafts, timeline with status + `.ics`, report, import mail, setup with key/model/background blocks) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/desk.html`, `src/web.ts`, `tests/web.test.ts`; `npm run site` then open `/desk.html` |
 | Omega packages used and verified | Done | `@future-agi/omega-core`, `omega-sdk`, `omega-memory`; workflows, steps, runner, checkpoints, model provider, memory |
-| Demo video (2:00, captioned, no audio) | Draft recorded from the real site and real CLI output | `docs/demo/opportunity-desk-demo.mp4`; script in `docs/DEMO_VIDEO.md`; add a Tirion clip if the rules require one |
+| Demo video (2:00, captioned, no audio) | Draft recorded from the real site and real CLI output; it predates the crew characters and Prep/Timeline tabs | `docs/demo/opportunity-desk-demo.mp4`; script in `docs/DEMO_VIDEO.md`; add a Tirion clip and re-record if needed |
 | Tirion build / review | **Not done** | Tirion CLI is not installed on this computer; the repo is ready for it |
 
 ## What the owner must still do (required for judging)
@@ -132,4 +134,5 @@ Tirion built code unless you recorded it doing so.
   served locally from `site/`.
 - The 6-hour log is a real run on the sample inbox, not on real Gmail, unless you rerun
   it with Gmail keys set.
-- V2 and V3 PRD features are not built.
+- V2/V3 PRD ideas repo explainer, WhatsApp helper and design helper are not built. LinkedIn and X post drafts (Mika) are built as pending drafts only; approving one never posts it.
+- When the laptop is shut down the agents do not run. Saved data resumes on the next run. Background options are in `docs/RUNNING-24-7.md` (`deploy/start-night-shift.ps1` on Windows, `deploy/opportunity-desk.service` on a Linux server).

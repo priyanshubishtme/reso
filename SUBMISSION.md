@@ -1,8 +1,12 @@
 # Submission pack - Night Shift hackathon
 
 Project: **Opportunity Desk** - an approval-gated Omega agent team that turns
-opportunity email into triage, sourced research, reply drafts and a morning report.
+opportunity email into triage, sourced research, prep kits, reply and social post
+drafts, and a morning report. Seven named characters run the desk: Milo, Tara, Rex,
+Cora, Wren, Mika and Rhea.
 Repo: https://github.com/priyanshubishtme/reso
+Docs: [HOW-THE-MODEL-WORKS.md](docs/HOW-THE-MODEL-WORKS.md), [RUNNING-24-7.md](docs/RUNNING-24-7.md),
+[FEATURES-RESEARCH.md](docs/FEATURES-RESEARCH.md)
 
 This file lists what is ready, what you must do yourself, and the exact ENV values.
 Nothing here is marked done unless it was done and checked.
@@ -30,7 +34,7 @@ what you need. Never commit `.env`.
 | `TELEGRAM_CHAT_ID` | Only this chat is accepted | Send a message to your bot, open `https://api.telegram.org/bot<TOKEN>/getUpdates`, copy `message.chat.id` |
 | `TAVILY_API_KEY` | Live web search for the Researcher | https://tavily.com |
 | `SEARCH_PROVIDER` | `fixture` (offline samples), `ddg` (no key) or `tavily` | Set to `tavily` with the key above |
-| `OMEGA_MODEL` + vendor key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY`) | Real LLM writing instead of the offline rule model | Example: `OMEGA_MODEL=openai:gpt-4o-mini` |
+| `OMEGA_MODEL` + one vendor key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` / `GOOGLE_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` or `MISTRAL_API_KEY`) | Real LLM writing instead of the offline rule model | Example: `OMEGA_MODEL=openai:gpt-4o-mini`; full key table in `docs/HOW-THE-MODEL-WORKS.md` |
 | `MAIL_SOURCE` | Default inbox: `fake` or `gmail` | The live desk page lets you pick per run |
 | `SITE_PORT` | Port for `npm run site` (default 4173) | Optional |
 | `DIGEST_HOUR`, `NIGHT_SHIFT_HOURS`, `NIGHT_SHIFT_INTERVAL_MINUTES`, `BASELINE_MINUTES_PER_DAY`, `DATA_DIR`, `RUNS_DIR`, `REPORTS_DIR` | App settings | Optional, defaults in `.env.example` |
@@ -42,16 +46,18 @@ After you edit `.env`, restart `npm run site`.
 
 ```bash
 npm install
-npm run check                 # typecheck + 42 offline tests
+npm run check                 # typecheck + 43 offline tests
 npm run site                  # http://127.0.0.1:4173/  and  /desk.html
 npm run crash-test            # real SIGKILL + resume proof
 ```
 
 1. Open <http://127.0.0.1:4173/> and click **Open the live desk**.
-2. Click **Run the desk** (sample inbox). You get 5 mails, 3 researched, 4 drafts, 1 report, 0 sent.
-3. Open **Drafts**: approve one, edit and save another, reject a third.
-4. Open **Morning report** and **Setup** (key status, baseline, activity log).
-5. With Gmail keys set: pick **Gmail** as the source and run again. Test one cycle first:
+2. Click **Run the desk** (sample inbox). You get 5 mails, 3 researched, 4 prep kits, 4 reply drafts + 6 social post drafts (10 pending), 1 report, 0 sent or posted.
+3. Open **Prep kits**: read Cora's plan, checklist, likely questions, talking points and questions to ask back.
+4. Open **Drafts**: replies from Wren and social posts from Mika are grouped. Approve one, edit and save another, reject a third. Approving a post never posts it.
+5. Open **Timeline**: see countdowns, change a status, and download the `.ics` calendar file.
+6. Open **Morning report** and **Setup** (key status, where keys are used, model, background running, baseline, activity log).
+7. With Gmail keys set: pick **Gmail** as the source and run again. Test one cycle first:
    `node src/cli.ts night-shift --once --source gmail --dry-run`
 
 ## 4. SonarQube Cloud (owner, ~2 minutes)
@@ -95,7 +101,9 @@ The complete log is committed and pushed. Do not edit timestamps.
 A 2:00 captioned draft is in `docs/demo/opportunity-desk-demo.mp4` (no audio). It shows
 the landing page, the live desk run, research, approve/edit/reject, the morning report
 and setup, then the real `npm run crash-test`, `npm run demo`/`status` output and the
-running 6-hour log. It does not include a Tirion clip or live Gmail/Telegram.
+running 6-hour log. It was recorded before the crew characters, Prep kits, Timeline and
+Model/keys section were added, so re-record it if the rules require the current UI.
+It does not include a Tirion clip or live Gmail/Telegram.
 
 See `docs/DEMO_VIDEO.md` for the full shot list and narration. Key honest point:
 the code uses **Omega** for real (workflows, steps, checkpoints, model provider, memory),
@@ -116,7 +124,7 @@ the video. Do not claim Tirion built code it did not touch.
 | `createProviderFromModel` | `src/agents.ts` (live model when `OMEGA_MODEL` is set, with fallback to `local-rules`) |
 | `FileMemoryStore` | `src/memory.ts` (Omega memory; Windows fallback file when the symlink lock fails) |
 
-Evidence: `npm run check` (42 tests), `npm run crash-test` and `runs/crash-demo/`
+Evidence: `npm run check` (43 tests), `npm run crash-test` and `runs/crash-demo/`
 (real SIGKILL, checkpoint on disk, resume without repeating finished steps).
 
 **Tirion - not used.** The Tirion CLI was not installed here, so no build, review or fix

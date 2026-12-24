@@ -133,34 +133,34 @@ report once.
 ## Website: landing page and live desk
 
 `npm run site` starts one local server (`src/web.ts`, 127.0.0.1 only) that serves the
-website and a small JSON API. Both pages share the same look: paper grid, cream cards,
-orange accent, mono and grotesk type.
+website and a small JSON API. Both pages share one clean, readable theme in
+[`site/app.css`](site/app.css): soft off-white background, white cards, ink text, blue
+accent, large type and clear labels. No external CDN or 3D library is needed.
 
 - Landing page: <http://127.0.0.1:4173/>
 - Live desk (the working app): <http://127.0.0.1:4173/desk.html>
 
 ### Landing page
 
-The landing page is a single file: [`site/index.html`](site/index.html). It uses the
-three visual references for this project: the Nomi-style hero, the Metricra-style
-airplane crew and the Nova-style paper grid with the three.js robot. The hero button,
-the nav button and the crew button open the live desk.
+The landing page is a single file: [`site/index.html`](site/index.html). It explains the
+product in plain words, with a visual mock of the live desk in the hero, an icon card
+for each step, six crew cards and the safety gate. Every button opens the live desk.
 
-![Opportunity Desk landing page, intro section](docs/site-intro.png)
+![Opportunity Desk landing page](docs/site-intro.png)
 
 | Section | What is on it |
 | --- | --- |
-| Intro | Paper grid, typing prompt, feature list, speech bubble, CTA row ("Open the live desk"), proof line and the three.js ceramic robot |
-| Crew | Airplane with six cabin windows: Collector, Triage, Researcher, Writer, Reporter and You. Click a window or use the arrow keys. The card shows that agent's job, Omega step and fixture output. It auto-tours until you pick a window |
-| Gate | Arrow-switched safety rules. The robot face changes to a check mark, and each rule links to the matching section of this README |
+| Hero | Headline, short plain-English summary, two buttons ("Run the desk" and "See how it works"), three proof points and a visual mock of a finished desk run with a draft waiting at the approval gate |
+| How it works | Five numbered cards (Collector, Triage, Researcher, Writer, Reporter), each with an icon and one short job, plus the "your turn" approval band |
+| The crew | Six cards with icons: Collector, Triage, Researcher, Writer, Reporter and You, each with its job and sample output |
+| Safety gate | The big rule "Nothing is sent or posted without your approval" and four safety rules |
+| Try it now | Three steps and the terminal commands to start the local site |
 
 ![Crew section](docs/site-crew.png)
 ![Gate section](docs/site-gate.png)
 
-- Plain HTML, CSS and vanilla JS. No framework, no build step. The landing page embeds
-  its fonts as base64; `site/fonts.css` holds the same faces for the live desk.
-- three.js 0.160.0 loads through an import map from unpkg. If the CDN or WebGL is not
-  available, the text and controls still work; only the 3D robot is missing.
+- Plain HTML and CSS with `site/app.css`; no framework, no build step, no external
+  requests. Fonts come from `site/fonts.css`.
 
 ### Live desk: use the agents from the browser
 
@@ -173,17 +173,20 @@ you do on the page is the real agent run and the real approval records.
 | Part | What you can do |
 | --- | --- |
 | Run the desk | Pick the inbox source (sample inbox, or Gmail when the keys are set), tick "Keep delivery in the browser" for a dry run, then click **Run the desk**. One click runs the full cycle: Collector, Triage, Researcher, Writer, Reporter and the morning report |
-| Totals | Mails collected, urgent, opportunity, ignore, researched, build verdicts, drafts pending and "sent by agents" (always 0) |
-| Inbox | Every collected mail with its triage badge, reason, deadline, opportunity and the full message text |
+| Agent pipeline | A visual strip of six steps (Collector, Triage, Researcher, Writer, Reporter, You approve). Each step lights up while a cycle runs, then shows its real count: mails, sorted, researched, drafts, report and drafts waiting for you |
+| Totals + charts | Mails collected, opportunity, researched, drafts pending, urgent, ignore, build verdicts and "sent by agents" (always 0), plus two visual bars for the triage split and research verdicts |
+| Inbox | Every collected mail with its triage badge, reason, deadline, opportunity and the full message text. Filter buttons: All, Urgent, Opportunity, Ignore |
 | Research | Each opportunity with its build/skip verdict, summary, competitors, gaps and clickable source links |
 | Drafts | Edit the text in the box, then **Approve**, **Save edit & approve**, **Reject** or **Copy text**. Approve creates a Gmail draft only when Gmail is connected. Nothing is sent |
 | Morning report | The latest report, rendered from the stored text, with a copy button |
+| Import | Add your own opportunity mail. Paste one email (From, Subject, Message) or upload/paste a JSON list (`from`, `subject`, `body`, optional `receivedAt`), then optionally run the desk on it at once. Up to 50 emails at a time |
 | Setup | Which keys are connected (Gmail, Telegram, research, model), the baseline form, the sanitized activity log of the latest run and the terminal commands |
 | Check Telegram approvals | Polls Telegram once for Approve / Edit / Reject callbacks when a bot is set |
 
 ![Research tab](docs/desk-research.png)
 ![Drafts tab with approve, edit and reject](docs/desk-drafts.png)
 ![Morning report tab](docs/desk-report.png)
+![Import tab](docs/desk-import.png)
 ![Setup tab](docs/desk-setup.png)
 ![Mobile desk, 390px wide](docs/desk-mobile.png)
 
@@ -196,6 +199,7 @@ How the local API works (`src/web.ts`):
 | `POST /api/drafts/:id/decision` | `{ action: "approve" \| "edit" \| "reject", body?: string }`; same rules as Telegram, never sends |
 | `POST /api/poll` | One Telegram approval poll when the bot is set |
 | `POST /api/baseline` | `{ minutes: number }` saves the daily mail baseline |
+| `POST /api/import` | `{ emails: [{ from?, subject, body, receivedAt? }] }` validates up to 50 emails and saves them as imported mail (source `imported`) for the next run |
 | `GET /api/health` | Server check |
 
 Website limits:
@@ -205,8 +209,8 @@ Website limits:
 - Run logs are sanitized. Mail text and addresses stay in SQLite and in the page response.
 - Checked in headless Edge (Chromium) at 1440x900 and 390x844, not in Firefox or Safari.
   All tabs and buttons were clicked in that check: run, approve, edit, reject, baseline,
-  reload and mobile layout. No console errors.
-- The 3D robot on the landing page needs internet (unpkg). The live desk works without it.
+  import (single email and rerun), reload and mobile layout (0px horizontal overflow).
+  No console errors.
 
 ## Pull-the-plug test (crash safety)
 
@@ -371,8 +375,9 @@ src/
   web.ts           local website server + JSON API for the live desk (npm run site)
 scripts/crash-test.mjs   pull-the-plug test
 site/index.html    single-file landing page (no build step)
-site/desk.html     live desk app: run the agents and approve drafts in the browser
-site/fonts.css     shared font faces for the live desk
+site/desk.html     live desk app: run the agents, import mail and approve drafts in the browser
+site/app.css       shared theme for the landing page and the live desk
+site/fonts.css     shared font faces
 docs/              screenshots and demo video (docs/demo/) used in this README
 fixtures/          fake emails and fake search results (.example domains only)
 tests/             42 offline tests (node:test)

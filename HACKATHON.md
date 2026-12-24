@@ -27,8 +27,8 @@ The short submission pack (ENV list, links, exact commands) is in
 | Telegram approval flow (Approve / Edit / Reject) | Implemented, tested with fake transport; live not tested | `src/approvals.ts`, `src/telegram.ts`; needs your bot token and chat id |
 | Researcher agent with sources and build/skip verdict | Implemented, verified on fixtures; live search not tested | `src/search.ts`, `src/workflow/tools.ts`; add `TAVILY_API_KEY` for live search |
 | Timestamped logs in `runs/`, no private mail | Done | logger whitelist + redaction; tests check sample bodies never appear |
-| Landing page (hero, airplane crew, safety gate) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/index.html`, `docs/site-*.png`; run `npm run site` |
-| Live desk website (run agents, inbox, research, drafts, approve/edit/reject, report, setup) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/desk.html`, `src/web.ts`, `tests/web.test.ts`; `npm run site` then open `/desk.html` |
+| Landing page (hero mock, how it works, crew cards, safety gate) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/index.html`, `site/app.css`, `docs/site-*.png`; run `npm run site` |
+| Live desk website (run agents, pipeline visual, inbox, research, drafts, approve/edit/reject, report, import mail, setup) | Done, live-tested in headless Edge at 1440x900 and 390x844 | `site/desk.html`, `src/web.ts`, `tests/web.test.ts`; `npm run site` then open `/desk.html` |
 | Omega packages used and verified | Done | `@future-agi/omega-core`, `omega-sdk`, `omega-memory`; workflows, steps, runner, checkpoints, model provider, memory |
 | Demo video (2:00, captioned, no audio) | Draft recorded from the real site and real CLI output | `docs/demo/opportunity-desk-demo.mp4`; script in `docs/DEMO_VIDEO.md`; add a Tirion clip if the rules require one |
 | Tirion build / review | **Not done** | Tirion CLI is not installed on this computer; the repo is ready for it |
@@ -59,25 +59,17 @@ build this project**. The project is structured for it: small typed modules, tes
 
 ### 3. Run the 6-hour unattended night shift and keep the log
 
-A real 6-hour run was started on 2026-12-24 at 04:14:22 UTC:
+A real 6-hour run was started on 2026-12-24 at 04:14:22 UTC and finished at
+10:14:22 UTC (15:44 IST):
 
 ```bash
 node src/cli.ts night-shift --source fake --hours 6 --interval 15 --dry-run --quiet
 ```
 
 - Log files: `runs/night-shift-2026-12-24T04-14-22Z.log` and `.jsonl` (sanitized: no
-  mail bodies, subjects, addresses or tokens).
-- The run is complete only when the log contains `night_shift.end` with
-  `durationMinutes=360`: **2026-12-24 at 10:14 UTC = 15:44 IST**. Until then the log
-  is partial.
-- Commit the complete log only (not `data/` or `.env`):
-
-```bash
-grep -c "night_shift.end" runs/night-shift-2026-12-24T04-14-22Z.log   # expect 1
-git add runs/night-shift-2026-12-24T04-14-22Z.log runs/night-shift-2026-12-24T04-14-22Z.jsonl
-git commit -m "chore: add 6-hour night shift run log"
-git push
-```
+  mail bodies, subjects, addresses or tokens). The final line is
+  `night_shift.end cycles=24 processed=0 failed=0 durationMinutes=360`.
+- The completed log is committed and pushed. `grep -c "night_shift.end"` returns 1.
 
 To run it again (for example on real Gmail with keys in `.env`):
 
@@ -101,7 +93,7 @@ Add those clips and re-record if the rules require them.
 
 Full shot list and narration: [docs/DEMO_VIDEO.md](docs/DEMO_VIDEO.md). Short version:
 
-1. (0:00-0:20) Landing page (`npm run site`): hero, crew airplane, safety gate.
+1. (0:00-0:20) Landing page (`npm run site`): hero, crew cards, safety gate.
 2. (0:20-1:05) Live desk (`/desk.html`): click **Run the desk**, show inbox, research
    with source links, approve one draft, edit another, reject a third, show the morning
    report and the setup tab (key status, activity log).
@@ -136,8 +128,8 @@ Tirion built code unless you recorded it doing so.
 - **Tirion was not used** in this environment. **SonarQube Cloud is not connected yet.**
   Both are judging items and need the owner.
 - The website was checked in Chromium (preview panel and headless Edge) at 1440x900 and
-  390x844, not in Firefox or Safari. The 3D robot loads three.js from unpkg, so it needs
-  internet; the text, controls and the whole live desk work without it.
+  390x844, not in Firefox or Safari. It needs no CDN or internet: fonts and styles are
+  served locally from `site/`.
 - The 6-hour log is a real run on the sample inbox, not on real Gmail, unless you rerun
   it with Gmail keys set.
 - V2 and V3 PRD features are not built.

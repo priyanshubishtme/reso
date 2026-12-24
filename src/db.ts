@@ -41,6 +41,13 @@ export interface StatsSnapshot {
   digests: number;
 }
 
+function parseEmailSource(value: string): EmailMessage["source"] {
+  if (value === "gmail") return "gmail";
+  if (value === "imported") return "imported";
+  if (value === "sample") return "sample";
+  return "fake";
+}
+
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
@@ -281,7 +288,7 @@ export class DeskDb {
       subject: row.subject,
       body: row.body,
       receivedAt: row.received_at,
-      source: row.source === "gmail" ? "gmail" : "fake"
+      source: parseEmailSource(row.source)
     };
   }
 
@@ -295,7 +302,7 @@ export class DeskDb {
       subject: row.subject,
       body: row.body,
       receivedAt: row.received_at,
-      source: row.source === "gmail" ? "gmail" : "fake"
+      source: parseEmailSource(row.source)
     }));
   }
 

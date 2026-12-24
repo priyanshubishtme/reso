@@ -150,6 +150,42 @@ test("website serves the desk, runs the team and takes approvals without sending
     assert.equal(finalState.body.stats.draftsByStatus.rejected, 1);
     assert.equal(finalState.body.stats.draftsByStatus.pending, 1);
 
+    const imported = await jsonRequest<{ ok: boolean; imported: number; message: string }>(
+      `${url}api/import`,
+      post({
+        emails: [
+          {
+            from: "Talent Team <talent@beta.example>",
+            subject: "Design Intern role at Beta Labs",
+            body: "Role: Design Intern\nDeadline: 2027-02-01\nApply: https://beta.example/apply"
+          }
+        ]
+      })
+    );
+    assert.equal(imported.status, 200);
+    assert.equal(imported.body.ok, true);
+    assert.equal(imported.body.imported, 1);
+    assert.match(imported.body.message, /Run the desk/);
+
+    const afterImport = await jsonRequest<DeskState>(`${url}api/state`);
+    assert.equal(afterImport.body.stats.emails, 6);
+    assert.equal(afterImport.body.emails.filter((email) => email.source === "imported").length, 1);
+
+    const badImport = await jsonRequest<{ ok: boolean }>(
+      `${url}api/import`,
+      post({ emails: [{ from: "x", subject: "", body: "" }] })
+    );
+    assert.equal(badImport.status, 400);
+    const emptyImport = await jsonRequest<{ ok: boolean }>(`${url}api/import`, post({ emails: [] }));
+    assert.equal(emptyImport.status, 400);
+
+    const rerun = await jsonRequest<{ ok: boolean; summary: { processed: number } }>(
+      `${url}api/run`,
+      post({ source: "fake", dryRun: true })
+    );
+    assert.equal(rerun.status, 200);
+    assert.equal(rerun.body.summary.processed, 1);
+
     const unknown = await jsonRequest<{ ok: boolean }>(`${url}api/nope`);
     assert.equal(unknown.status, 404);
   } finally {

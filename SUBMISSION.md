@@ -13,7 +13,7 @@ Nothing here is marked done unless it was done and checked.
 | --- | --- | --- |
 | Public GitHub repo with README | Ready | https://github.com/priyanshubishtme/reso - README explains the agents and how to run them |
 | SonarQube Cloud project link, quality gate passing on `main` | **Owner step** (~2 min) | Import the repo at https://sonar.sonarcloud.io/ ; config is in `sonar-project.properties`; see section 4 below |
-| Run log of at least 6 hours unattended | **Real run started** | `runs/night-shift-2026-12-24T04-14-22Z.log` and `.jsonl` are written by a real 6-hour run started at 2026-12-24T04:14:22Z. The run ends 6 hours later. Commit the log when the run is complete (section 5) |
+| Run log of at least 6 hours unattended | **Done** | `runs/night-shift-2026-12-24T04-14-22Z.log` and `.jsonl` are written by a real 6-hour run (2026-12-24 04:14:22Z to 10:14:22Z). The end line has `durationMinutes=360` and the log is committed |
 | Demo video, 3 minutes or less | Draft recorded (2:00, captioned, no audio) | `docs/demo/opportunity-desk-demo.mp4` (real site screenshots + real CLI output). Add your Tirion clip and re-record if the rules require it. See section 6 |
 | Feedback form on Tirion and Omega | **Owner step** | Link on the hackathon page; takes a few minutes and goes to Sonar and Future AGI |
 
@@ -79,9 +79,8 @@ node src/cli.ts night-shift --source fake --hours 6 --interval 15 --dry-run --qu
 - It runs one full cycle every 15 minutes for 6 hours and writes
   `runs/night-shift-2026-12-24T04-14-22Z.log` and `.jsonl`.
 - The log holds timestamps, counts, ids and verdicts only. No mail text or addresses.
-- The run is complete only when the log contains `night_shift.end` with
-  `durationMinutes=360`: **2026-12-24 at 10:14 UTC = 15:44 IST**. Do not call it a
-  6-hour log before that line exists.
+- The run completed on 2026-12-24 at 10:14:22 UTC (15:44 IST). The final line is
+  `night_shift.end cycles=24 processed=0 failed=0 durationMinutes=360`.
 - The Agent team is the same code as the browser desk. The sample inbox is used because
   no Gmail keys are in this build environment. With Gmail keys set, run instead:
 
@@ -89,17 +88,7 @@ node src/cli.ts night-shift --source fake --hours 6 --interval 15 --dry-run --qu
 npm run gmail-night-shift -- --interval 15
 ```
 
-Commit the log when the run is complete:
-
-```bash
-grep -c "night_shift.end" runs/night-shift-2026-12-24T04-14-22Z.log
-git add runs/night-shift-2026-12-24T04-14-22Z.log runs/night-shift-2026-12-24T04-14-22Z.jsonl
-git commit -m "chore: add 6-hour night shift run log"
-git push
-```
-
-If the submission deadline comes first, submit the log that exists and say in the
-description that the shift is still running. Do not edit timestamps.
+The complete log is committed and pushed. Do not edit timestamps.
 
 ## 6. Demo video (3 minutes or less)
 

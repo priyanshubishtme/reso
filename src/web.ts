@@ -1,6 +1,7 @@
 // Local website + API for Opportunity Desk.
 // Run: npm run site  (open http://127.0.0.1:4173/desk.html)
 // The server binds to 127.0.0.1 only and never sends email or social posts.
+import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
@@ -399,6 +400,70 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     sendJson(res, 200, { ok: true, baselineMinutes: minutes, message: `Baseline saved: ${minutes} minutes per day.` });
   };
 
+  const handleImport = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    const body = await readJsonBody(req);
+    const raw = body.emails;
+    if (!Array.isArray(raw) || raw.length === 0) {
+      throw new HttpError(400, "Add at least one email to import.");
+    }
+    if (raw.length > 50) {
+      throw new HttpError(400, "Import at most 50 emails at one time.");
+    }
+    const normalized: Array<{ from: string; subject: string; body: string; receivedAt: string }> = [];
+    const fallbackDate = configFor().now().toISOString();
+    raw.forEach((entry, index) => {
+      if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+        throw new HttpError(400, `Email ${index + 1} is not a valid object.`);
+      }
+      const item = entry as Record<string, unknown>;
+      const from = typeof item.from === "string" && item.from.trim().length > 0 ? item.from.trim() : "Imported mail";
+      const subject = typeof item.subject === "string" ? item.subject.trim() : "";
+      const text = typeof item.body === "string" ? item.body.trim() : "";
+      if (subject.length === 0) throw new HttpError(400, `Email ${index + 1} needs a subject.`);
+      if (text.length === 0) throw new HttpError(400, `Email ${index + 1} needs a message body.`);
+      if (subject.length > 300 || text.length > 20_000) throw new HttpError(400, `Email ${index + 1} is too long.`);
+      let receivedAt = fallbackDate;
+      if (typeof item.receivedAt === "string" && item.receivedAt.trim().length > 0) {
+        const parsed = new Date(item.receivedAt);
+        if (Number.isNaN(parsed.getTime())) throw new HttpError(400, `Email ${index + 1} has an invalid receivedAt date.`);
+        receivedAt = parsed.toISOString();
+      }
+      normalized.push({ from: from.slice(0, 200), subject: subject.slice(0, 300), body: text.slice(0, 20_000), receivedAt });
+    });
+    const config = configFor();
+    ensureDirs(config);
+    const now = config.now();
+    const db = new DeskDb(join(config.dataDir, "opportunity-desk.sqlite"));
+    const ids: string[] = [];
+    try {
+      for (const mail of normalized) {
+        const id = `import-${randomUUID()}`;
+        const inserted = db.insertEmail(
+          {
+            id,
+            threadId: id,
+            from: mail.from,
+            to: "you@local",
+            subject: mail.subject,
+            body: mail.body,
+            receivedAt: mail.receivedAt,
+            source: "imported"
+          },
+          now
+        );
+        if (inserted) ids.push(id);
+      }
+    } finally {
+      db.close();
+    }
+    sendJson(res, 200, {
+      ok: true,
+      imported: ids.length,
+      ids,
+      message: `Imported ${ids.length} email(s). Click Run the desk to triage and research them.`
+    });
+  };
+
   const handleApi = async (req: IncomingMessage, res: ServerResponse, path: string): Promise<void> => {
     if (path === "/api/health" && req.method === "GET") {
       sendJson(res, 200, { ok: true, name: "opportunity-desk" });
@@ -428,6 +493,10 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     }
     if (req.method === "POST" && path === "/api/baseline") {
       await handleBaseline(req, res);
+      return;
+    }
+    if (req.method === "POST" && path === "/api/import") {
+      await handleImport(req, res);
       return;
     }
     const decisionMatch = /^\/api\/drafts\/([^/]+)\/decision$/.exec(path);

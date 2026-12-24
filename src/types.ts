@@ -12,7 +12,7 @@ export interface EmailMessage {
   subject: string;
   body: string;
   receivedAt: string;
-  source: MailSourceName | "sample";
+  source: MailSourceName | "sample" | "imported";
 }
 
 export interface OpportunityInfo {

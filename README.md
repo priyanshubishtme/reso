@@ -150,9 +150,12 @@ report once.
 ## Website: landing page and live desk
 
 `npm run site` starts one local server (`src/web.ts`, 127.0.0.1 only) that serves the
-website and a small JSON API. Both pages share one clean, readable theme in
-[`site/app.css`](site/app.css): soft off-white background, white cards, ink text, blue
-accent, large type and clear labels. No external CDN or 3D library is needed.
+website and a small JSON API. Both pages share one theme in
+[`site/app.css`](site/app.css), built from the supplied reference art: warm cream
+paper with a faint dot grid, black ink line work, one burnt-orange accent, heavy
+tight headlines, mono labels and dark pill buttons. The crew appears as hand-drawn
+ink portraits inside round window frames (`site/crew.js`). No external CDN, 3D
+library or remote font is needed.
 
 - Landing page: <http://127.0.0.1:4173/>
 - Live desk (the working app): <http://127.0.0.1:4173/desk.html>
@@ -160,23 +163,28 @@ accent, large type and clear labels. No external CDN or 3D library is needed.
 ### Landing page
 
 The landing page is a single file: [`site/index.html`](site/index.html). It explains the
-product in plain words, with a visual mock of the live desk in the hero, seven character
-cards for the cycle, eight crew cards with SVG avatars, the "Model, keys and background"
-section and the safety gate. Every button opens the live desk.
+product in plain words with an editorial layout: a hero with the crew in round ink
+window portraits, a preview of the live desk, a numbered night route for the cycle,
+eight crew cards with portraits and quotes, the safety gate, the "Model, keys and
+background" columns and the start steps. Every main button opens the live desk.
 
 ![Opportunity Desk landing page](docs/site-intro.png)
 
 | Section | What is on it |
 | --- | --- |
-| Hero | Headline, short plain-English summary, two buttons ("Run the desk" and "See how it works"), three proof points, a strip of crew avatars and a visual mock with a reply draft, a social post draft and prep work waiting at the approval gate |
-| How it works | Seven numbered cards with character avatars: Milo (Collector), Tara (Triage), Rex (Researcher), Cora (Coach), Wren (Writer), Mika (Marketer), Rhea (Reporter), plus the "your turn" approval band |
-| The crew | Eight cards with SVG avatars: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You, each with a character, role and sample output |
-| Model, keys and background | Where each API key is used, what the model does for each agent, and the honest answer about the laptop being shut down |
-| Safety gate | The big rule "Nothing is sent or posted without your approval" and four safety rules |
-| Try it now | Three steps and the terminal commands to start the local site |
+| Hero | Orange kicker, big headline with a hand-drawn underline, plain-English summary, two buttons ("Run the desk" and "See how it works"), proof line and the crew hull: eight ink window portraits (Milo, Tara, Rex, Cora, Wren, Mika, Rhea, You) with a speech bubble |
+| Tonight's desk | A browser-frame preview of the live desk after a run: morning report headline, triage rows, cycle ticks, a reply draft and a social post draft at the approval gate |
+| How it works | A numbered night route of seven agents with window portraits: Milo (Mail Runner), Tara (Chief Sorter), Rex (Fact Checker), Cora (Career Coach), Wren (Wordsmith), Mika (Megaphone), Rhea (Storyteller), plus the orange "You · The Approver" row |
+| The crew | Eight cards with ink portraits and a quote from each character: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You, plus role, description and sample output |
+| Model, keys and background | Three manual-style columns: where each API key is used, what the model does for each agent, and the honest answer about the laptop being shut down |
+| Safety gate | A dark ink band with the big rule "Nothing is sent or posted without your approval" and four safety rules |
+| Try it now | Three steps, two buttons and a dark terminal card with the commands to start the local site |
 
+![Tonight's desk preview](docs/site-desk.png)
+![How it works route](docs/site-how.png)
 ![Crew section](docs/site-crew.png)
 ![Gate section](docs/site-gate.png)
+![Model, keys and background](docs/site-power.png)
 
 - Plain HTML and CSS with `site/app.css`; no framework, no build step, no external
   requests. Fonts come from `site/fonts.css`.
@@ -405,7 +413,7 @@ site/index.html    single-file landing page (no build step)
 site/desk.html     live desk app: run the agents, import mail and approve drafts in the browser
 site/app.css       shared theme for the landing page and the live desk
 site/fonts.css     shared font faces
-site/crew.js       character names, roles and SVG avatars (window.DESK_CREW, crewAvatar)
+site/crew.js       character names, roles, quotes and hand-drawn ink window portraits (window.DESK_CREW, crewAvatar)
 docs/              screenshots, demo video (docs/demo/) and feature/model/24-7 guides
 deploy/            background run files: start-night-shift.ps1, opportunity-desk.service
 fixtures/          fake emails and fake search results (.example domains only)

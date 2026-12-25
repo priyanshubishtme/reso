@@ -10,6 +10,7 @@ import { decideDraftFromWeb, formatStatus } from "./approvals.ts";
 import { ensureDirs, loadConfig, loadDotEnv, type AppConfig } from "./config.ts";
 import { DeskDb } from "./db.ts";
 import { GmailClient } from "./gmail.ts";
+import { buildPlan, fetchNews, HubDb, PLAN_TEMPLATES, rankOffers, researchTopic, searchJobs, writeHrEmail } from "./hub.ts";
 import { describeError, makeRunId, RunLogger } from "./logger.ts";
 import { DeskSession } from "./night-shift.ts";
 import type {
@@ -336,6 +337,111 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
 
   const configFor = (): AppConfig => fixedConfig ?? loadConfig(process.env);
 
+  const buildHubState = async (config: AppConfig): Promise<Record<string, unknown>> => {
+    ensureDirs(config);
+    const db = new HubDb(join(config.dataDir, "opportunity-desk.sqlite"), config.now);
+    try {
+      return {
+        ok: true,
+        profile: db.getProfile(),
+        applications: db.listApplications(),
+        research: db.listResearch(),
+        offers: rankOffers(db.listOffers(), config.now()),
+        todos: db.listTodos(),
+        plans: PLAN_TEMPLATES.map((plan) => ({ id: plan.id, title: plan.title, blurb: plan.blurb, steps: plan.steps.length }))
+      };
+    } finally {
+      db.close();
+    }
+  };
+
+  const handleHubPost = async (path: string, req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    const body = await readJsonBody(req);
+    const config = configFor();
+    ensureDirs(config);
+    const db = new HubDb(join(config.dataDir, "opportunity-desk.sqlite"), config.now);
+    try {
+      if (path === "/api/hub/profile") {
+        sendJson(res, 200, { ok: true, profile: db.saveProfile(body) });
+        return;
+      }
+      if (path === "/api/hub/applications") {
+        const action = typeof body.action === "string" ? body.action : "add";
+        const id = typeof body.id === "string" ? body.id : "";
+        if (action === "add") {
+          if (typeof body.title !== "string" || body.title.trim().length === 0) throw new HttpError(400, "Add a role title first.");
+          sendJson(res, 200, { ok: true, application: db.addApplication(body) });
+        } else if (action === "update") {
+          const updated = db.updateApplication(id, body);
+          if (updated === null) throw new HttpError(404, "Application not found.");
+          sendJson(res, 200, { ok: true, application: updated });
+        } else if (action === "delete") {
+          sendJson(res, 200, { ok: db.deleteApplication(id) });
+        } else throw new HttpError(400, "Unknown application action.");
+        return;
+      }
+      if (path === "/api/hub/research") {
+        const topic = typeof body.topic === "string" ? body.topic : "";
+        if (topic.trim().length === 0) throw new HttpError(400, "Add a topic to research.");
+        const result = await researchTopic(topic, fetch);
+        sendJson(res, 200, { ok: true, note: db.addResearch(result) });
+        return;
+      }
+      if (path === "/api/hub/offers") {
+        const action = typeof body.action === "string" ? body.action : "add";
+        const id = typeof body.id === "string" ? body.id : "";
+        if (action === "add") {
+          if (typeof body.title !== "string" || body.title.trim().length === 0) throw new HttpError(400, "Add an offer title first.");
+          sendJson(res, 200, { ok: true, offer: db.addOffer(body) });
+        } else if (action === "update") {
+          const updated = db.updateOffer(id, body);
+          if (updated === null) throw new HttpError(404, "Offer not found.");
+          sendJson(res, 200, { ok: true, offer: updated });
+        } else if (action === "delete") {
+          sendJson(res, 200, { ok: db.deleteOffer(id) });
+        } else throw new HttpError(400, "Unknown offer action.");
+        return;
+      }
+      if (path === "/api/hub/todos") {
+        const action = typeof body.action === "string" ? body.action : "add";
+        const id = typeof body.id === "string" ? body.id : "";
+        if (action === "add") {
+          if (typeof body.title !== "string" || body.title.trim().length === 0) throw new HttpError(400, "Add a task title first.");
+          sendJson(res, 200, { ok: true, todo: db.addTodo(body) });
+        } else if (action === "toggle") {
+          const updated = db.toggleTodo(id, body.done);
+          if (updated === null) throw new HttpError(404, "Task not found.");
+          sendJson(res, 200, { ok: true, todo: updated });
+        } else if (action === "delete") {
+          sendJson(res, 200, { ok: db.deleteTodo(id) });
+        } else throw new HttpError(400, "Unknown task action.");
+        return;
+      }
+      if (path === "/api/hub/plan") {
+        const template = typeof body.template === "string" ? body.template : "";
+        let steps: ReturnType<typeof buildPlan>;
+        try {
+          steps = buildPlan(template, config.now());
+        } catch {
+          throw new HttpError(400, "Unknown plan template.");
+        }
+        const todos = steps.map((step) => db.addTodo({ title: step.title, dueDate: step.dueDate, priority: step.priority }));
+        sendJson(res, 200, { ok: true, added: todos.length, todos });
+        return;
+      }
+      if (path === "/api/hub/draft") {
+        const id = typeof body.id === "string" ? body.id : "";
+        const app = db.listApplications().find((item) => item.id === id) ?? null;
+        if (app === null) throw new HttpError(404, "Application not found.");
+        sendJson(res, 200, { ok: true, draft: writeHrEmail(db.getProfile(), app) });
+        return;
+      }
+      throw new HttpError(404, `Unknown API route: POST ${path}`);
+    } finally {
+      db.close();
+    }
+  };
+
   const handleRun = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const body = await readJsonBody(req);
     const source = body.source === "gmail" ? "gmail" : "fake";
@@ -596,6 +702,20 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     if (path === "/api/live" && req.method === "GET") {
       const config = configFor();
       sendJson(res, 200, { ok: true, busy, activity: await readActivity(config.runsDir, 600) });
+      return;
+    }
+    if (path === "/api/hub/state" && req.method === "GET") {
+      sendJson(res, 200, await buildHubState(configFor()));
+      return;
+    }
+    if ((path === "/api/hub/jobs" || path === "/api/hub/news") && req.method === "GET") {
+      const query = new URL(req.url ?? "/", "http://127.0.0.1").searchParams.get("q") ?? "";
+      if (path === "/api/hub/jobs") sendJson(res, 200, { ok: true, ...(await searchJobs(query, fetch)) });
+      else sendJson(res, 200, { ok: true, ...(await fetchNews(query, fetch, configFor().now())) });
+      return;
+    }
+    if (path.startsWith("/api/hub/") && req.method === "POST") {
+      await handleHubPost(path, req, res);
       return;
     }
     if (path === "/api/calendar.ics" && req.method === "GET") {

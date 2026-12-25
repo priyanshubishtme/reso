@@ -13,6 +13,9 @@ import { GmailClient } from "./gmail.ts";
 import { buildPlan, fetchNews, HubDb, PLAN_TEMPLATES, rankOffers, researchTopic, searchJobs, writeHrEmail } from "./hub.ts";
 import { applyConnectionUpdates, CONNECTION_FIELDS, connectionStatus, createGitHubIssue, testConnection } from "./connections.ts";
 import { scoutBoard, type ScoutBoard } from "./scout.ts";
+import { sendEmail } from "./mail.ts";
+import { HubQueue, type QueueJob, type QueueRunResult } from "./queue.ts";
+import { SessionBrowser } from "./browser-session.ts";
 import { describeError, makeRunId, RunLogger } from "./logger.ts";
 import { DeskSession } from "./night-shift.ts";
 import type {
@@ -336,6 +339,53 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
   const fixedConfig = options.config ?? null;
   const quiet = options.quiet ?? true;
   let busy = false;
+  let hubBrowser: SessionBrowser | null = null;
+  let hubQueue: HubQueue | null = null;
+  const browserFor = (): SessionBrowser => {
+    if (hubBrowser === null) hubBrowser = new SessionBrowser(join(configFor().dataDir, "browser-profile"));
+    return hubBrowser;
+  };
+  const queueFor = (): HubQueue => {
+    if (hubQueue === null) {
+      const config = configFor();
+      hubQueue = new HubQueue(join(config.dataDir, "hub-queue.json"), config.now);
+    }
+    return hubQueue;
+  };
+  const advanceAfterSend = (app: { status: string; notes: string }, line: string): { status: string; notes: string } => ({
+    status: app.status === "saved" || app.status === "preparing" ? "applied" : app.status,
+    notes: `${app.notes ? `${app.notes}\n` : ""}${line}`
+  });
+  const runQueueJob = async (job: QueueJob): Promise<QueueRunResult> => {
+    const config = configFor();
+    ensureDirs(config);
+    const db = new HubDb(join(config.dataDir, "opportunity-desk.sqlite"), config.now);
+    try {
+      if (job.kind === "apply") {
+        const app = db.listApplications().find((item) => item.id === job.data.applicationId) ?? null;
+        if (app === null) throw new Error("Application not found.");
+        const result = await browserFor().apply({
+          url: app.url, profile: db.getProfile(), roleTitle: app.title, company: app.company, autoSubmit: job.data.autoSubmit === true
+        });
+        if (result.submitted) {
+          const stamp = new Date().toISOString().slice(0, 10);
+          db.updateApplication(app.id, advanceAfterSend(app, `Auto-applied in the hub browser on ${stamp}.`));
+        }
+        return { summary: result.needsLogin ? "Needs login in the hub browser window. Log in, then run auto-apply again." : result.note, data: { filled: result.filled, submitted: result.submitted } };
+      }
+      if (job.kind === "scout") {
+        const result = await scoutBoard({ board: (job.data.board as ScoutBoard) ?? "internshala", query: String(job.data.query ?? ""), url: String(job.data.url ?? "") });
+        return { summary: result.note, data: { hits: result.hits.slice(0, 15) } };
+      }
+      if (job.kind === "email") {
+        const sent = await sendEmail(process.env, { to: String(job.data.to ?? ""), subject: String(job.data.subject ?? ""), body: String(job.data.body ?? "") });
+        return { summary: sent.message, data: { via: sent.via } };
+      }
+      throw new Error("Unknown job kind.");
+    } finally {
+      db.close();
+    }
+  };
 
   const configFor = (): AppConfig => fixedConfig ?? loadConfig(process.env);
 
@@ -482,6 +532,85 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
         } catch (error) {
           throw new HttpError(400, error instanceof Error ? error.message : "Could not create the GitHub issue.");
         }
+        return;
+      }
+      if (path === "/api/hub/browser/close") {
+        await browserFor().close();
+        sendJson(res, 200, { ok: true, ...browserFor().status() });
+        return;
+      }
+      if (path === "/api/hub/browser/login") {
+        const board = typeof body.board === "string" ? body.board : "";
+        try {
+          const opened = await browserFor().openLogin(board);
+          sendJson(res, 200, { ok: true, ...opened });
+        } catch (error) {
+          throw new HttpError(400, error instanceof Error ? error.message : "Could not open the login browser.");
+        }
+        return;
+      }
+      if (path === "/api/hub/apply") {
+        const id = typeof body.id === "string" ? body.id : "";
+        const app = db.listApplications().find((item) => item.id === id) ?? null;
+        if (app === null) throw new HttpError(404, "Application not found.");
+        if (app.url.length === 0) throw new HttpError(400, "Add the role link first so the hub can open the form.");
+        try {
+          const result = await browserFor().apply({
+            url: app.url, profile: db.getProfile(), roleTitle: app.title, company: app.company, autoSubmit: body.autoSubmit === true
+          });
+          let application = app;
+          if (result.submitted) {
+            const stamp = new Date().toISOString().slice(0, 10);
+            application = db.updateApplication(app.id, advanceAfterSend(app, `Auto-applied in the hub browser on ${stamp}.`)) ?? app;
+          }
+          sendJson(res, 200, { ok: true, result, application });
+        } catch (error) {
+          throw new HttpError(502, error instanceof Error ? error.message : "The browser could not fill this form.");
+        }
+        return;
+      }
+      if (path === "/api/hub/send") {
+        const id = typeof body.id === "string" ? body.id : "";
+        const app = db.listApplications().find((item) => item.id === id) ?? null;
+        const draft = app !== null ? writeHrEmail(db.getProfile(), app) : null;
+        const to = typeof body.to === "string" && body.to.trim().length > 0 ? body.to : (app?.contact ?? "");
+        const subject = typeof body.subject === "string" && body.subject.trim().length > 0 ? body.subject : (draft?.subject ?? "");
+        const message = typeof body.body === "string" && body.body.trim().length > 0 ? body.body : (draft?.body ?? "");
+        try {
+          const sent = await sendEmail(process.env, { to, subject, body: message });
+          let application = app;
+          if (app !== null) {
+            const stamp = new Date().toISOString().slice(0, 10);
+            application = db.updateApplication(app.id, advanceAfterSend(app, `HR email sent to ${to} via Gmail on ${stamp}.`)) ?? app;
+          }
+          sendJson(res, 200, { ok: true, via: sent.via, message: sent.message, application });
+        } catch (error) {
+          throw new HttpError(400, error instanceof Error ? error.message : "Could not send the email.");
+        }
+        return;
+      }
+      if (path === "/api/hub/queue") {
+        const kind = body.kind;
+        if (kind !== "apply" && kind !== "scout" && kind !== "email") throw new HttpError(400, "Pick a job kind: apply, scout or email.");
+        const queue = queueFor();
+        let job: QueueJob;
+        if (kind === "apply") {
+          const id = typeof body.id === "string" ? body.id : "";
+          const app = db.listApplications().find((item) => item.id === id) ?? null;
+          if (app === null) throw new HttpError(404, "Application not found.");
+          if (app.url.length === 0) throw new HttpError(400, "Add the role link first so the hub can open the form.");
+          job = queue.enqueue({ kind, label: `Auto-apply: ${app.title}${app.company ? ` at ${app.company}` : ""}`, data: { applicationId: app.id, autoSubmit: body.autoSubmit !== false } });
+        } else if (kind === "scout") {
+          const boards: ScoutBoard[] = ["internshala", "unstop", "linkedin", "apna", "any"];
+          const board = typeof body.board === "string" && boards.includes(body.board as ScoutBoard) ? (body.board as ScoutBoard) : null;
+          if (board === null) throw new HttpError(400, "Pick a board: internshala, unstop, linkedin, apna or any.");
+          const query = typeof body.query === "string" ? body.query : "";
+          job = queue.enqueue({ kind, label: `Scout ${board}${query ? `: ${query}` : ""}`, data: { board, query, url: typeof body.url === "string" ? body.url : "" } });
+        } else {
+          job = queue.enqueue({ kind, label: `Send email to ${typeof body.to === "string" && body.to.trim().length > 0 ? body.to.trim() : "HR"}`, data: { to: body.to ?? "", subject: body.subject ?? "", body: body.body ?? "" } });
+        }
+        void queue.drain(runQueueJob).catch(() => undefined);
+        sendJson(res, 200, { ok: true, job, jobs: queue.list() });
         return;
       }
       throw new HttpError(404, `Unknown API route: POST ${path}`);
@@ -758,6 +887,15 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     }
     if (path === "/api/hub/connections" && req.method === "GET") {
       sendJson(res, 200, { ok: true, connections: connectionStatus(process.env) });
+      return;
+    }
+    if (path === "/api/hub/queue" && req.method === "GET") {
+      const queue = queueFor();
+      sendJson(res, 200, { ok: true, busy: queue.isBusy(), jobs: queue.list() });
+      return;
+    }
+    if (path === "/api/hub/browser" && req.method === "GET") {
+      sendJson(res, 200, { ok: true, ...browserFor().status() });
       return;
     }
     if ((path === "/api/hub/jobs" || path === "/api/hub/news") && req.method === "GET") {

@@ -109,8 +109,8 @@ export interface GmailClientOptions {
 }
 
 /**
- * Minimal Gmail REST client. It reads mail and creates drafts only.
- * There is no send method: approvals never send email.
+ * Minimal Gmail REST client. It reads mail and creates drafts.
+ * The desk flow never sends; only the hub's explicit Send button calls sendMessage.
  */
 export class GmailClient {
   readonly name = "gmail";
@@ -187,5 +187,37 @@ export class GmailClient {
     const parsed = (await response.json()) as { id?: unknown };
     if (typeof parsed.id !== "string") throw new Error("Gmail draft response has no id");
     return { id: parsed.id };
+  }
+
+  /** Sends an email through the Gmail API. Needs the gmail.send scope on the token. */
+  async sendMessage(input: { to: string; subject: string; body: string }): Promise<{ id: string }> {
+    const token = await this.getAccessToken();
+    const to = input.to.trim().replace(/[\r\n]+/g, "");
+    const subject = input.subject.replace(/[\r\n]+/g, " ").trim();
+    const encodedSubject = /^[\x20-\x7e]*$/.test(subject)
+      ? subject
+      : `=?UTF-8?B?${Buffer.from(subject, "utf8").toString("base64")}?=`;
+    const mime = [
+      `To: ${to}`,
+      `Subject: ${encodedSubject}`,
+      "MIME-Version: 1.0",
+      "Content-Type: text/plain; charset=UTF-8",
+      "Content-Transfer-Encoding: base64",
+      "",
+      Buffer.from(input.body.replace(/\r?\n/g, "\r\n"), "utf8").toString("base64").replace(/(.{76})/g, "$1\r\n")
+    ].join("\r\n");
+    const raw = Buffer.from(mime, "utf8").toString("base64url");
+    const response = await this.fetchFn("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ raw }),
+      signal: AbortSignal.timeout(20_000)
+    });
+    if (!response.ok) {
+      const hint = response.status === 403 ? " Add the gmail.send scope to your Gmail refresh token to allow sending." : "";
+      throw new Error(`Gmail send failed with status ${response.status}.${hint}`);
+    }
+    const parsed = (await response.json()) as { id?: unknown };
+    return { id: typeof parsed.id === "string" ? parsed.id : "sent" };
   }
 }

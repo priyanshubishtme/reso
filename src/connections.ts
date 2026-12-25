@@ -15,7 +15,9 @@ export interface ConnectionField {
 export const CONNECTION_FIELDS: ConnectionField[] = [
   { key: "GMAIL_CLIENT_ID", label: "Gmail client id", group: "gmail", secret: true, hint: "Google Cloud OAuth client (desktop app)." },
   { key: "GMAIL_CLIENT_SECRET", label: "Gmail client secret", group: "gmail", secret: true, hint: "Google Cloud OAuth client secret." },
-  { key: "GMAIL_REFRESH_TOKEN", label: "Gmail refresh token", group: "gmail", secret: true, hint: "Scope: gmail.readonly + gmail.compose. The app still never sends." },
+  { key: "GMAIL_REFRESH_TOKEN", label: "Gmail refresh token", group: "gmail", secret: true, hint: "Scope: gmail.readonly + gmail.compose for drafts, plus gmail.send if you want the Send button." },
+  { key: "GMAIL_USER", label: "Gmail address (sending)", group: "gmail", secret: false, hint: "Your full Gmail address for sending, e.g. you@gmail.com." },
+  { key: "GMAIL_APP_PASSWORD", label: "Gmail app password (sending)", group: "gmail", secret: true, hint: "One key for sending: 16-letter App Password from Google Account → Security → App passwords (needs 2-Step Verification)." },
   { key: "TELEGRAM_BOT_TOKEN", label: "Telegram bot token", group: "telegram", secret: true, hint: "Create a bot with @BotFather." },
   { key: "TELEGRAM_CHAT_ID", label: "Telegram chat id", group: "telegram", secret: false, hint: "Only this chat may approve drafts." },
   { key: "GITHUB_TOKEN", label: "GitHub token", group: "github", secret: true, hint: "Fine-grained token with Issues: read and write on the repo you choose." },

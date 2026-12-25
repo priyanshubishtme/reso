@@ -95,6 +95,22 @@
 .cabin[data-state="error"] .cab-mon i{background:#e06a5a}
 .cab-keys{position:absolute;left:60px;bottom:8px;z-index:4;width:44px;height:9px;background:#fbf7f0;border:2px solid var(--ink)}
 .cab-cup{position:absolute;right:10px;bottom:8px;z-index:4;width:12px;height:14px;border:2px solid var(--ink)}
+.cab-tray{position:absolute;right:44px;bottom:30px;z-index:4;width:24px;height:19px;display:flex;flex-direction:column-reverse;gap:2px;padding:3px;background:#c99562;border:2px solid var(--ink)}
+.cab-tray i{display:block;height:3px;background:#fbf7f0;border:1px solid var(--ink)}
+.cab-tray i:nth-child(2){width:80%;background:#f6dcc0}
+.cab-tray i:nth-child(3){width:65%;background:#f0cfa8}
+.cabin[data-state="active"] .cab-tray i{animation:paper .7s steps(2) infinite alternate}
+.cabin[data-state="active"] .cab-tray i:nth-child(2){animation-delay:.2s}
+.cabin[data-state="active"] .cab-tray i:nth-child(3){animation-delay:.4s}
+@keyframes paper{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.cab-progress{position:absolute;left:0;right:0;top:0;z-index:4;height:6px;background:rgba(28,23,18,.14);border-bottom:2px solid var(--ink)}
+.cab-progress i{display:block;height:100%;width:0;background:var(--orange);transition:width .35s ease}
+.cabin[data-state="done"] .cab-progress i{background:#6fbf7c}
+.cabin[data-state="error"] .cab-progress i{background:#e06a5a}
+.cabin[data-state="active"] .cab-keys{animation:keys .35s steps(2) infinite alternate}
+.cabin[data-state="active"] .cab-bubble{animation:bubbleIn .2s steps(2)}
+@keyframes keys{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes bubbleIn{from{transform:translateY(4px);opacity:.4}to{transform:translateY(0);opacity:1}}
 .cab-foot{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#fbf7f0;border-top:3px solid var(--ink);font:700 10.5px/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden}
 .cab-foot .dot{width:8px;height:8px;flex:none;background:var(--line-2)}
 .cab-foot .cab-status{overflow:hidden;text-overflow:ellipsis}
@@ -123,6 +139,15 @@
 .pbtn.ghost{background:#fbf7f0;color:var(--ink)}
 .pbtn.ghost:hover{background:var(--orange-soft);color:var(--ink)}
 .floor-hint{font:500 12px/1.5 var(--mono);color:var(--muted);max-width:44ch}
+
+/* ---------- work view stages ---------- */
+.stage-list{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:5px}
+.stage-list li{display:flex;align-items:center;gap:8px;font:600 12.5px/1.35 var(--mono);color:var(--muted)}
+.stage-list li i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:2px solid var(--ink);background:#fbf7f0;font:800 10px/1 var(--mono);font-style:normal;color:var(--ink)}
+.stage-list li.done{color:var(--ink)}
+.stage-list li.done i{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.stage-list li.now{color:var(--orange-ink)}
+.stage-list li.now i{background:var(--orange);border-color:var(--orange);color:#fff8ef;animation:pulse .8s steps(2) infinite}
 
 /* ---------- tamagotchi cabin card ---------- */
 .card-col{position:sticky;top:92px}

@@ -30,8 +30,12 @@
     news: null, newsQuery: '', newsBusy: false,
     researchBusy: false, drafts: {},
     connections: null, connMsg: null, issues: {},
-    scout: null, scoutBusy: false, scoutBoard: 'internshala', scoutQuery: '', scoutUrl: '', scoutError: ''
+    scout: null, scoutBusy: false, scoutBoard: 'internshala', scoutQuery: '', scoutUrl: '', scoutError: '',
+    applyResult: {}, queue: null, browser: null, queueTimer: null
   };
+  function gmailSendReady() {
+    return (state.connections || []).some(function (c) { return (c.key === 'GMAIL_APP_PASSWORD' || c.key === 'GMAIL_REFRESH_TOKEN') && c.set; });
+  }
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -116,8 +120,31 @@
   async function load() {
     state.data = await api('/api/hub/state');
     try { var conn = await api('/api/hub/connections'); state.connections = conn.connections; } catch (e) { /* optional */ }
+    try { state.browser = await api('/api/hub/browser'); } catch (e) { /* optional */ }
+    try { state.queue = await api('/api/hub/queue'); } catch (e) { /* optional */ }
     renderTabs();
     renderPanel();
+    scheduleQueuePoll();
+  }
+  function queueActive() {
+    return !!(state.queue && state.queue.jobs && state.queue.jobs.some(function (j) { return j.status === 'queued' || j.status === 'running'; }));
+  }
+  function scheduleQueuePoll() {
+    if (!queueActive() || state.queueTimer) return;
+    state.queueTimer = setTimeout(refreshQueue, 2500);
+  }
+  async function refreshQueue() {
+    state.queueTimer = null;
+    var wasActive = queueActive();
+    try { state.queue = await api('/api/hub/queue'); } catch (e) { return; }
+    var stillActive = queueActive();
+    if (wasActive && !stillActive) {
+      await load();
+      if (state.tab === 'apps') toast('Background job finished. Tracker updated.');
+      return;
+    }
+    if (state.data && (state.tab === 'apps' || state.tab === 'connections' || state.tab === 'jobs')) renderPanel();
+    if (stillActive) scheduleQueuePoll();
   }
   async function refreshDesk() {
     try { state.desk = await api('/api/state'); } catch (e) { /* deadlines are optional */ }
@@ -200,6 +227,26 @@
   }
 
   /* ---------- applications ---------- */
+  function applyResultHtml(id) {
+    var ar = state.applyResult[id];
+    if (!ar) return '';
+    var cls = ar.needsLogin ? 'bad' : (ar.submitted ? 'ok' : '');
+    return '<div class="conn-msg ' + cls + '">' + esc(ar.note) +
+      (ar.filled && ar.filled.length ? '<br><b>Filled ' + ar.filled.length + ' field(s):</b> ' + esc(ar.filled.slice(0, 8).join(', ')) : '') + '</div>';
+  }
+  function queueHtml() {
+    var jobs = state.queue && state.queue.jobs ? state.queue.jobs : [];
+    if (!jobs.length) return '';
+    var active = jobs.filter(function (j) { return j.status === 'queued' || j.status === 'running'; }).length;
+    return '<div class="hcard"><div class="conn-head"><div><h3 style="margin:0;font:700 19px/1.25 var(--sans)">Background queue</h3>' +
+      '<p class="hint" style="margin-top:6px">Jobs run one by one on the local server. You can close this tab; the history stays saved.</p></div>' +
+      '<span class="src-badge ' + (active ? 'ok' : '') + '">' + active + ' active</span></div>' +
+      jobs.slice(0, 6).map(function (j) {
+        var badge = j.status === 'done' ? 'ok' : (j.status === 'error' ? 'bad' : '');
+        return '<div class="queue-row"><span class="src-badge ' + badge + '">' + esc(j.status) + '</span><b>' + esc(j.label) + '</b>' +
+          '<span class="meta">' + esc(j.summary || j.error || '') + '</span></div>';
+      }).join('') + '</div>';
+  }
   function appHtml(app) {
     var draft = state.drafts[app.id];
     var issue = state.issues[app.id];
@@ -215,10 +262,14 @@
       '<div class="job-actions">' +
         '<button class="btn btn-primary btn-sm" type="button" data-action="make-draft" data-id="' + app.id + '">' + (draft ? 'Refresh HR email draft' : 'Write HR email draft') + '</button>' +
         (app.url ? '<a class="btn btn-outline btn-sm" href="' + esc(app.url) + '" target="_blank" rel="noopener noreferrer">Open role ↗</a>' : '') +
+        (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="fill-app" data-id="' + app.id + '">Fill form in browser</button>' : '') +
+        (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="auto-apply" data-id="' + app.id + '">Auto-apply (fill + submit)</button>' : '') +
+        (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="queue-apply" data-id="' + app.id + '">Run auto-apply in background</button>' : '') +
         '<button class="btn btn-outline btn-sm" type="button" data-action="app-issue" data-id="' + app.id + '">Save as GitHub issue</button>' +
         '<button class="btn btn-outline btn-sm" type="button" data-action="delete-app" data-id="' + app.id + '">Remove</button>' +
         (issue ? '<span class="chip2 ok">Issue <a href="' + esc(issue.url) + '" target="_blank" rel="noopener noreferrer">#' + issue.number + ' ↗</a></span>' : '') +
       '</div>' +
+      applyResultHtml(app.id) +
       (draft ? draftHtml(app, draft) : '') +
     '</article>';
   }
@@ -227,21 +278,35 @@
     var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(draft.subject) + '&body=' + encodeURIComponent(draft.body);
     var mailto = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(draft.subject) + '&body=' + encodeURIComponent(draft.body);
     var wa = 'https://wa.me/?text=' + encodeURIComponent(draft.subject + '\n\n' + draft.body);
+    var digits = String(to || '').replace(/[^0-9]/g, '');
+    var waLink = digits.length >= 8 ? 'https://web.whatsapp.com/send?phone=' + digits + '&text=' + encodeURIComponent(draft.subject + '\n\n' + draft.body) : wa;
+    var waLabel = digits.length >= 8 ? 'Open WhatsApp Web ↗' : 'Share on WhatsApp ↗';
     return '<div class="draftbox">' +
       '<div class="draft-head"><b>HR email draft</b><span class="meta">Nothing is sent until you copy it or open it in your mail app.</span></div>' +
       '<div class="field"><label>Subject</label><input readonly value="' + esc(draft.subject) + '"></div>' +
       '<div class="field"><label>Message</label><textarea readonly rows="10">' + esc(draft.body) + '</textarea></div>' +
       '<div class="job-actions">' +
-        '<button class="btn btn-primary btn-sm" type="button" data-action="copy-draft" data-id="' + app.id + '">Copy message</button>' +
+        (gmailSendReady() ? '<button class="btn btn-primary btn-sm" type="button" data-action="send-gmail" data-id="' + app.id + '">Send via Gmail</button>' : '') +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="copy-draft" data-id="' + app.id + '">Copy message</button>' +
         '<a class="btn btn-outline btn-sm" href="' + esc(gmail) + '" target="_blank" rel="noopener noreferrer">Open Gmail compose ↗</a>' +
         '<a class="btn btn-outline btn-sm" href="' + esc(mailto) + '">Open mail app</a>' +
-        '<a class="btn btn-outline btn-sm" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a>' +
+        '<a class="btn btn-outline btn-sm" href="' + esc(waLink) + '" target="_blank" rel="noopener noreferrer">' + waLabel + '</a>' +
       '</div>' +
       (to ? '' : '<p class="hint">Tip: add the HR email above so the Gmail and WhatsApp links fill the address.</p>') +
+      (gmailSendReady() ? '' : '<p class="hint">To send from the hub, add Gmail send keys in Connections (app password or OAuth with gmail.send).</p>') +
     '</div>';
   }
   function renderApps() {
-    var html = '<details class="hcard addbox"><summary>Add a role by hand</summary>' +
+    var html = '<div class="hcard"><div class="conn-head"><div><h3 style="margin:0;font:700 19px/1.25 var(--sans)">Login browser and auto-apply</h3>' +
+      '<p class="hint" style="margin-top:6px">Open a board login here and sign in yourself in the browser window that opens. The hub keeps that browser profile, so auto-apply can open the job page and fill the form for you. It never sees your password.</p></div>' +
+      '<span class="src-badge ' + (state.browser && state.browser.running ? 'ok' : '') + '">' + (state.browser && state.browser.running ? 'Login browser open' : 'Login browser closed') + '</span></div>' +
+      '<div class="job-actions">' +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="open-login" data-board="linkedin">Open LinkedIn login</button>' +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="open-login" data-board="unstop">Open Unstop login</button>' +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="open-login" data-board="internshala">Open Internshala login</button>' +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="open-login" data-board="apna">Open Apna login</button>' +
+      '</div></div>' + queueHtml();
+    html += '<details class="hcard addbox"><summary>Add a role by hand</summary>' +
       '<form id="appForm"><div class="fgrid">' +
         '<div class="field"><label for="apTitle">Role title</label><input id="apTitle" placeholder="Backend Intern"></div>' +
         '<div class="field"><label for="apCompany">Company</label><input id="apCompany" placeholder="Acme Labs"></div>' +
@@ -672,6 +737,46 @@
           if (!app || !draft) return;
           var ok = await copyText(draft.subject + '\n\n' + draft.body);
           toast(ok ? 'Draft copied. Paste it in Gmail or WhatsApp.' : 'Copy failed. Select the text and copy it by hand.', !ok);
+          return;
+        }
+        if (action === 'open-login') {
+          setBusy(btn, true, 'Opening…');
+          var login = await api('/api/hub/browser/login', { method: 'POST', body: { board: btn.dataset.board } });
+          if (state.browser) state.browser.running = true;
+          setBusy(btn, false);
+          toast(login.note);
+          return;
+        }
+        if (action === 'fill-app' || action === 'auto-apply') {
+          var applyApp = state.data.applications.find(function (a) { return a.id === id; });
+          if (!applyApp) return;
+          if (action === 'auto-apply' && !window.confirm('Open ' + applyApp.title + ' in the hub browser, fill the form and click submit?')) return;
+          setBusy(btn, true, action === 'auto-apply' ? 'Applying…' : 'Filling…');
+          var applied = await api('/api/hub/apply', { method: 'POST', body: { id: id, autoSubmit: action === 'auto-apply' } });
+          state.applyResult[id] = applied.result;
+          if (state.browser) state.browser.running = true;
+          await load();
+          toast(applied.result.needsLogin ? 'Login needed in the browser window, then try again.' : (applied.result.submitted ? 'Form submitted. Check the browser window.' : 'Form filled. Review it in the browser window.'), applied.result.needsLogin);
+          return;
+        }
+        if (action === 'queue-apply') {
+          setBusy(btn, true, 'Queuing…');
+          var queued = await api('/api/hub/queue', { method: 'POST', body: { kind: 'apply', id: id, autoSubmit: true } });
+          state.queue = { jobs: queued.jobs };
+          await load();
+          toast('Added to the background queue. It runs in the hub browser.');
+          return;
+        }
+        if (action === 'send-gmail') {
+          var sendApp = state.data.applications.find(function (a) { return a.id === id; });
+          var sendDraft = state.drafts[id];
+          if (!sendApp || !sendDraft) return;
+          var sendTo = sendApp.contact || '';
+          if (!window.confirm('Send this email via Gmail to ' + (sendTo || 'the HR') + '?')) return;
+          setBusy(btn, true, 'Sending…');
+          var sent = await api('/api/hub/send', { method: 'POST', body: { id: id, to: sendTo, subject: sendDraft.subject, body: sendDraft.body } });
+          await load();
+          toast(sent.message || 'Email sent.');
           return;
         }
         if (action === 'app-issue') {

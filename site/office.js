@@ -252,8 +252,19 @@
   ];
   var AGENT_BY_ID = {};
   var SPRITES = {};
+  var STAGES = {
+    milo: ['Wake up at the mailroom', 'Open the mailbox', 'Collect new mail', 'Hand the tray to Tara'],
+    tara: ['Read each subject', 'Score urgency and fit', 'Sort into trays', 'Mark opportunities'],
+    rex: ['Pick an opportunity', 'Search for sources', 'Compare the links', 'Write a build or skip verdict'],
+    cora: ['Read the role facts', 'Write a checklist', 'Add likely questions', 'Save the prep kit'],
+    wren: ['Read the mail', 'Match the tone', 'Write a short reply', 'Hold it at the approval gate'],
+    mika: ['Read the verdict', 'Pick an angle', 'Write the post', 'Hold it at the approval gate'],
+    rhea: ['Collect the facts', 'Write the brief', 'Format the report', 'Save the morning report'],
+    you: ['Review each draft', 'Edit the words', 'Approve or reject', 'Nothing is sent without you']
+  };
   AGENTS.forEach(function (a) {
     AGENT_BY_ID[a.id] = a;
+    a.stages = STAGES[a.id] || ['Work on the task', 'Save the result'];
     SPRITES[a.id] = makeChar(a);
   });
 
@@ -294,7 +305,7 @@
     startTs: 0,
     poll: null,
     selected: 'milo',
-    tab: 'status',
+    tab: 'work',
     agents: {},
     lines: [],
     queue: [],
@@ -332,11 +343,13 @@
       '<span class="cab-name"><b>' + esc(a.name) + '</b><i>' + esc(a.role) + '</i></span>' +
       '<span class="cab-flag" aria-hidden="true"></span>' +
       '<span class="cab-room">' +
+        '<span class="cab-progress" aria-hidden="true"><i></i></span>' +
         '<span class="cab-bubble" aria-hidden="true"></span>' +
         '<span class="cab-sprite">' + gridToSvg(SPRITES[a.id], 'sprite') + '</span>' +
         '<span class="cab-desk" aria-hidden="true">' +
           '<span class="cab-mon"><i></i><i></i><i></i><i></i></span>' +
           '<span class="cab-keys"></span>' +
+          '<span class="cab-tray"><i></i><i></i><i></i></span>' +
           '<span class="cab-cup" style="background:' + a.cup + '"></span>' +
         '</span>' +
       '</span>' +
@@ -372,6 +385,11 @@
       var bubble = $('.cab-bubble', cab);
       bubble.textContent = ag.action || '';
       $('.cab-status', cab).textContent = statusText(a, ag) + (ag.total > 0 && ag.state !== 'idle' ? ' · ' + ag.count + '/' + ag.total : '');
+      var bar = $('.cab-progress i', cab);
+      if (bar) {
+        var pct = ag.total > 0 ? Math.round((ag.count / ag.total) * 100) : (ag.state === 'done' ? 100 : 0);
+        bar.style.width = pct + '%';
+      }
     });
   }
 
@@ -472,6 +490,23 @@
 
   function panelHtml(a, ag, tab) {
     var d = state.data;
+    if (tab === 'work') {
+      var stages = a.stages || [];
+      var pct = ag.total > 0 ? ag.count / ag.total : (ag.state === 'done' || (a.id === 'you' && state.finished) ? 1 : 0);
+      var reached = Math.round(pct * stages.length);
+      var stageHtml = stages.map(function (s, i) {
+        var cls = i < reached ? 'done' : (ag.state === 'active' && i === reached ? 'now' : '');
+        return '<li class="' + cls + '"><i>' + (i < reached ? '✓' : String(i + 1)) + '</i><span>' + esc(s) + '</span></li>';
+      }).join('');
+      var workLines = logLinesFor(a.id).slice(-4).map(function (l) { return esc(shortLine(l.raw)); });
+      var doing = ag.action || feelingFor(a, ag);
+      var workCount = ag.total > 0 ? ag.count + ' / ' + ag.total : (state.finished && d ? String(countFor(a.id, d)) : '—');
+      return '<div class="tp-now" data-state="' + ag.state + '"><i class="dot"></i><b>' + esc(statusText(a, ag).toUpperCase()) + '</b><span>' + esc(doing) + '</span></div>' +
+        '<p class="tp-blurb"><b>' + esc(a.name) + ' at the desk:</b> ' + esc(a.blurb) + '</p>' +
+        '<ol class="stage-list">' + stageHtml + '</ol>' +
+        '<div class="tp-rows"><div><small>STEP</small><b>' + esc(a.step) + '</b></div><div><small>' + (ag.total > 0 ? 'PROGRESS' : 'THIS RUN') + '</small><b>' + esc(workCount) + '</b></div></div>' +
+        (workLines.length ? '<pre class="tp-log">' + workLines.join('\n') + '</pre>' : '<p class="tp-note">No work events yet. Click Run the desk to watch ' + esc(a.name) + ' work at the desk.</p>');
+    }
     if (tab === 'tools') {
       return '<ul class="tp-list">' + a.tools.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
         '<p class="tp-note"><b>Returns:</b> ' + esc(a.returns) + '</p>';
@@ -517,7 +552,7 @@
     var battery = Math.round((doneAgents / 7) * 4);
     var model = d ? d.model : 'loading…';
     var total = ag.total > 0 ? ag.count + ' / ' + ag.total : (state.finished && d ? String(countFor(a.id, d)) : '—');
-    var tabs = [['status', ICONS.heart, 'STATUS'], ['tools', ICONS.bolt, 'TOOLS'], ['model', ICONS.chip, 'MODEL'], ['log', ICONS.log, 'LOG']];
+    var tabs = [['work', ICONS.log, 'WORK'], ['status', ICONS.heart, 'STATUS'], ['tools', ICONS.bolt, 'TOOLS'], ['model', ICONS.chip, 'MODEL'], ['log', ICONS.log, 'LOG']];
     return '<div class="tama-top">' +
         '<div class="tama-date"><small>DATE</small><b>' + nowDate() + '</b></div>' +
         '<div class="tama-name">♥ <b>' + esc(a.name.toUpperCase()) + '</b> ♥</div>' +
@@ -810,7 +845,7 @@
   function selectAgent(id) {
     if (!AGENT_BY_ID[id]) return;
     state.selected = id;
-    state.tab = 'status';
+    state.tab = 'work';
     renderStates();
     renderCard(true);
     var card = $('#tama');

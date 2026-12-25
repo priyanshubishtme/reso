@@ -593,6 +593,11 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
       sendJson(res, 200, await buildState(configFor()));
       return;
     }
+    if (path === "/api/live" && req.method === "GET") {
+      const config = configFor();
+      sendJson(res, 200, { ok: true, busy, activity: await readActivity(config.runsDir, 600) });
+      return;
+    }
     if (path === "/api/calendar.ics" && req.method === "GET") {
       await handleCalendar(res);
       return;

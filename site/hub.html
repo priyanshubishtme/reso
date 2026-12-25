@@ -30,7 +30,7 @@
 .hintro .lede{margin:16px 0 0;max-width:62ch;font-size:16.5px;line-height:1.6;color:var(--muted)}
 .gate-note{flex:none;max-width:290px;padding:14px 16px;border:2px solid var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--paper-3);font:600 12px/1.6 var(--mono);color:var(--ink-2)}
 .gate-note b{display:block;margin-bottom:4px;font:800 12.5px/1.2 var(--mono);color:var(--orange-ink);text-transform:uppercase;letter-spacing:.04em}
-.htabs{display:flex;gap:2px;margin-top:28px;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:none}
+.htabs{position:sticky;top:78px;z-index:25;display:flex;gap:2px;margin-top:28px;border-bottom:2px solid var(--ink);background:rgba(244,236,223,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow-x:auto;scrollbar-width:none}
 .htabs::-webkit-scrollbar{display:none}
 .htab{display:inline-flex;align-items:center;gap:7px;padding:14px 16px;background:transparent;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;font:700 13px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap}
 .htab:hover{color:var(--ink)}
@@ -157,6 +157,11 @@ details.addbox[open] summary{margin-bottom:14px}
 .queue-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
 .queue-row b{font:600 14px/1.4 var(--sans)}
 .queue-row .meta{font:500 12px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.queue-hits{display:flex;flex-direction:column;gap:5px;margin-top:7px;flex-basis:100%}
+.queue-hit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;line-height:1.4}
+.queue-hit span{flex:1 1 220px;overflow-wrap:anywhere}
+.queue-hit a{font:600 12px/1.2 var(--mono);color:var(--ink)}
+.note-summary{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--orange);border-radius:0 10px 10px 0;background:var(--paper-2);font-size:14.5px;line-height:1.6;color:var(--ink-2)}
 
 /* ---------- profile ---------- */
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
@@ -169,6 +174,7 @@ details.addbox[open] summary{margin-bottom:14px}
 }
 @media (max-width:640px){
   .hhead-in{height:62px;padding:0 14px;gap:8px}
+  .htabs{top:62px}
   .hbrand{font-size:14px}.hbrand svg{width:28px;height:28px}.hbrand em{display:none}
   .hhead-in{padding:0 12px}
   .hlink{height:36px;padding:0 9px;font-size:11.5px}.hlink-web,.hlink-git{display:none}
@@ -195,8 +201,8 @@ details.addbox[open] summary{margin-bottom:14px}
       <span>Opportunity Desk</span><em>Hub</em>
     </a>
     <nav class="hnav" aria-label="Main menu">
-      <a class="hlink hlink-web" href="/">Website</a>
-      <a class="hlink hlink-office" href="/desk.html?tab=office">Agent office</a>
+      <a class="hlink hlink-web" href="/">Home</a>
+      <a class="hlink hlink-office" href="/office.html">Agent office</a>
       <a class="hlink primary" href="/desk.html">Live desk →</a>
       <a class="hlink hlink-git" href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer">README ↗</a>
     </nav>

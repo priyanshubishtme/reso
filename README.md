@@ -147,7 +147,7 @@ The morning report is due at `DIGEST_HOUR` (local hour, default 8). `--once` for
 immediately. In a long run, the next cycle after `DIGEST_HOUR` delivers that day's
 report once.
 
-## Website: two pages, one desk
+## Website: live desk, agent office and career hub
 
 `npm run site` starts one local server (`src/web.ts`, 127.0.0.1 only) that serves the
 website and a small JSON API. Both pages share one theme in
@@ -158,14 +158,15 @@ ink portraits inside round window frames (`site/crew.js`). No external CDN, 3D
 library or remote font is needed.
 
 - Landing page: <http://127.0.0.1:4173/>
-- Live desk, with the **Agent office** tab inside it: <http://127.0.0.1:4173/desk.html>
-- Career hub: <http://127.0.0.1:4173/hub.html>
-- The office alone (same page the desk shows in its tab): <http://127.0.0.1:4173/office.html>
+- Live desk (run the cycle, inbox, research, prep kits, drafts, report): <http://127.0.0.1:4173/desk.html>
+- Agent office (one shared pixel room, opened by **Run the desk** in a new tab): <http://127.0.0.1:4173/office.html>
+- Career hub (jobs, scout, auto-apply, tracker, research, offers, planner, connections): <http://127.0.0.1:4173/hub.html>
 
-The app is two working pages: the live desk (run, office, inbox, drafts, report) and
-the career hub (jobs, scout, auto-apply, tracker, research, offers, planner,
-connections). They read the same local server. The hub shows a strip of the last desk
-totals and the desk links straight to the hub.
+The app is two working pages, the live desk and the career hub, plus the agent office
+page that opens in a new tab when you run a cycle. All pages read the same local
+server. The hub shows a strip of the last desk totals and the desk links straight to
+the hub. Every page has Home, Live desk, Agent office and Career hub in its header,
+the brand logo goes home, and browser Back moves through tabs and pages.
 
 ### Landing page
 
@@ -183,7 +184,7 @@ hub.
 | Section | What is on it |
 | --- | --- |
 | Hero | Orange kicker, big headline with a hand-drawn underline, plain-English summary, three buttons ("Open the live desk", "See the agent office", "Open the career hub"), proof line and the crew hull: eight ink window portraits (Milo, Tara, Rex, Cora, Wren, Mika, Rhea, You) with a speech bubble |
-| Two rooms, one desk | Two large cards that explain the two working pages: the live desk with the agent office inside, and the career hub. Each has its own preview, three points and buttons |
+| Two rooms, one desk | Two large cards that explain the two working pages: the live desk and the career hub. The career card has direct shortcuts to Find jobs, Applications, Planner, Offers and Connections. Each card has its own preview and buttons |
 | Tonight's desk | A browser-frame preview of the live desk after a run: morning report headline, triage rows, cycle ticks, a reply draft and a social post draft at the approval gate |
 | How it works | A numbered night route of seven agents with window portraits: Milo (Mail Runner), Tara (Chief Sorter), Rex (Fact Checker), Cora (Career Coach), Wren (Wordsmith), Mika (Megaphone), Rhea (Storyteller), plus the orange "You · The Approver" row |
 | The crew | Eight cards with ink portraits and a quote from each character: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You, plus role, description and sample output |
@@ -200,25 +201,32 @@ hub.
 - Plain HTML and CSS with `site/app.css`; no framework, no build step, no external
   requests. Fonts come from `site/fonts.css`.
 
-### Agent office: the pixel floor inside the live desk
+### Agent office: one shared room where the crew works
 
-The office is the **Agent office** tab of the live desk. Click **Run the desk** and the
-page stays on the desk, opens the office tab and starts one real cycle (the "Work all
-mail again" box is on by default, so every mail runs the full crew again; tools upsert,
-so nothing is duplicated). The office frame reads the same `/api/live` log and replays
-it event by event, so each agent is seen working in turn. When you open the office on
-saved data, each desk shows the last finished cycle instead of sitting idle.
+The office is its own page. Click **Run the desk** and the live desk opens
+<http://127.0.0.1:4173/office.html?watch=1> in a new tab and starts one real cycle
+(the "Work all mail again" box is on by default, so every mail runs the full crew
+again; tools upsert, so nothing is duplicated). The office reads the same `/api/live`
+log, replays it event by event and shows each agent working in turn. When you open
+the office on saved data, every desk shows the last finished cycle instead of sitting
+idle. Its **Run a fresh cycle** button starts a cycle from the office itself.
 
-The floor shows eight cabins (Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You), each
-with a pixel sprite, a live action bubble, progress bar, typing arms, a scanning
-monitor, a moving paper tray, a steaming cup, a wall clock and a status line. Click a
-cabin to open its card, which starts on the WORK tab: a to-do list that ticks off as
-the agent works, a progress bar, the current action, the active model and the recent
-log lines. STATUS shows the to-do count, done count, model and quote. TOOLS lists the
-agent&rsquo;s tools. MODEL shows the active model and what it does for that agent. LOG
-shows the timestamped run lines. Settings on the card show the model, seat and gate.
-Nothing is sent from this page. The standalone
-<http://127.0.0.1:4173/office.html> shows the same floor.
+The crew shares **one open-plan floor**: no separate cabins. Milo, Tara, Rex and Cora
+sit along the top desks, Wren, Mika, Rhea and You along the bottom, with a rug, water
+cooler, plant and coffee table in the middle. Each station has a pixel sprite, a
+nameplate, a live action bubble, progress bar, typing arms, a scanning monitor, a
+moving paper tray, a steaming cup and a status line. When work passes from one agent
+to the next, a paper note flies across the room to the next desk. Agents who are not
+working take a short walk in the room. The wall board names the agent working right
+now, and the ticker shows the latest sanitized log line.
+
+Click any agent to open its card, which starts on the WORK tab: a to-do list that
+ticks off as the agent works, a progress bar, the current action, the active model and
+the recent log lines. STATUS shows the to-do count, done count, model and quote. TOOLS
+lists the agent's tools. MODEL shows the active model and what it does for that agent.
+LOG shows the timestamped run lines. The card also shows mood hearts, level, XP and a
+crew battery with a percent label. Settings show the model, seat and gate. Nothing is
+sent from this page.
 
 ![Pixel office after a cycle](docs/site-office.png)
 ![Pixel office while agents work](docs/office-active.png)
@@ -226,15 +234,17 @@ Nothing is sent from this page. The standalone
 
 ### Career hub: jobs, research, news, offers and plans
 
-<http://127.0.0.1:4173/hub.html> holds the work around the inbox, in eight tabs. A
-strip at the top shows the live desk totals (mail, researched, prep kits, drafts
-waiting) and links back to the desk.
+<http://127.0.0.1:4173/hub.html> holds the work around the inbox, in eight tabs. The
+tab bar stays on screen while you scroll, tab changes work with browser Back and
+Forward, and the home page links straight to Jobs, Applications, Planner, Offers and
+Connections. A strip at the top shows the live desk totals (mail, researched, prep
+kits, drafts waiting) and links back to the desk.
 
 | Tab | What it does |
 | --- | --- |
-| Jobs | Searches the public feeds of Arbeitnow, Remotive and RemoteOK for roles (no key needed), shows source counts and gives direct search links for Internshala, Unstop (jobs and hackathons), LinkedIn Jobs and Apna. The headless browser scout opens a public board (Internshala, Unstop, LinkedIn, Apna or any URL) in headless Edge or Chrome, reads the visible cards and returns links to add. Any role can be added to the tracker |
+| Jobs | Searches the public feeds of Arbeitnow, Remotive and RemoteOK for roles (no key needed), shows source counts and gives direct search links for Internshala, Unstop (jobs and hackathons), LinkedIn Jobs and Apna. The headless browser scout opens a public board (Internshala, Unstop, LinkedIn, Apna or any URL) in headless Edge or Chrome, reads the visible cards and returns links to add. **Run scout in background** sends the same headless scout to the queue, and finished scout jobs list their hits in the queue card with an Add to tracker button. Any role can be added to the tracker |
 | Applications | Track every saved role through `saved`, `preparing`, `applied`, `interview`, `offer` or `rejected`. Keep the HR email and notes, and write an HR email draft from your saved profile with copy, Gmail compose, mail app and WhatsApp share buttons |
-| Research | Reads Wikipedia articles and a DuckDuckGo summary for a topic and saves a note with key points and source links |
+| Research | Reads Wikipedia articles and a DuckDuckGo summary for a topic and saves a note with the summary, key points and source links. Each note can be removed |
 | News | Shows stories from the last 24 hours on Hacker News, ranked by points, with an optional keyword |
 | Offers | Save student packs, credits, courses or passes with code, expiry and how-to. Offers are ranked by claimed first, then verified, then expiry, with day counts |
 | Planner | Next-up list combines tasks, expiring offers and desk deadlines. Add tasks with due dates and priority, or turn a starter plan (documents, driving licence, interview week) into dated tasks |
@@ -287,7 +297,7 @@ you do on the page is the real agent run and the real approval records.
 
 | Part | What you can do |
 | --- | --- |
-| Run the desk | Pick the inbox source (sample inbox, or Gmail when the keys are set), tick "Keep delivery in the browser" for a dry run, then click **Run the desk**. One click runs the full cycle: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and the morning report |
+| Run the desk | Pick the inbox source (sample inbox, or Gmail when the keys are set), tick "Keep delivery in the browser" for a dry run, then click **Run the desk**. One click opens the agent office in a new tab and runs the full cycle: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and the morning report |
 | Agent pipeline | A visual strip of eight steps with character avatars (Milo, Tara, Rex, Cora, Wren, Mika, Rhea, You approve). Each step lights up while a cycle runs, then shows its real count: mails, sorted, researched, prep kits, replies, posts, report and drafts waiting for you |
 | Totals + charts | Mails collected, opportunity, researched, prep kits, drafts pending, urgent, build verdicts and "sent by agents" (always 0), plus visual bars for the triage split, research verdicts and a desk extras summary |
 | Inbox | Every collected mail with its triage badge, reason, deadline, opportunity and the full message text. Filter buttons: All, Urgent, Opportunity, Ignore |
@@ -503,7 +513,7 @@ src/
 scripts/crash-test.mjs   pull-the-plug test
 site/index.html    single-file landing page (no build step)
 site/desk.html     live desk app: run the agents, import mail and approve drafts in the browser
-site/office.html   pixel office floor (the Agent office tab of the live desk; also opens alone)
+site/office.html   agent office: one shared pixel room, opened by Run the desk in a new tab
 site/office.js     pixel sprites, office scene, live log replay and cabin cards
 site/hub.html      career hub page: jobs, applications, research, news, offers, planner, profile
 site/hub.js        career hub logic, drafts and share links

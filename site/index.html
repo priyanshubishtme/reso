@@ -119,6 +119,9 @@ section.band.dark{background:var(--ink);color:#f3eadb;border-color:var(--ink)}
 .room-list li svg{width:17px;height:17px;flex:none;margin-top:3px;color:var(--orange)}
 .room.hub .room-list li svg{color:var(--ink)}
 .room-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.career-quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.career-quick a{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border:1.5px solid var(--ink);border-radius:999px;background:var(--paper-2);font:600 12.5px/1 var(--sans);color:var(--ink);text-decoration:none;transition:background .15s,color .15s,transform .15s}
+.career-quick a:hover{background:var(--ink);color:#fbf6ee;text-decoration:none;transform:translateY(-1px)}
 
 /* ---------- desk preview ---------- */
 .screen{background:var(--card);border:1.5px solid var(--ink);border-radius:24px;box-shadow:9px 9px 0 var(--paper-3);overflow:hidden;max-width:1040px}
@@ -313,6 +316,7 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
       <a href="#crew">The crew</a>
       <a href="#power">Model &amp; keys</a>
       <a href="#safety">Safety</a>
+      <a href="/hub.html">Career hub</a>
       <a href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
     <div class="head-cta">
@@ -334,7 +338,7 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
         <p class="lead">Seven agents collect your mail, sort what matters, research every lead, build a prep kit, draft replies and social posts, and write one short morning report. Every draft waits for your yes. Nothing is sent or posted without it.</p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="/desk.html">Open the live desk <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline btn-lg" href="/desk.html?tab=office">See the agent office</a>
+          <a class="btn btn-outline btn-lg" href="/office.html">See the agent office</a>
           <a class="btn btn-outline btn-lg" href="/hub.html">Open the career hub</a>
         </div>
         <p class="proof"><b>7</b> named agents <span>·</span> <b>1</b> click per cycle <span>·</span> <b>0</b> messages sent without you</p>
@@ -381,13 +385,13 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
           <h3>Live desk <span>With the agent office inside</span></h3>
           <p>One click runs a cycle and opens the pixel office in the same page. Each agent works at its desk, and the inbox, research, prep kits, drafts, timeline and morning report sit in the tabs above.</p>
           <ul class="room-list">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Agent office tab:</b> click a cabin to see the agent&rsquo;s to-do list, model, tools and live log.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Agent office page:</b> opens in its own tab. All seven agents work in one shared room. Click any agent to see its to-do list, model, tools and live log.</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Drafts stay at the gate:</b> approve, edit or reject every reply and post.</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Fresh run option:</b> work all mail again so you can watch the full cycle.</span></li>
           </ul>
           <div class="room-cta">
             <a class="btn btn-primary" href="/desk.html">Open the live desk <span aria-hidden="true">→</span></a>
-            <a class="btn btn-outline" href="/desk.html?tab=office">Jump to the office</a>
+            <a class="btn btn-outline" href="/office.html">Open the agent office</a>
           </div>
         </article>
         <article class="room hub">
@@ -400,6 +404,13 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
           </div>
           <h3>Career hub <span>Jobs, forms, mail and plans</span></h3>
           <p>Search public boards, run the headless scout, fill or auto-apply in your own logged-in browser, send HR mail through Gmail, and keep offers, deadlines and a plan in one place.</p>
+          <div class="career-quick" aria-label="Career hub shortcuts">
+            <a href="/hub.html?tab=jobs">Find jobs</a>
+            <a href="/hub.html?tab=apps">Applications</a>
+            <a href="/hub.html?tab=planner">Planner</a>
+            <a href="/hub.html?tab=offers">Offers</a>
+            <a href="/hub.html?tab=connections">Connections</a>
+          </div>
           <ul class="room-list">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Your login, your click:</b> log in yourself, then fill or submit a form on purpose.</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Background queue:</b> scout, apply and send jobs run one by one while you work elsewhere.</span></li>
@@ -741,7 +752,7 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
     </span>
           <span class="foot-links">
       <a href="/desk.html">Live desk</a>
-      <a href="/desk.html?tab=office">Agent office</a>
+      <a href="/office.html">Agent office</a>
       <a href="/hub.html">Career hub</a>
       <a href="https://github.com/priyanshubishtme/reso" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://github.com/priyanshubishtme/reso/blob/main/docs/HOW-THE-MODEL-WORKS.md" target="_blank" rel="noopener noreferrer">Model docs</a>

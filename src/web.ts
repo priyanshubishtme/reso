@@ -433,6 +433,12 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
         return;
       }
       if (path === "/api/hub/research") {
+        const action = typeof body.action === "string" ? body.action : "add";
+        const id = typeof body.id === "string" ? body.id : "";
+        if (action === "delete") {
+          sendJson(res, 200, { ok: true, deleted: db.deleteResearch(id) });
+          return;
+        }
         const topic = typeof body.topic === "string" ? body.topic : "";
         if (topic.trim().length === 0) throw new HttpError(400, "Add a topic to research.");
         const result = await researchTopic(topic, fetch);

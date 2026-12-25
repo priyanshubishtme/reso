@@ -124,6 +124,7 @@
     try { state.queue = await api('/api/hub/queue'); } catch (e) { /* optional */ }
     renderTabs();
     renderPanel();
+    if (state.desk) renderDeskStrip();
     scheduleQueuePoll();
   }
   function queueActive() {
@@ -221,6 +222,7 @@
         '<div class="field"><label for="scoutQ">Keyword</label><input id="scoutQ" value="' + esc(sq) + '" placeholder="developer, design intern, hackathon"></div>' +
         '<div class="field"' + (sb === 'any' ? '' : ' hidden') + '><label for="scoutUrl">Page URL</label><input id="scoutUrl" value="' + esc(state.scoutUrl || '') + '" placeholder="https://…"></div>' +
         '<button class="btn btn-primary" type="submit"' + (state.scoutBusy ? ' disabled' : '') + '>' + (state.scoutBusy ? 'Reading the page…' : 'Scout with headless browser') + '</button>' +
+        '<button class="btn btn-outline" type="button" data-action="queue-scout"' + (state.scoutBusy ? ' disabled' : '') + '>Run scout in background</button>' +
       '</form>';
     if (state.scoutBusy) html += '<p class="hint" style="margin-top:12px">Headless browser is loading ' + esc(boardName) + '. This can take a few seconds.</p>';
     if (state.scoutError) html += '<div class="conn-msg bad">' + esc(state.scoutError) + '</div>';
@@ -229,6 +231,7 @@
         '<p class="hint" style="margin:0 0 12px">' + esc(state.scout.note) + '</p>' +
         (state.scout.hits.length ? state.scout.hits.map(function (hit, i) { return jobHtml(hit, i, 'scout'); }).join('') : '');
     }
+    html += queueHtml();
     html += '<div class="src-row" style="margin-top:18px"><span class="src-badge">Public job feeds</span></div>';
     if (state.jobsBusy) return html + emptyState('Looking across the job boards…', 'This takes a few seconds.');
     if (!state.jobs) return html + emptyState('Search real roles.', 'Type a role, or save your target role in Profile first. Results from three public boards appear here.');
@@ -256,8 +259,15 @@
       '<span class="src-badge ' + (active ? 'ok' : '') + '">' + active + ' active</span></div>' +
       jobs.slice(0, 6).map(function (j) {
         var badge = j.status === 'done' ? 'ok' : (j.status === 'error' ? 'bad' : '');
-        return '<div class="queue-row"><span class="src-badge ' + badge + '">' + esc(j.status) + '</span><b>' + esc(j.label) + '</b>' +
-          '<span class="meta">' + esc(j.summary || j.error || '') + '</span></div>';
+        var hits = j.kind === 'scout' && j.data && Array.isArray(j.data.hits) ? j.data.hits : [];
+        var hitHtml = hits.length ? '<div class="queue-hits">' + hits.slice(0, 8).map(function (hit, i) {
+          return '<div class="queue-hit"><span>' + esc(hit.title || 'Role') + (hit.company ? ' · ' + esc(hit.company) : '') + '</span>' +
+            (hit.url ? '<a href="' + esc(hit.url) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '') +
+            (hit.url && !trackedUrl(hit.url) ? '<button class="btn btn-outline btn-sm" type="button" data-action="track-queue-hit" data-job="' + esc(j.id) + '" data-i="' + i + '">Add to tracker</button>' : '') +
+            '</div>';
+        }).join('') + '</div>' : '';
+        return '<div class="queue-row"><span class="src-badge ' + badge + '">' + esc(j.status) + '</span><span class="src-badge">' + esc(j.kind) + '</span><b>' + esc(j.label) + '</b>' +
+          '<span class="meta">' + esc(j.summary || j.error || '') + '</span>' + hitHtml + '</div>';
       }).join('') + '</div>';
   }
   function appHtml(app) {
@@ -343,6 +353,7 @@
       '<div class="app-top"><div><h3>' + esc(note.topic) + '</h3><p class="meta">Saved ' + esc(fmtWhen(note.createdAt)) + ' · ' + note.sources.length + ' source(s)</p></div>' +
       '<div class="job-actions" style="margin-top:0"><button class="btn btn-outline btn-sm" type="button" data-action="note-issue" data-id="' + note.id + '">Save as GitHub issue</button>' +
       '<button class="btn btn-outline btn-sm" type="button" data-action="delete-note" data-id="' + note.id + '">Remove</button></div></div>' +
+      (note.summary ? '<p class="note-summary"><b>Summary:</b> ' + esc(note.summary) + '</p>' : '') +
       points + sources +
     '</article>';
   }
@@ -726,8 +737,23 @@
       var action = btn.dataset.action;
       var id = btn.dataset.id || '';
       try {
-        if (action === 'track-job' || action === 'track-scout') {
-          var hitList = action === 'track-scout' ? (state.scout && state.scout.hits) : (state.jobs && state.jobs.hits);
+        if (action === 'queue-scout') {
+          setBusy(btn, true, 'Queuing…');
+          var qs = await api('/api/hub/queue', { method: 'POST', body: { kind: 'scout', board: state.scoutBoard || 'internshala', query: state.scoutQuery || '', url: state.scoutUrl || '' } });
+          state.queue = { jobs: qs.jobs };
+          await load();
+          toast('Scout added to the background queue. It runs in a headless browser.');
+          scheduleQueuePoll();
+          return;
+        }
+        if (action === 'track-job' || action === 'track-scout' || action === 'track-queue-hit') {
+          var hitList;
+          if (action === 'track-queue-hit') {
+            var qjob = (state.queue && state.queue.jobs ? state.queue.jobs : []).find(function (j) { return j.id === btn.dataset.job; });
+            hitList = qjob && qjob.data && qjob.data.hits;
+          } else {
+            hitList = action === 'track-scout' ? (state.scout && state.scout.hits) : (state.jobs && state.jobs.hits);
+          }
           var hit = hitList && hitList[Number(btn.dataset.i)];
           if (!hit) return;
           setBusy(btn, true, 'Adding…');
@@ -889,17 +915,30 @@
     });
   }
 
+  function showTab(id, push) {
+    if (!TABS.some(function (t) { return t.id === id; })) return;
+    state.tab = id;
+    if (push !== false && window.history && window.history.pushState) {
+      var next = id === 'jobs' ? location.pathname : '?tab=' + encodeURIComponent(id);
+      if (location.pathname + location.search !== next) window.history.pushState({ tab: id }, '', next);
+    }
+    renderTabs();
+    if (state.data) renderPanel();
+    if (state.tab === 'news' && !state.news && !state.newsBusy) runNews('');
+    if (state.tab === 'planner' && !state.desk) refreshDesk();
+  }
+
   function boot() {
     var initial = new URLSearchParams(location.search).get('tab');
     if (initial && TABS.some(function (t) { return t.id === initial; })) state.tab = initial;
     $('#hubTabs').addEventListener('click', function (event) {
       var tabBtn = event.target.closest('[data-htab]');
       if (!tabBtn) return;
-      state.tab = tabBtn.dataset.htab;
-      renderTabs();
-      renderPanel();
-      if (state.tab === 'news' && !state.news && !state.newsBusy) runNews('');
-      if (state.tab === 'planner' && !state.desk) refreshDesk();
+      showTab(tabBtn.dataset.htab, true);
+    });
+    window.addEventListener('popstate', function () {
+      var t = new URLSearchParams(location.search).get('tab');
+      showTab(t && TABS.some(function (x) { return x.id === t; }) ? t : 'jobs', false);
     });
     bindPanel();
     load().then(function () {

@@ -651,25 +651,29 @@ export async function researchTopic(rawTopic: string, fetchFn: FetchFn = fetch):
         const extract = str(summary.extract);
         const links = isObj(summary.content_urls) && isObj(summary.content_urls.desktop) ? summary.content_urls.desktop : null;
         const url = httpUrl(links !== null ? links.page : "") || `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/\s/g, "_"))}`;
-        return extract.length > 0 ? { title, extract: extract.slice(0, 420), url } : null;
+        return extract.length > 0 ? { title, extract, url } : null;
       } catch {
         return null;
       }
     })
   );
+  const cut = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+  const sameStart = (a: string, b: string): boolean => a.slice(0, 80) === b.slice(0, 80);
   const points: string[] = [];
   const sources: ResearchSource[] = [];
   for (const item of found) {
     if (item === null) continue;
-    points.push(item.extract);
+    const text = cut(item.extract, 420);
+    if (points.some((point) => sameStart(point, text))) continue;
+    points.push(text);
     sources.push({ title: item.title, url: item.url });
   }
   try {
     const ddg = await fetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(topic)}&format=json&no_html=1&skip_disambig=1`, fetchFn);
     if (isObj(ddg)) {
-      const abstract = str(ddg.AbstractText).slice(0, 420);
+      const abstract = cut(str(ddg.AbstractText), 420);
       const absUrl = httpUrl(ddg.AbstractURL);
-      if (abstract.length > 0) {
+      if (abstract.length > 0 && !points.some((point) => sameStart(point, abstract))) {
         points.unshift(abstract);
         if (absUrl.length > 0 && !sources.some((source) => source.url === absUrl)) {
           sources.unshift({ title: str(ddg.Heading) || "DuckDuckGo summary", url: absUrl });

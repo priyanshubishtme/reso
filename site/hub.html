@@ -38,6 +38,12 @@
 .htab .n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;padding:0 6px;border-radius:999px;border:1px solid var(--line);background:var(--paper-2);font:700 11px/1 var(--mono);color:var(--muted)}
 .htab[aria-selected="true"] .n{background:var(--orange);border-color:var(--orange);color:#fff8ef}
 .hpanel{padding:26px 0 50px;min-height:420px}
+.desk-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:22px;padding:12px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--card);box-shadow:4px 4px 0 var(--paper-3);font:600 13px/1.4 var(--mono);color:var(--ink-2);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.desk-strip:hover{text-decoration:none;color:var(--ink);transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--paper-3)}
+.desk-strip b{font:800 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--orange-ink)}
+.desk-strip span{display:inline-flex;align-items:center;gap:5px}
+.desk-strip span i{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.desk-strip .go{margin-left:auto;color:var(--ink);border-bottom:2px solid var(--orange);padding-bottom:2px;white-space:nowrap}
 
 /* ---------- shared cards and forms ---------- */
 .hcard{background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--paper-3);padding:18px 20px;margin-bottom:16px}
@@ -190,8 +196,8 @@ details.addbox[open] summary{margin-bottom:14px}
     </a>
     <nav class="hnav" aria-label="Main menu">
       <a class="hlink hlink-web" href="/">Website</a>
-      <a class="hlink" href="/desk.html">Live desk</a>
-      <a class="hlink primary" href="/office.html">Agent office</a>
+      <a class="hlink hlink-office" href="/desk.html?tab=office">Agent office</a>
+      <a class="hlink primary" href="/desk.html">Live desk →</a>
       <a class="hlink hlink-git" href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer">README ↗</a>
     </nav>
   </div>
@@ -202,13 +208,15 @@ details.addbox[open] summary{margin-bottom:14px}
     <div>
       <p class="eyebrow"><i aria-hidden="true"></i> Career hub · beyond the inbox</p>
       <h1>Find it. Research it. <em>Track it.</em></h1>
-      <p class="lede">Real jobs from public boards and a headless browser scout for Internshala, Unstop, LinkedIn and Apna, a login browser that fills and can submit application forms, HR email sending through Gmail, a background queue, topic research with sources, the last 24 hours of tech news, your offers and deadlines, one clean plan for every role, and a Connections tab for your API keys and GitHub issues.</p>
+      <p class="lede">Real jobs from public boards and a headless browser scout, a login browser that fills and can submit application forms, HR email sending through Gmail, a background queue, topic research with sources, the last 24 hours of tech news, your offers and deadlines, one clean plan for every role, and a Connections tab for your API keys and GitHub issues.</p>
     </div>
     <div class="gate-note">
       <b>Your login, your click</b>
       Log in to a board yourself in the hub browser window. Auto-apply and Gmail sending start only when you click. Review what the form or email says.
     </div>
   </section>
+
+  <a class="desk-strip" id="deskStrip" href="/desk.html" hidden></a>
 
   <nav class="htabs" id="hubTabs" role="tablist" aria-label="Hub sections"></nav>
   <section class="hpanel" id="hubPanel" role="tabpanel" aria-live="polite">

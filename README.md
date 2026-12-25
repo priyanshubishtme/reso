@@ -147,7 +147,7 @@ The morning report is due at `DIGEST_HOUR` (local hour, default 8). `--once` for
 immediately. In a long run, the next cycle after `DIGEST_HOUR` delivers that day's
 report once.
 
-## Website: landing page and live desk
+## Website: two pages, one desk
 
 `npm run site` starts one local server (`src/web.ts`, 127.0.0.1 only) that serves the
 website and a small JSON API. Both pages share one theme in
@@ -158,9 +158,14 @@ ink portraits inside round window frames (`site/crew.js`). No external CDN, 3D
 library or remote font is needed.
 
 - Landing page: <http://127.0.0.1:4173/>
-- Live desk (the working app): <http://127.0.0.1:4173/desk.html>
-- Agent office (pixel floor that runs the cycle): <http://127.0.0.1:4173/office.html>
-- Career hub (jobs, research, news, offers, planner): <http://127.0.0.1:4173/hub.html>
+- Live desk, with the **Agent office** tab inside it: <http://127.0.0.1:4173/desk.html>
+- Career hub: <http://127.0.0.1:4173/hub.html>
+- The office alone (same page the desk shows in its tab): <http://127.0.0.1:4173/office.html>
+
+The app is two working pages: the live desk (run, office, inbox, drafts, report) and
+the career hub (jobs, scout, auto-apply, tracker, research, offers, planner,
+connections). They read the same local server. The hub shows a strip of the last desk
+totals and the desk links straight to the hub.
 
 ### Landing page
 
@@ -168,13 +173,17 @@ The landing page is a single file: [`site/index.html`](site/index.html). It expl
 product in plain words with an editorial layout: a hero with the crew in round ink
 window portraits, a preview of the live desk, a numbered night route for the cycle,
 eight crew cards with portraits and quotes, the safety gate, the "Model, keys and
-background" columns and the start steps. Every main button opens the live desk.
+background" columns and the start steps. It has a "Two rooms, one desk" section with a
+card for each page, scroll-in reveal motion, a softly moving crew hull and a blinking
+caret in the speech bubble. Every main button opens the live desk, the office or the
+hub.
 
 ![Opportunity Desk landing page](docs/site-intro.png)
 
 | Section | What is on it |
 | --- | --- |
-| Hero | Orange kicker, big headline with a hand-drawn underline, plain-English summary, two buttons ("Run the desk" and "Open the career hub"), proof line and the crew hull: eight ink window portraits (Milo, Tara, Rex, Cora, Wren, Mika, Rhea, You) with a speech bubble |
+| Hero | Orange kicker, big headline with a hand-drawn underline, plain-English summary, three buttons ("Open the live desk", "See the agent office", "Open the career hub"), proof line and the crew hull: eight ink window portraits (Milo, Tara, Rex, Cora, Wren, Mika, Rhea, You) with a speech bubble |
+| Two rooms, one desk | Two large cards that explain the two working pages: the live desk with the agent office inside, and the career hub. Each has its own preview, three points and buttons |
 | Tonight's desk | A browser-frame preview of the live desk after a run: morning report headline, triage rows, cycle ticks, a reply draft and a social post draft at the approval gate |
 | How it works | A numbered night route of seven agents with window portraits: Milo (Mail Runner), Tara (Chief Sorter), Rex (Fact Checker), Cora (Career Coach), Wren (Wordsmith), Mika (Megaphone), Rhea (Storyteller), plus the orange "You · The Approver" row |
 | The crew | Eight cards with ink portraits and a quote from each character: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You, plus role, description and sample output |
@@ -191,18 +200,25 @@ background" columns and the start steps. Every main button opens the live desk.
 - Plain HTML and CSS with `site/app.css`; no framework, no build step, no external
   requests. Fonts come from `site/fonts.css`.
 
-### Agent office: the pixel floor where the crew runs
+### Agent office: the pixel floor inside the live desk
 
-Click **Run the desk** on the live desk and the browser opens
-<http://127.0.0.1:4173/office.html>. It starts one real cycle and plays it as a pixel
-office: eight cabins (Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You), each with a
-pixel sprite, a live action bubble and a status line. The run log is polled from
-`/api/live` and replayed event by event, so each agent is seen working in turn.
-Each cabin shows a progress bar, a typing desk and a paper tray that move while the agent works.
-Click a desk to open its card, which starts on the new WORK tab: a four-step task list that ticks
-off as the agent works, the current action and the recent log lines. Other tabs show mood
-hearts, level and XP, feeling, tools, the active model and the full agent log. Settings on the card show
-the model, seat and approval gate. Nothing is sent from this page.
+The office is the **Agent office** tab of the live desk. Click **Run the desk** and the
+page stays on the desk, opens the office tab and starts one real cycle (the "Work all
+mail again" box is on by default, so every mail runs the full crew again; tools upsert,
+so nothing is duplicated). The office frame reads the same `/api/live` log and replays
+it event by event, so each agent is seen working in turn. When you open the office on
+saved data, each desk shows the last finished cycle instead of sitting idle.
+
+The floor shows eight cabins (Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You), each
+with a pixel sprite, a live action bubble, progress bar, typing arms, a scanning
+monitor, a moving paper tray, a steaming cup, a wall clock and a status line. Click a
+cabin to open its card, which starts on the WORK tab: a to-do list that ticks off as
+the agent works, a progress bar, the current action, the active model and the recent
+log lines. STATUS shows the to-do count, done count, model and quote. TOOLS lists the
+agent&rsquo;s tools. MODEL shows the active model and what it does for that agent. LOG
+shows the timestamped run lines. Settings on the card show the model, seat and gate.
+Nothing is sent from this page. The standalone
+<http://127.0.0.1:4173/office.html> shows the same floor.
 
 ![Pixel office after a cycle](docs/site-office.png)
 ![Pixel office while agents work](docs/office-active.png)
@@ -210,7 +226,9 @@ the model, seat and approval gate. Nothing is sent from this page.
 
 ### Career hub: jobs, research, news, offers and plans
 
-<http://127.0.0.1:4173/hub.html> holds the work around the inbox, in seven tabs:
+<http://127.0.0.1:4173/hub.html> holds the work around the inbox, in eight tabs. A
+strip at the top shows the live desk totals (mail, researched, prep kits, drafts
+waiting) and links back to the desk.
 
 | Tab | What it does |
 | --- | --- |
@@ -485,7 +503,7 @@ src/
 scripts/crash-test.mjs   pull-the-plug test
 site/index.html    single-file landing page (no build step)
 site/desk.html     live desk app: run the agents, import mail and approve drafts in the browser
-site/office.html   pixel office floor page (opened by Run the desk)
+site/office.html   pixel office floor (the Agent office tab of the live desk; also opens alone)
 site/office.js     pixel sprites, office scene, live log replay and cabin cards
 site/hub.html      career hub page: jobs, applications, research, news, offers, planner, profile
 site/hub.js        career hub logic, drafts and share links
@@ -495,7 +513,7 @@ site/crew.js       character names, roles, quotes and hand-drawn ink window port
 docs/              screenshots, demo video (docs/demo/) and feature/model/24-7 guides
 deploy/            background run files: start-night-shift.ps1, opportunity-desk.service
 fixtures/          fake emails and fake search results (.example domains only)
-tests/             62 offline tests (node:test)
+tests/             63 offline tests (node:test)
 runs/              timestamped sanitized logs kept for the hackathon
 ```
 
@@ -509,7 +527,7 @@ installed from the `@omega` scope.
 ## Checks, SonarQube Cloud and Tirion
 
 ```bash
-npm run check       # tsc --noEmit + node --test (62 tests, offline)
+npm run check       # tsc --noEmit + node --test (63 tests, offline)
 npm run crash-test  # separate pull-the-plug test
 ```
 

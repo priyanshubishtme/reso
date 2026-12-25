@@ -146,8 +146,21 @@
     if (state.data && (state.tab === 'apps' || state.tab === 'connections' || state.tab === 'jobs')) renderPanel();
     if (stillActive) scheduleQueuePoll();
   }
+  function renderDeskStrip() {
+    var el = $('#deskStrip');
+    var d = state.desk;
+    if (!el || !d || !d.stats) return;
+    var pending = d.stats.draftsByStatus.pending + (d.stats.draftsByStatus.awaiting_edit || 0);
+    el.innerHTML = '<b>From the live desk</b>' +
+      '<span><i></i>' + d.stats.emails + ' mail' + (d.stats.emails === 1 ? '' : 's') + '</span>' +
+      '<span>' + d.stats.researched + ' researched</span>' +
+      '<span>' + d.stats.prepKits + ' prep kits</span>' +
+      '<span>' + pending + ' drafts wait for you</span>' +
+      '<span class="go">Open the live desk and office →</span>';
+    el.hidden = false;
+  }
   async function refreshDesk() {
-    try { state.desk = await api('/api/state'); } catch (e) { /* deadlines are optional */ }
+    try { state.desk = await api('/api/state'); renderDeskStrip(); } catch (e) { /* deadlines are optional */ }
     if (state.tab === 'planner' && state.data) renderPanel();
   }
 

@@ -293,7 +293,12 @@
 
   var params = new URLSearchParams(location.search);
   var state = {
-    embed: params.get('embed') === '1',
+    watch: params.get('watch') === '1',
+    watchedRun: null,
+    replay: false,
+    replayDone: false,
+    focusText: '',
+    activeAgent: null,
     source: params.get('source') === 'gmail' ? 'gmail' : 'fake',
     dryRun: params.get('dryRun') !== '0',
     auto: params.get('auto') === '1',
@@ -364,9 +369,54 @@
   function renderOffice() {
     var grid = $('#cabGrid');
     grid.innerHTML = AGENTS.map(cabinHtml).join('');
+    var deco = gridToSvg(ICONS.plant, 'deco');
     var plantEl = $('.s-plant');
-    if (plantEl) plantEl.innerHTML = gridToSvg(ICONS.plant, 'deco');
+    if (plantEl) plantEl.innerHTML = deco;
+    var floorPlant = $('.floor-plant');
+    if (floorPlant) floorPlant.innerHTML = deco;
     renderStates();
+  }
+
+  // A paper note flies from one agent's desk to the next when work is handed over.
+  function flyPaper(fromId, toId) {
+    var floor = $('#officeFloor');
+    if (!floor) return;
+    var from = $('.cabin[data-agent="' + fromId + '"]', floor);
+    var to = $('.cabin[data-agent="' + toId + '"]', floor);
+    if (!from || !to) return;
+    var fr = floor.getBoundingClientRect();
+    var a = from.getBoundingClientRect();
+    var b = to.getBoundingClientRect();
+    var el = document.createElement('span');
+    el.className = 'flyer';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.left = (a.left - fr.left + a.width * 0.45) + 'px';
+    el.style.top = (a.top - fr.top + a.height * 0.3) + 'px';
+    floor.appendChild(el);
+    requestAnimationFrame(function () {
+      el.style.left = (b.left - fr.left + b.width * 0.45) + 'px';
+      el.style.top = (b.top - fr.top + b.height * 0.3) + 'px';
+    });
+    setTimeout(function () { el.classList.add('gone'); }, 700);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100);
+  }
+
+  // Agents who are not working take a short walk in the shared room.
+  function strollTick() {
+    var pool = AGENTS.filter(function (a) {
+      var ag = state.agents[a.id];
+      return ag.state === 'idle' || ag.state === 'queue' || (ag.state === 'done' && !state.running);
+    });
+    if (!pool.length) return;
+    for (var tries = 0; tries < 4; tries += 1) {
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      var cab = $('.cabin[data-agent="' + pick.id + '"]');
+      if (!cab || cab.classList.contains('stroll')) continue;
+      cab.classList.add('stroll');
+      /* eslint-disable-next-line no-loop-func */
+      (function (el) { setTimeout(function () { el.classList.remove('stroll'); }, 3000); })(cab);
+      return;
+    }
   }
 
   function statusText(a, ag) {
@@ -407,14 +457,14 @@
     set('stDraft', s ? String(s.draftsByStatus.pending) : '—');
     set('stSent', '0');
     set('modelChip', 'MODEL · ' + (d ? d.model : 'loading'));
-    set('wallBoard', s ? 'NIGHT SHIFT · ' + s.emails + ' MAILS · ' + s.draftsByStatus.pending + ' DRAFTS WAIT' : 'NIGHT SHIFT · FLOOR 01');
+    set('wallBoard', state.focusText ? state.focusText.toUpperCase() : (s ? 'NIGHT SHIFT · ' + s.emails + ' MAILS · ' + s.draftsByStatus.pending + ' DRAFTS WAIT' : 'NIGHT SHIFT · FLOOR 01'));
     var pill = $('#cycleState');
     if (pill) {
       var cls = 'state-pill big';
       var text = 'Idle';
       if (state.running) { cls += ' working'; text = 'Agents at work…'; }
       else if (state.error) { cls += ' failed'; text = 'Cycle failed'; }
-      else if (state.finished) { cls += ' done'; text = state.summary ? 'Cycle done' : 'Last cycle saved'; }
+      else if (state.finished) { cls += ' done'; text = (state.summary || state.justWatched) ? 'Cycle done' : 'Last cycle saved'; }
       pill.className = cls;
       $('i', pill).className = '';
       pill.lastChild.textContent = text;
@@ -430,9 +480,13 @@
         note.textContent = 'Cycle done: ' + sm.fetched + ' mail fetched · ' + sm.processed + ' processed · ' + sm.failed +
           ' failed · report ' + (sm.digestStatus === 'failed' ? 'FAILED' : sm.digestStatus === 'not_due' ? 'not due yet' : 'ready') + '. Nothing sent.';
         note.className = 'cycle-note ok';
+      } else if (state.finished && state.justWatched && d) {
+        note.textContent = 'Cycle done: ' + d.stats.emails + ' mail saved · ' + d.stats.researched + ' leads researched · ' +
+          pendingFor(d) + ' drafts wait for your yes. Nothing sent.';
+        note.className = 'cycle-note ok';
       } else if (state.finished && d) {
         note.textContent = 'Last saved cycle: ' + d.stats.emails + ' mail saved · ' + d.stats.researched + ' leads researched · ' +
-          pendingFor(d) + ' drafts wait for your yes. Click Run the desk to watch a fresh cycle.';
+          pendingFor(d) + ' drafts wait for your yes. Click Run a fresh cycle to watch again.';
         note.className = 'cycle-note';
       } else { note.textContent = 'Source: ' + (state.source === 'gmail' ? 'Gmail (read + draft)' : 'sample inbox (fake)') + ' · Telegram report: ' + (state.dryRun ? 'kept in browser' : 'sent when a bot is set') + '.'; note.className = 'cycle-note'; }
     }
@@ -441,7 +495,7 @@
     var runBtn = $('#runAgain');
     if (runBtn) {
       runBtn.disabled = state.running;
-      runBtn.textContent = state.running ? 'Running…' : state.finished || state.error ? 'Run again' : 'Run the desk';
+      runBtn.textContent = state.running ? 'Running…' : 'Run a fresh cycle';
     }
     var stage = $('#stage');
     if (stage) stage.dataset.running = state.running ? '1' : '0';
@@ -593,6 +647,7 @@
           '<div class="batt" title="Crew progress"><i' + (battery > 0 ? ' class="on"' : '') + '></i><i' + (battery > 1 ? ' class="on"' : '') + '></i><i' + (battery > 2 ? ' class="on"' : '') + '></i><i' + (battery > 3 ? ' class="on"' : '') + '></i></div>' +
           '<b>LV. ' + (lv < 10 ? '0' + lv : lv) + '</b>' +
           '<small>XP ' + String(xp).padStart(4, '0') + '</small>' +
+          '<small>CREW ' + Math.round((doneAgents / 7) * 100) + '%</small>' +
         '</div>' +
       '</div>' +
       '<div class="tama-scene" data-state="' + ag.state + '">' +
@@ -681,14 +736,26 @@
     });
   }
 
+  function handoff(fromId, toId, label) {
+    if (!fromId || !toId || fromId === toId) return;
+    flyPaper(fromId, toId);
+    state.lastHandoff = label || '';
+  }
+
   function applyLine(line) {
     var p = parseLine(line);
     state.lines.push(p);
     if (state.lines.length > 500) state.lines.shift();
     state.ticker = shortLine(line);
+    if (p.event === 'cycle.done') {
+      if (state.replay) state.replayDone = true;
+      renderAll();
+      return;
+    }
     var id = EVENT_AGENT[p.event];
     if (!id) return;
     var ag = state.agents[id];
+    var prev = state.activeAgent;
     if (p.event === 'collect.done') {
       parkOthers('milo');
       ag.state = 'done';
@@ -699,6 +766,7 @@
         AGENTS.forEach(function (a) { if (a.id !== 'milo' && a.id !== 'rhea' && a.id !== 'you' && state.agents[a.id].total === 0) state.agents[a.id].total = ag.total; });
       }
       state.agents.rhea.total = 1;
+      state.activeAgent = 'milo';
     } else if (p.event === 'collect.failed') {
       ag.state = 'error';
       ag.action = actionFor(p);
@@ -711,15 +779,21 @@
       ag.action = actionFor(p);
       state.agents.you.state = 'done';
       state.agents.you.action = 'Your turn: approve, edit or reject the drafts';
+      handoff('rhea', 'you', 'Morning report handed to you');
+      state.activeAgent = 'you';
     } else {
       parkOthers(id);
+      handoff(prev, id, AGENTS.find(function (x) { return x.id === id; }).name + ' took the work');
       ag.state = 'active';
       ag.event = p.event;
       var countKey = p.event.replace(/^step\./, '');
       if (COUNT_EVENTS[countKey] && p.fields.skipped !== 'true') ag.count += 1;
       ag.action = actionFor(p);
       if (p.event === 'step.digest_facts') { ag.state = 'active'; ag.action = actionFor(p); }
+      state.activeAgent = id;
     }
+    var who = AGENT_BY_ID[id];
+    if (who && ag.state !== 'idle') state.focusText = who.name + ' · ' + ag.action;
     renderAll();
   }
 
@@ -754,7 +828,8 @@
       if (!state.queue.length) {
         clearInterval(state.drain);
         state.drain = null;
-        maybeFinish();
+        if (state.replay && state.replayDone) finishReplay();
+        else maybeFinish();
         return;
       }
       applyLine(state.queue.shift());
@@ -797,6 +872,11 @@
     state.lines = [];
     state.liveRunId = null;
     state.seenCount = 0;
+    state.replay = false;
+    state.replayDone = false;
+    state.justWatched = false;
+    state.focusText = '';
+    state.activeAgent = null;
     AGENTS.forEach(function (a) { state.agents[a.id] = { state: 'idle', count: 0, total: 0, action: '', event: '' }; });
     await refreshLive();
     state.baselineRunId = state.live && state.live.activity ? state.live.activity.runId : null;
@@ -876,6 +956,10 @@
   function finishRun(s) {
     state.running = false;
     state.finished = true;
+    state.replay = false;
+    state.replayDone = false;
+    state.focusText = '';
+    state.activeAgent = null;
     if (state.poll) clearInterval(state.poll);
     var d = state.data;
     AGENTS.forEach(function (a) {
@@ -918,14 +1002,32 @@
     }
   }
 
-  /* ---------- desk page watch mode (office embedded in the live desk) ---------- */
-  function notifyParent(data) {
-    try {
-      if (window.parent && window.parent !== window) window.parent.postMessage(data, location.origin);
-    } catch (e) { /* not inside the desk page */ }
+  /* ---------- watch mode: the live desk opens this page in a new tab and runs one cycle ---------- */
+  var watchTimer = null;
+
+  function startWatch() {
+    if (watchTimer) return;
+    state.watchOpenedAt = Date.now();
+    var tries = 0;
+    watchTimer = setInterval(function () {
+      tries += 1;
+      if (tries > 80) { clearInterval(watchTimer); watchTimer = null; return; }
+      fetch('/api/live', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (live) {
+        if (!live) return;
+        state.live = live;
+        var act = live.activity;
+        if (!act || !act.runId || !act.lines || !act.lines.length || state.watchedRun === act.runId) return;
+        var lastTs = lineTs(act.lines[act.lines.length - 1]);
+        if (lastTs >= state.watchOpenedAt - 4000) {
+          state.watchedRun = act.runId;
+          if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+          replayRun(act);
+        }
+      }).catch(function () { /* try again on the next tick */ });
+    }, 300);
   }
 
-  async function watchRun() {
+  function replayRun(act) {
     if (state.poll) { clearInterval(state.poll); state.poll = null; }
     if (state.drain) { clearInterval(state.drain); state.drain = null; }
     state.started = true;
@@ -933,52 +1035,37 @@
     state.finished = false;
     state.error = null;
     state.summary = null;
+    state.justWatched = false;
     state.pendingSummary = null;
     state.lines = [];
     state.queue = [];
-    state.liveRunId = null;
+    state.liveRunId = act.runId;
     state.seenCount = 0;
+    state.focusText = '';
+    state.activeAgent = null;
+    state.replay = true;
+    state.replayDone = false;
     state.ticker = 'Opening the office floor…';
     AGENTS.forEach(function (a) { state.agents[a.id] = { state: 'idle', count: 0, total: 0, action: '', event: '' }; });
-    await refreshLive();
-    state.baselineRunId = state.live && state.live.activity ? state.live.activity.runId : null;
-    state.startTs = Date.now();
     renderAll(true);
-    state.poll = setInterval(pollLive, 260);
-    notifyParent({ type: 'od-office-ready' });
+    ingest(act.lines || []);
+    state.poll = setInterval(function () {
+      fetch('/api/live', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (live) {
+        if (!live) return;
+        state.live = live;
+        var a = live.activity;
+        if (a && a.runId === state.liveRunId) ingest(a.lines || []);
+      }).catch(function () { /* keep replaying the lines we already have */ });
+    }, 450);
   }
 
-  async function completeWatch(summary) {
+  async function finishReplay() {
+    state.replay = false;
+    state.replayDone = false;
     if (state.poll) { clearInterval(state.poll); state.poll = null; }
-    if (!state.running) {
-      await refreshState();
-      renderAll(true);
-      return;
-    }
-    // The cycle can finish between polls. Read the full live log once more so every
-    // agent is still shown working, step by step, even on a fast sample-inbox run.
-    await refreshLive();
-    var act = state.live && state.live.activity ? state.live.activity : null;
-    if (act && act.runId && act.runId !== state.baselineRunId) {
-      if (state.liveRunId !== act.runId) { state.liveRunId = act.runId; state.seenCount = 0; }
-      ingest(act.lines || []);
-    }
     await refreshState();
-    state.pendingSummary = summary || {};
-    maybeFinish();
-  }
-
-  function failWatch(message) {
-    if (state.poll) { clearInterval(state.poll); state.poll = null; }
-    if (state.drain) { clearInterval(state.drain); state.drain = null; }
-    state.running = false;
-    state.error = message || 'The cycle failed.';
-    state.pendingSummary = null;
-    AGENTS.forEach(function (a) {
-      var ag = state.agents[a.id];
-      if (ag.state === 'active') { ag.state = 'error'; ag.action = 'Stopped'; }
-    });
-    renderAll(true);
+    state.justWatched = true;
+    finishRun({});
   }
 
   /* ---------- boot ---------- */
@@ -996,13 +1083,6 @@
     if (clockEl) clockEl.textContent = nowDate() + ' · ' + nowTime();
     var wallEl = $('#wallClock');
     if (wallEl) wallEl.textContent = nowTime();
-    window.addEventListener('message', function (event) {
-      if (event.origin !== location.origin) return;
-      var data = event.data || {};
-      if (data.type === 'od-run-start') watchRun();
-      else if (data.type === 'od-run-done') completeWatch(data.summary);
-      else if (data.type === 'od-run-failed') failWatch(data.message);
-    });
     $('#cabGrid').addEventListener('click', function (event) {
       var cab = event.target.closest('.cabin');
       if (cab) selectAgent(cab.dataset.agent);
@@ -1015,10 +1095,12 @@
     });
     $('#runAgain').addEventListener('click', function () { runOnce(); });
     setInterval(tickClock, 15000);
+    setInterval(strollTick, 2600);
     refreshState().then(function () {
       applySavedState();
       renderAll(true);
-      if (state.auto && !state.started) runOnce();
+      if (state.watch) startWatch();
+      else if (state.auto && !state.started) runOnce();
     });
     refreshLive();
   }

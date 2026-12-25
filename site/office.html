@@ -3,20 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agents at work — Opportunity Desk</title>
+<title>Agent office — Opportunity Desk</title>
 <meta name="description" content="The Opportunity Desk pixel office: watch Milo, Tara, Rex, Cora, Wren, Mika and Rhea run one cycle. Click any cabin to see what that agent is doing, how it works and which model it uses.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23d9531f'/%3E%3Cpath d='M8 10.5h16v11H8z' fill='none' stroke='%23fbf6ee' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M8 12l8 6 8-6' fill='none' stroke='%23fbf6ee' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/app.css">
-<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('embed');</script>
 <style>
-/* ---------- embedded inside the live desk ---------- */
-html.embed .ohead,html.embed .ofoot,html.embed .o-intro{display:none}
-html.embed .owrap{max-width:none;padding:16px 16px 18px}
-html.embed body{background:transparent}
-html.embed .o-layout{grid-template-columns:minmax(0,1fr) 380px;gap:16px}
-html.embed .ofoot{display:none}
-
 /* ---------- page shell ---------- */
 .ohead{position:sticky;top:0;z-index:30;background:rgba(244,236,223,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:3px solid var(--ink)}
 .ohead-in{max-width:1280px;margin:0 auto;padding:0 24px;height:74px;display:flex;align-items:center;gap:14px}
@@ -66,27 +58,55 @@ html.embed .ofoot{display:none}
 .s-plant svg{width:100%;height:auto}
 .cab-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px 14px 16px}
 
-/* ---------- one cabin ---------- */
-.cabin{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;margin:0;text-align:left;background:#f6ead8;border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;color:var(--ink);overflow:hidden;transition:transform .12s,box-shadow .12s,background .15s;font:inherit}
-.cabin:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
-.cabin:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.cabin.selected{box-shadow:0 0 0 3px var(--orange),4px 4px 0 var(--ink);z-index:3}
-.cabin[data-state="active"]{background:#fbe4d2}
-.cabin[data-state="done"]{background:#f4eedd}
-.cabin[data-state="error"]{background:#f8e0da}
-.cab-wall{display:block;height:30px;background:#eee2cf;background-image:repeating-linear-gradient(90deg,rgba(28,23,18,.07) 0 2px,transparent 2px 26px);border-bottom:3px solid var(--ink);position:relative}
-.cab-poster{position:absolute;left:9px;top:7px;width:20px;height:12px;background:#fbf7f0;border:2px solid var(--ink);box-shadow:2px 1px 0 rgba(28,23,18,.25)}
-.cab-poster::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:2px;background:var(--orange)}
-.cab-name{position:absolute;top:5px;left:38px;right:34px;z-index:4;display:flex;flex-direction:column;gap:1px;padding:2px 5px;background:#fbf7f0;border:2px solid var(--ink);min-width:0}
+/* ---------- open-plan office floor: one shared room for the whole crew ---------- */
+.office-floor{position:relative;z-index:1;height:590px;overflow:hidden;background-color:#e7d5bb;background-image:repeating-linear-gradient(0deg,rgba(28,23,18,.055) 0 1px,transparent 1px 38px),repeating-linear-gradient(90deg,rgba(168,106,50,.16) 0 2px,transparent 2px 110px),linear-gradient(180deg,rgba(255,238,206,.35),rgba(168,106,50,.08))}
+.floor-rug{position:absolute;left:29%;right:29%;top:43.5%;height:13%;z-index:1;border:3px solid rgba(120,74,34,.5);border-radius:12px;background:repeating-linear-gradient(90deg,rgba(217,83,31,.18) 0 16px,rgba(251,247,240,.4) 16px 32px);box-shadow:inset 0 0 0 4px rgba(251,247,240,.35)}
+.floor-cooler{position:absolute;left:49%;top:42%;width:30px;height:58px;z-index:2;border:3px solid var(--ink);border-radius:4px;background:#cfe3e6;box-shadow:3px 3px 0 rgba(28,23,18,.22)}
+.floor-cooler::before{content:"";position:absolute;left:50%;top:-15px;width:16px;height:16px;transform:translateX(-50%);border:3px solid var(--ink);border-radius:50%;background:#9fc7d0}
+.floor-cooler::after{content:"";position:absolute;left:4px;right:4px;bottom:8px;height:16px;border:2px solid var(--ink);background:#fbf7f0}
+.floor-plant{position:absolute;left:1%;top:42%;width:34px;z-index:2}
+.floor-plant svg{width:100%;height:auto;display:block}
+.floor-table{position:absolute;right:12%;top:45%;width:64px;height:34px;z-index:2;border:3px solid var(--ink);border-radius:4px;background:#d3a878;box-shadow:3px 3px 0 rgba(28,23,18,.22)}
+.floor-table::before{content:"";position:absolute;left:8px;top:-12px;width:14px;height:12px;border:3px solid var(--ink);background:#fbf7f0}
+.floor-table::after{content:"";position:absolute;right:8px;top:-9px;width:10px;height:9px;border:3px solid var(--ink);background:var(--orange)}
+.cab-grid{position:absolute;inset:0;z-index:3;display:block;padding:0}
+
+/* ---------- one station in the shared room ---------- */
+.cabin{position:absolute;width:21.5%;height:38%;display:flex;flex-direction:column;align-items:stretch;padding:0;margin:0;text-align:left;background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer;color:var(--ink);overflow:visible;transition:transform .15s;font:inherit;z-index:3}
+.cabin:hover{transform:translateY(-4px)}
+.cabin:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+.cabin.selected{z-index:7}
+.cabin[data-state="active"]{background:transparent}
+.cabin[data-state="done"]{background:transparent}
+.cabin[data-state="error"]{background:transparent}
+.cabin[data-agent="milo"]{left:2.5%;top:3%}
+.cabin[data-agent="tara"]{left:27%;top:3%}
+.cabin[data-agent="rex"]{left:51.5%;top:3%}
+.cabin[data-agent="cora"]{left:76%;top:3%}
+.cabin[data-agent="wren"]{left:2.5%;top:57%}
+.cabin[data-agent="mika"]{left:27%;top:57%}
+.cabin[data-agent="rhea"]{left:51.5%;top:57%}
+.cabin[data-agent="you"]{left:76%;top:57%}
+.cab-wall{display:none}
+.cab-name{position:absolute;top:0;left:0;right:30px;z-index:4;display:flex;flex-direction:column;gap:1px;padding:3px 6px;background:#fbf7f0;border:2px solid var(--ink);box-shadow:2px 2px 0 rgba(28,23,18,.25);min-width:0}
 .cab-name b{font:800 12.5px/1.15 var(--mono);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cab-name i{font:600 9.5px/1.15 var(--mono);font-style:normal;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cab-flag{position:absolute;top:6px;right:6px;z-index:4;min-width:20px;height:20px;padding:0 3px;border:2px solid var(--ink);background:#fbf7f0;font:800 12px/16px var(--mono);text-align:center;color:var(--ink)}
+.cab-flag{position:absolute;top:2px;right:0;z-index:5;min-width:22px;height:22px;padding:0 3px;border:2px solid var(--ink);background:#fbf7f0;box-shadow:2px 2px 0 rgba(28,23,18,.25);font:800 12px/18px var(--mono);text-align:center;color:var(--ink)}
+.cabin.selected .cab-name{background:var(--orange-soft);box-shadow:0 0 0 3px var(--orange)}
 .cab-flag:empty{display:none}
 .cabin[data-state="active"] .cab-flag{background:var(--orange);color:#fff8ef}
 .cabin[data-state="done"] .cab-flag{background:var(--green-soft);color:var(--green)}
 .cabin[data-state="error"] .cab-flag{background:var(--red);color:#fff8ef}
-.cab-room{display:block;position:relative;height:172px;overflow:hidden;background-color:#ebd9bf;background-image:linear-gradient(rgba(28,23,18,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(28,23,18,.055) 1px,transparent 1px);background-size:16px 16px}
-.cab-sprite{position:absolute;left:50%;bottom:40px;z-index:2;width:60px;transform:translateX(-50%)}
+.cab-room{display:block;position:absolute;left:0;right:0;top:28px;bottom:24px;height:auto;overflow:visible;background:transparent}
+.cab-sprite{position:absolute;left:52%;bottom:38px;z-index:2;width:62px;transform:translateX(-50%)}
+.cabin.stroll{z-index:9}
+.cabin.stroll .cab-sprite{animation:wanderDown 3s ease-in-out}
+.cabin[data-agent="wren"].stroll .cab-sprite,.cabin[data-agent="mika"].stroll .cab-sprite,.cabin[data-agent="rhea"].stroll .cab-sprite,.cabin[data-agent="you"].stroll .cab-sprite{animation-name:wanderUp}
+@keyframes wanderDown{0%,100%{transform:translate(-50%,0)}42%,58%{transform:translate(calc(-50% + 16px),46px)}}
+@keyframes wanderUp{0%,100%{transform:translate(-50%,0)}42%,58%{transform:translate(calc(-50% - 16px),-46px)}}
+.flyer{position:absolute;z-index:20;width:16px;height:19px;background:#fbf7f0;border:2px solid var(--ink);box-shadow:2px 2px 0 rgba(28,23,18,.3);pointer-events:none;transition:left .65s cubic-bezier(.45,.05,.35,1),top .65s cubic-bezier(.45,.05,.35,1),opacity .3s .55s}
+.flyer::after{content:"";position:absolute;left:3px;top:4px;width:8px;height:2px;background:var(--orange);box-shadow:0 5px 0 var(--orange)}
+.flyer.gone{opacity:0}
 .cab-sprite svg{width:100%;height:auto;display:block}
 .cabin[data-state="active"] .cab-sprite{animation:type .42s steps(2) infinite alternate}
 .cabin[data-state="active"] .cab-sprite svg{animation:lean .5s steps(2) infinite alternate}
@@ -101,11 +121,11 @@ html.embed .ofoot{display:none}
 @keyframes cabinGlow{from{box-shadow:4px 4px 0 var(--ink)}to{box-shadow:0 0 0 3px rgba(217,83,31,.4),4px 4px 0 var(--ink)}}
 @keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
 @keyframes steam{0%{opacity:0;transform:translateY(2px)}50%{opacity:.85}100%{opacity:0;transform:translateY(-8px)}}
-.cab-bubble{position:absolute;top:7px;right:6px;z-index:5;max-width:68%;padding:4px 6px;background:#fffaf2;border:2px solid var(--ink);border-radius:3px;box-shadow:2px 2px 0 rgba(28,23,18,.3);font:600 10px/1.35 var(--mono);color:var(--ink);opacity:0;visibility:hidden;transition:opacity .15s;overflow-wrap:anywhere}
+.cab-bubble{position:absolute;top:25px;right:0;z-index:6;max-width:86%;padding:4px 6px;background:#fffaf2;border:2px solid var(--ink);border-radius:3px;box-shadow:2px 2px 0 rgba(28,23,18,.3);font:600 10px/1.35 var(--mono);color:var(--ink);opacity:0;visibility:hidden;transition:opacity .15s;overflow-wrap:anywhere}
 .cab-bubble::after{content:"";position:absolute;left:14px;bottom:-6px;width:8px;height:8px;background:#fffaf2;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
 .cabin[data-state="active"] .cab-bubble,.cabin[data-state="done"] .cab-bubble,.cabin[data-state="queue"] .cab-bubble,.cabin[data-state="error"] .cab-bubble{opacity:1;visibility:visible}
-.cab-desk{position:absolute;left:0;right:0;bottom:0;height:42px;z-index:3;background:#d3a878;background-image:repeating-linear-gradient(90deg,rgba(28,23,18,.08) 0 2px,transparent 2px 30px);border-top:3px solid var(--ink);box-shadow:inset 0 4px 0 rgba(255,255,255,.2)}
-.cab-mon{position:absolute;left:9px;bottom:30px;z-index:4;width:42px;height:32px;padding:4px;background:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 rgba(28,23,18,.35);display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden}
+.cab-desk{position:absolute;left:2%;right:2%;bottom:0;height:40px;z-index:3;background:#d3a878;background-image:repeating-linear-gradient(90deg,rgba(28,23,18,.08) 0 2px,transparent 2px 30px);border:3px solid var(--ink);box-shadow:3px 4px 0 rgba(28,23,18,.25)}
+.cab-mon{position:absolute;left:7px;bottom:32px;z-index:4;width:40px;height:30px;padding:4px;background:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 rgba(28,23,18,.35);display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden}
 .cab-mon i{display:block;height:3px;background:#54655a}
 .cab-mon i:nth-child(1){width:70%}
 .cab-mon i:nth-child(2){width:100%}
@@ -118,12 +138,12 @@ html.embed .ofoot{display:none}
 .cabin[data-state="active"] .cab-mon i:nth-child(4){animation-delay:.3s}
 .cabin[data-state="done"] .cab-mon i{background:#6fbf7c}
 .cabin[data-state="error"] .cab-mon i{background:#e06a5a}
-.cab-keys{position:absolute;left:60px;bottom:8px;z-index:4;width:44px;height:9px;background:#fbf7f0;border:2px solid var(--ink)}
-.cab-cup{position:absolute;right:10px;bottom:8px;z-index:4;width:12px;height:14px;border:2px solid var(--ink)}
+.cab-keys{position:absolute;left:54px;bottom:8px;z-index:4;width:42px;height:9px;background:#fbf7f0;border:2px solid var(--ink)}
+.cab-cup{position:absolute;right:12px;bottom:10px;z-index:4;width:12px;height:14px;border:2px solid var(--ink)}
 .cab-cup::before,.cab-cup::after{content:"";position:absolute;bottom:12px;width:3px;height:7px;background:rgba(28,23,18,.35);opacity:0}
 .cab-cup::before{left:1px}
 .cab-cup::after{right:1px;animation-delay:.5s !important}
-.cab-tray{position:absolute;right:44px;bottom:30px;z-index:4;width:24px;height:19px;display:flex;flex-direction:column-reverse;gap:2px;padding:3px;background:#c99562;border:2px solid var(--ink)}
+.cab-tray{position:absolute;right:50px;bottom:31px;z-index:4;width:24px;height:19px;display:flex;flex-direction:column-reverse;gap:2px;padding:3px;background:#c99562;border:2px solid var(--ink)}
 .cab-tray i{display:block;height:3px;background:#fbf7f0;border:1px solid var(--ink)}
 .cab-tray i:nth-child(2){width:80%;background:#f6dcc0}
 .cab-tray i:nth-child(3){width:65%;background:#f0cfa8}
@@ -131,7 +151,7 @@ html.embed .ofoot{display:none}
 .cabin[data-state="active"] .cab-tray i:nth-child(2){animation-delay:.2s}
 .cabin[data-state="active"] .cab-tray i:nth-child(3){animation-delay:.4s}
 @keyframes paper{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-.cab-progress{position:absolute;left:0;right:0;top:0;z-index:4;height:6px;background:rgba(28,23,18,.14);border-bottom:2px solid var(--ink)}
+.cab-progress{position:absolute;left:0;right:0;top:22px;z-index:4;height:7px;background:#fbf7f0;border:2px solid var(--ink)}
 .cab-progress i{display:block;height:100%;width:0;background:var(--orange);transition:width .35s ease}
 .cabin[data-state="done"] .cab-progress i{background:#6fbf7c}
 .cabin[data-state="error"] .cab-progress i{background:#e06a5a}
@@ -139,7 +159,7 @@ html.embed .ofoot{display:none}
 .cabin[data-state="active"] .cab-bubble{animation:bubbleIn .2s steps(2)}
 @keyframes keys{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 @keyframes bubbleIn{from{transform:translateY(4px);opacity:.4}to{transform:translateY(0);opacity:1}}
-.cab-foot{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#fbf7f0;border-top:3px solid var(--ink);font:700 10.5px/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden}
+.cab-foot{position:absolute;left:8%;right:8%;bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;background:#fbf7f0;border:2px solid var(--ink);box-shadow:2px 2px 0 rgba(28,23,18,.25);font:700 10px/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden}
 .cab-foot .dot{width:8px;height:8px;flex:none;background:var(--line-2)}
 .cab-foot .cab-status{overflow:hidden;text-overflow:ellipsis}
 .cabin[data-state="active"] .cab-foot{background:var(--orange-soft);color:var(--orange-ink)}
@@ -244,6 +264,21 @@ html.embed .ofoot{display:none}
 @keyframes type{from{transform:translate(-50%,0)}to{transform:translate(-50%,-3px)}}
 @keyframes blink{from{opacity:1}to{opacity:.35}}
 
+@media (max-width:760px){
+  .office-floor{height:920px}
+  .cabin{width:45%;height:21.5%}
+  .cabin[data-agent="milo"]{left:3%;top:2%}
+  .cabin[data-agent="tara"]{left:52%;top:2%}
+  .cabin[data-agent="rex"]{left:3%;top:26%}
+  .cabin[data-agent="cora"]{left:52%;top:26%}
+  .cabin[data-agent="wren"]{left:3%;top:50%}
+  .cabin[data-agent="mika"]{left:52%;top:50%}
+  .cabin[data-agent="rhea"]{left:3%;top:74%}
+  .cabin[data-agent="you"]{left:52%;top:74%}
+  .floor-rug,.floor-cooler,.floor-table{display:none}
+  .cab-sprite{width:52px}
+  .cabin.stroll .cab-sprite{animation:none}
+}
 @media (max-width:1080px){
   .o-layout{grid-template-columns:1fr}
   .card-col{position:static}
@@ -319,7 +354,7 @@ html.embed .ofoot{display:none}
       <span>Opportunity Desk</span><em>Office</em>
     </a>
     <nav class="ohead-links" aria-label="Main menu">
-      <a class="olink" href="/">Website</a>
+      <a class="olink" href="/">Home</a>
       <a class="olink" href="/desk.html">Live desk</a>
       <a class="olink" href="/hub.html">Career hub</a>
       <a class="olink olink-git" href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer">README ↗</a>
@@ -330,9 +365,9 @@ html.embed .ofoot{display:none}
 <main class="owrap">
   <div class="o-intro">
     <div>
-      <p class="o-kicker"><i aria-hidden="true"></i> Floor 01 · pixel office</p>
-      <h1>Agents at work.</h1>
-      <p class="o-sub">Milo and the crew work at these desks. Click any cabin to see that agent&rsquo;s to-do list, what it returns, which model it uses and its live log. This office also opens inside the live desk. Nothing is sent or posted without your yes.</p>
+      <p class="o-kicker"><i aria-hidden="true"></i> Floor 01 · one room, one crew</p>
+      <h1>The whole crew, one office.</h1>
+      <p class="o-sub">Milo, Tara, Rex, Cora, Wren, Mika, Rhea and you share one open floor. They work at their desks, hand papers to each other and walk around when their task is done. Click any agent to see that agent&rsquo;s to-do list, model, tools and live log. Nothing is sent or posted without your yes.</p>
     </div>
     <div class="o-meta">
       <span class="chip-model" id="modelChip">MODEL · loading</span>
@@ -357,8 +392,14 @@ html.embed .ofoot{display:none}
             <span class="s-plant"></span>
             <span class="s-win"></span>
           </div>
-          <div class="cab-grid" id="cabGrid" role="group" aria-label="Agent cabins"></div>
-          <div class="stage-ticker" id="ticker" role="status" aria-live="polite">Office floor is quiet. Click Run again to start a cycle.</div>
+          <div class="office-floor" id="officeFloor">
+            <span class="floor-rug" aria-hidden="true"></span>
+            <span class="floor-plant" aria-hidden="true"></span>
+            <span class="floor-cooler" aria-hidden="true"></span>
+            <span class="floor-table" aria-hidden="true"></span>
+            <div class="cab-grid" id="cabGrid" role="group" aria-label="Agent workstations"></div>
+          </div>
+          <div class="stage-ticker" id="ticker" role="status" aria-live="polite">Office floor is quiet. Click Run a fresh cycle to start.</div>
         </div>
       </div>
 
@@ -372,9 +413,8 @@ html.embed .ofoot{display:none}
       <p class="cycle-note" id="cycleNote" role="status" aria-live="polite"></p>
 
       <div class="floor-links">
-        <button class="pbtn" id="runAgain" type="button">Run the desk</button>
-        <a class="pbtn ghost" href="/desk.html">Open the desk to approve →</a>
-        <span class="floor-hint">Each cabin card shows the agent&rsquo;s to-do list, status, model, tools, seat and live log.</span>
+        <button class="pbtn" id="runAgain" type="button">Run a fresh cycle</button>
+        <span class="floor-hint">Click any agent to see its to-do list, status, model, tools, seat and live log. Approve drafts on the live desk.</span>
       </div>
     </section>
 

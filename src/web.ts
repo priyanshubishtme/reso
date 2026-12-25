@@ -11,6 +11,8 @@ import { ensureDirs, loadConfig, loadDotEnv, type AppConfig } from "./config.ts"
 import { DeskDb } from "./db.ts";
 import { GmailClient } from "./gmail.ts";
 import { buildPlan, fetchNews, HubDb, PLAN_TEMPLATES, rankOffers, researchTopic, searchJobs, writeHrEmail } from "./hub.ts";
+import { applyConnectionUpdates, CONNECTION_FIELDS, connectionStatus, createGitHubIssue, testConnection } from "./connections.ts";
+import { scoutBoard, type ScoutBoard } from "./scout.ts";
 import { describeError, makeRunId, RunLogger } from "./logger.ts";
 import { DeskSession } from "./night-shift.ts";
 import type {
@@ -436,6 +438,52 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
         sendJson(res, 200, { ok: true, draft: writeHrEmail(db.getProfile(), app) });
         return;
       }
+      if (path === "/api/hub/connections") {
+        const updates = body.updates !== null && typeof body.updates === "object" ? (body.updates as Record<string, unknown>) : null;
+        if (updates === null) throw new HttpError(400, "Send an updates object with the keys to save.");
+        const saved = applyConnectionUpdates(config.cwd, updates, process.env);
+        sendJson(res, 200, { ok: true, saved: saved.updated, connections: connectionStatus(process.env) });
+        return;
+      }
+      if (path === "/api/hub/connections/test") {
+        const key = typeof body.key === "string" ? body.key : "";
+        if (!CONNECTION_FIELDS.some((field) => field.key === key)) throw new HttpError(400, "Unknown connection key.");
+        const result = await testConnection(key, process.env, fetch);
+        sendJson(res, 200, { ok: true, passed: result.ok, message: result.message, connections: connectionStatus(process.env) });
+        return;
+      }
+      if (path === "/api/hub/scout") {
+        const boards: ScoutBoard[] = ["internshala", "unstop", "linkedin", "apna", "any"];
+        const board = typeof body.board === "string" && boards.includes(body.board as ScoutBoard) ? (body.board as ScoutBoard) : null;
+        if (board === null) throw new HttpError(400, "Pick a board: internshala, unstop, linkedin, apna or any.");
+        try {
+          const result = await scoutBoard({
+            board,
+            query: typeof body.query === "string" ? body.query : "",
+            url: typeof body.url === "string" ? body.url : ""
+          });
+          sendJson(res, 200, { ok: true, ...result });
+        } catch (error) {
+          throw new HttpError(502, error instanceof Error ? error.message : "The headless scout could not read this page.");
+        }
+        return;
+      }
+      if (path === "/api/hub/github/issue") {
+        const token = (process.env.GITHUB_TOKEN ?? "").trim();
+        const repo = typeof body.repo === "string" && body.repo.trim().length > 0 ? body.repo : (process.env.GITHUB_REPO ?? "").trim();
+        try {
+          const issue = await createGitHubIssue({
+            token,
+            repo,
+            title: typeof body.title === "string" ? body.title : "",
+            body: typeof body.body === "string" ? body.body : ""
+          }, fetch);
+          sendJson(res, 200, { ok: true, issue });
+        } catch (error) {
+          throw new HttpError(400, error instanceof Error ? error.message : "Could not create the GitHub issue.");
+        }
+        return;
+      }
       throw new HttpError(404, `Unknown API route: POST ${path}`);
     } finally {
       db.close();
@@ -706,6 +754,10 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     }
     if (path === "/api/hub/state" && req.method === "GET") {
       sendJson(res, 200, await buildHubState(configFor()));
+      return;
+    }
+    if (path === "/api/hub/connections" && req.method === "GET") {
+      sendJson(res, 200, { ok: true, connections: connectionStatus(process.env) });
       return;
     }
     if ((path === "/api/hub/jobs" || path === "/api/hub/news") && req.method === "GET") {

@@ -232,6 +232,33 @@ test("digest due helpers use local time and the force flag", () => {
   assert.equal(todayDigestKey(new Date(2026, 11, 24, 8, 0)), "2026-12-24");
 });
 
+test("a fresh cycle works finished mail again without duplicates", async () => {
+  const h = makeHarness({}, "fresh-cycle");
+  const session = new DeskSession(h.config, h.logger);
+  try {
+    const first = await session.runCycle({ forceDigest: true });
+    assert.equal(first.processed, 5);
+    const skipped = await session.runCycle({ forceDigest: true });
+    assert.equal(skipped.processed, 0);
+    assert.equal(skipped.skipped, 5);
+
+    const fresh = await session.runCycle({ forceDigest: true, reprocess: true });
+    assert.equal(fresh.processed, 5);
+    assert.equal(fresh.skipped, 0);
+    assert.equal(fresh.failed, 0);
+    const stats = session.db.stats();
+    assert.equal(stats.emails, 5);
+    assert.equal(stats.draftsByStatus.pending, 10);
+    assert.equal(stats.prepKits, 4);
+    const log = readFileSync(h.logger.logPath, "utf8");
+    assert.match(log, /email\.reprocess/);
+    assert.match(log, /step\.save_draft/);
+  } finally {
+    session.close();
+    h.cleanup();
+  }
+});
+
 test("a short night shift writes start and end logs and saves memory", async () => {
   const h = makeHarness({ digestHour: 23 }, "short-shift");
   const session = new DeskSession(h.config, h.logger);

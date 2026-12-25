@@ -290,7 +290,7 @@ export class DeskSession {
     return { checked: updates.length, handled };
   }
 
-  async runCycle(options: { forceDigest?: boolean } = {}): Promise<CycleSummary> {
+  async runCycle(options: { forceDigest?: boolean; reprocess?: boolean } = {}): Promise<CycleSummary> {
     const collection = await this.collectEmails();
     const summary: CycleSummary = {
       fetched: collection.fetched,
@@ -306,6 +306,18 @@ export class DeskSession {
 
     for (const email of this.db.listEmails(500)) {
       const checkpointFile = checkpointPath(this.config.dataDir, "opportunity-email", email.id);
+      if (options.reprocess === true) {
+        // A fresh cycle works every mail again. Tools use idempotent upserts, so no duplicates appear.
+        const finished = readSavedCheckpoint(checkpointFile);
+        if (finished !== null && finished.checkpoint.phase === "finished") {
+          try {
+            unlinkSync(checkpointFile);
+            this.logger.info("email.reprocess", { emailId: email.id });
+          } catch {
+            // A missing checkpoint still lets the workflow start fresh.
+          }
+        }
+      }
       const saved = readSavedCheckpoint(checkpointFile);
       const wasIncomplete = saved !== null && saved.checkpoint.phase !== "finished";
       const status = await this.processEmail(email.id);
@@ -316,6 +328,19 @@ export class DeskSession {
         summary.skipped += 1;
       } else {
         summary.failed += 1;
+      }
+    }
+
+    if (options.reprocess === true) {
+      const digestFile = checkpointPath(this.config.dataDir, "morning-digest", summary.digestKey);
+      const finishedDigest = readSavedCheckpoint(digestFile);
+      if (finishedDigest !== null && finishedDigest.checkpoint.phase === "finished") {
+        try {
+          unlinkSync(digestFile);
+          this.logger.info("digest.reprocess", { digestKey: summary.digestKey });
+        } catch {
+          // A missing checkpoint still lets the report run again.
+        }
       }
     }
 

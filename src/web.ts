@@ -623,6 +623,7 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     const body = await readJsonBody(req);
     const source = body.source === "gmail" ? "gmail" : "fake";
     const dryRun = body.dryRun === true;
+    const fresh = body.fresh === true;
     const base = configFor();
     if (source === "gmail" && base.gmail === null) {
       throw new HttpError(
@@ -638,7 +639,7 @@ export function createDeskServer(options: DeskServerOptions = {}): DeskServer {
     const logger = new RunLogger({ runsDir: config.runsDir, runId, echo: !quiet });
     const session = new DeskSession(config, logger);
     try {
-      const summary = await session.runCycle({ forceDigest: true });
+      const summary = await session.runCycle({ forceDigest: true, reprocess: fresh });
       sendJson(res, 200, { ok: true, runId, summary, logPath: logger.logPath });
     } finally {
       session.close();

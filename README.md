@@ -198,8 +198,10 @@ Click **Run the desk** on the live desk and the browser opens
 office: eight cabins (Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You), each with a
 pixel sprite, a live action bubble and a status line. The run log is polled from
 `/api/live` and replayed event by event, so each agent is seen working in turn.
-Click a cabin to open its card: mood hearts, level and XP, feeling line, and tabs for
-status, tools, the active model and that agent's log lines. Settings on the card show
+Each cabin shows a progress bar, a typing desk and a paper tray that move while the agent works.
+Click a desk to open its card, which starts on the new WORK tab: a four-step task list that ticks
+off as the agent works, the current action and the recent log lines. Other tabs show mood
+hearts, level and XP, feeling, tools, the active model and the full agent log. Settings on the card show
 the model, seat and approval gate. Nothing is sent from this page.
 
 ![Pixel office after a cycle](docs/site-office.png)
@@ -219,13 +221,43 @@ the model, seat and approval gate. Nothing is sent from this page.
 | Offers | Save student packs, credits, courses or passes with code, expiry and how-to. Offers are ranked by claimed first, then verified, then expiry, with day counts |
 | Planner | Next-up list combines tasks, expiring offers and desk deadlines. Add tasks with due dates and priority, or turn a starter plan (documents, driving licence, interview week) into dated tasks |
 | Profile | Name, email, target role, skills, links and resume text, kept in local SQLite for search defaults and HR email drafts |
-| Connections | Paste API keys for Gmail, Telegram, GitHub, Tavily and the model. Keys are saved to the local `.env` file, never shown back in the browser, and used by the running server at once. Test buttons check GitHub, Telegram, Gmail and the repo. GitHub issues can be created from any tracked role or research note |
+| Connections | Paste API keys for Gmail (including `GMAIL_USER` + `GMAIL_APP_PASSWORD` for sending), Telegram, GitHub, Tavily and the model. Keys are saved to the local `.env` file, never shown back in the browser, and used by the running server at once. Test buttons check GitHub, Telegram, Gmail and the repo. GitHub issues can be created from any tracked role or research note |
 
 ![Career hub jobs](docs/site-hub-jobs.png)
 ![Career hub applications](docs/site-hub-apps.png)
 ![Career hub planner](docs/site-hub-planner.png)
 ![Career hub research](docs/site-hub-research.png)
 ![Career hub offers](docs/site-hub-offers.png)
+
+### Login browser, auto-apply, Gmail send and the background queue
+
+- **Login browser**: the Applications tab has login buttons for LinkedIn, Unstop,
+  Internshala and Apna. Each opens the login page in a visible Edge or Chrome window
+  with its own profile in `data/browser-profile`. Log in there yourself. The hub never
+  asks for or stores your password; the browser keeps the session.
+- **Fill form / Auto-apply**: each tracked role with a link has "Fill form in browser"
+  and "Auto-apply (fill + submit)". The hub reuses the same browser profile to open the
+  role page, fills empty fields from your Profile (name, email, phone, city, links,
+  skills and a cover note built from your resume text) and, for Auto-apply, clicks the
+  submit button. If the page asks for a login it says so. If it sees a captcha it fills
+  but does not submit. File uploads are counted and left for you.
+- **Background queue**: "Run auto-apply in background" and scout jobs can be queued.
+  Jobs run one by one while `npm run site` runs, and the history is saved in
+  `data/hub-queue.json`. There is no timer: jobs start when you add them, and a job cut
+  off by a server stop is marked failed at the next start.
+- **Gmail send**: after a draft is written, "Send via Gmail" sends it after a confirm
+  dialog. It uses your Gmail app password (`GMAIL_USER` + `GMAIL_APP_PASSWORD`) or the
+  OAuth trio with the `gmail.send` scope. Sending advances `saved`/`preparing` to
+  `applied` and adds a note.
+- **WhatsApp**: "Open WhatsApp Web" opens a prefilled chat in your own browser; you
+  press send. Automated WhatsApp sending is not built.
+
+What was tested: the form-fill script filled a real HTML form in headless Edge (email,
+first and last name, cover note) and clicked its submit button; the login browser opened
+a real board login page, stayed running and reported a login wall on apply; the new API
+logic is unit-tested with a fake SMTP server and mocked GitHub/Gmail fetches. Real board
+forms, a real Gmail send and a real GitHub issue still need your own login and keys, so
+they were not tested live.
 
 ### Live desk: use the agents from the browser
 
@@ -446,6 +478,9 @@ src/
   night-shift.ts   DeskSession: collect, process, digest, approvals, loop
   cli.ts           command line
   hub.ts           profile, applications, research, offers, to-dos, plan templates + job/news/research fetchers
+  browser-session.ts login browser (persistent profile) + form fill / auto-submit
+  mail.ts          Gmail send: app-password SMTP or Gmail API, MIME builder
+  queue.ts         background job queue saved in data/hub-queue.json
   web.ts           local website server + JSON API for the live desk, office and hub (npm run site)
 scripts/crash-test.mjs   pull-the-plug test
 site/index.html    single-file landing page (no build step)
@@ -460,7 +495,7 @@ site/crew.js       character names, roles, quotes and hand-drawn ink window port
 docs/              screenshots, demo video (docs/demo/) and feature/model/24-7 guides
 deploy/            background run files: start-night-shift.ps1, opportunity-desk.service
 fixtures/          fake emails and fake search results (.example domains only)
-tests/             55 offline tests (node:test)
+tests/             62 offline tests (node:test)
 runs/              timestamped sanitized logs kept for the hackathon
 ```
 
@@ -474,7 +509,7 @@ installed from the `@omega` scope.
 ## Checks, SonarQube Cloud and Tirion
 
 ```bash
-npm run check       # tsc --noEmit + node --test (55 tests, offline)
+npm run check       # tsc --noEmit + node --test (62 tests, offline)
 npm run crash-test  # separate pull-the-plug test
 ```
 
@@ -516,13 +551,18 @@ npm run crash-test  # separate pull-the-plug test
   change their markup, ask for a login or show a captcha; then the scout returns
   fewer or no cards. It was tested live with real pages on Internshala, Unstop,
   LinkedIn Jobs and Apna in headless Edge.
-- Auto-submitting applications, automated logins, email sending and posting are not
-  built. The hub prepares the tracker entry, drafts and GitHub issues; you submit and
-  send. Gmail stays read + draft, and Telegram stays approval-only.
-- The Connections tab saves keys to the local `.env` file. Live Gmail, Telegram,
-  GitHub and model calls need your own keys. Key saving, key tests and the GitHub
-  issue call are covered with mocked tests; the GitHub issue call was not run with a
-  real token here.
+- Auto-apply fills forms by matching field labels and names. It was tested on a local
+  test form, not on real LinkedIn, Unstop, Internshala or Apna forms. Those sites can
+  change markup, use custom dropdowns, captchas, file uploads or extra steps; expect
+  to finish some forms by hand in the login browser window. The hub never logs in and
+  never stores passwords.
+- Gmail sending and GitHub issue creation were tested with a fake SMTP server and
+  mocked fetches, not with real keys here. Gmail OAuth needs the `gmail.send` scope;
+  the app password path uses smtp.gmail.com:465.
+- Automated WhatsApp sending, scheduled runs (a timer or cron), and public hosting are
+  not built. The background queue runs only while the local server is running.
+- The live desk approval flow still never sends Gmail; only the hub's explicit Send
+  button sends. Telegram stays approval-only.
 - WhatsApp has no free bot API here, so the hub opens a WhatsApp share link with the
   draft text. Real WhatsApp Business API calls need a Meta business account and
   tokens. Gmail sends/drafts still use the existing approval gate in the live desk.

@@ -212,13 +212,14 @@ the model, seat and approval gate. Nothing is sent from this page.
 
 | Tab | What it does |
 | --- | --- |
-| Jobs | Searches the public feeds of Arbeitnow, Remotive and RemoteOK for roles (no key needed), shows source counts and gives direct search links for Internshala, Unstop (jobs and hackathons), LinkedIn Jobs and Apna. Any role can be added to the tracker |
+| Jobs | Searches the public feeds of Arbeitnow, Remotive and RemoteOK for roles (no key needed), shows source counts and gives direct search links for Internshala, Unstop (jobs and hackathons), LinkedIn Jobs and Apna. The headless browser scout opens a public board (Internshala, Unstop, LinkedIn, Apna or any URL) in headless Edge or Chrome, reads the visible cards and returns links to add. Any role can be added to the tracker |
 | Applications | Track every saved role through `saved`, `preparing`, `applied`, `interview`, `offer` or `rejected`. Keep the HR email and notes, and write an HR email draft from your saved profile with copy, Gmail compose, mail app and WhatsApp share buttons |
 | Research | Reads Wikipedia articles and a DuckDuckGo summary for a topic and saves a note with key points and source links |
 | News | Shows stories from the last 24 hours on Hacker News, ranked by points, with an optional keyword |
 | Offers | Save student packs, credits, courses or passes with code, expiry and how-to. Offers are ranked by claimed first, then verified, then expiry, with day counts |
 | Planner | Next-up list combines tasks, expiring offers and desk deadlines. Add tasks with due dates and priority, or turn a starter plan (documents, driving licence, interview week) into dated tasks |
 | Profile | Name, email, target role, skills, links and resume text, kept in local SQLite for search defaults and HR email drafts |
+| Connections | Paste API keys for Gmail, Telegram, GitHub, Tavily and the model. Keys are saved to the local `.env` file, never shown back in the browser, and used by the running server at once. Test buttons check GitHub, Telegram, Gmail and the repo. GitHub issues can be created from any tracked role or research note |
 
 ![Career hub jobs](docs/site-hub-jobs.png)
 ![Career hub applications](docs/site-hub-apps.png)
@@ -459,7 +460,7 @@ site/crew.js       character names, roles, quotes and hand-drawn ink window port
 docs/              screenshots, demo video (docs/demo/) and feature/model/24-7 guides
 deploy/            background run files: start-night-shift.ps1, opportunity-desk.service
 fixtures/          fake emails and fake search results (.example domains only)
-tests/             49 offline tests (node:test)
+tests/             55 offline tests (node:test)
 runs/              timestamped sanitized logs kept for the hackathon
 ```
 
@@ -473,7 +474,7 @@ installed from the `@omega` scope.
 ## Checks, SonarQube Cloud and Tirion
 
 ```bash
-npm run check       # tsc --noEmit + node --test (49 tests, offline)
+npm run check       # tsc --noEmit + node --test (55 tests, offline)
 npm run crash-test  # separate pull-the-plug test
 ```
 
@@ -510,10 +511,18 @@ npm run crash-test  # separate pull-the-plug test
 - DuckDuckGo Instant Answer often returns no results for niche hackathons. The verdict
   then stays `skip` with the reason "No source links found". Use Tavily or the fixture
   search for a richer demo.
-- The career hub does not log in to or scrape Internshala, Unstop, LinkedIn or Apna,
-  and it never auto-submits an application. It searches public job feeds
-  (Arbeitnow, Remotive, RemoteOK), gives direct search links for those boards, and
-  prepares the tracker entry and HR email draft for you. Sending stays with you.
+- The hub's headless scout reads public pages without logging in. It needs Edge or
+  Chrome on the computer (set `SCOUT_BROWSER` to choose the browser path). Sites can
+  change their markup, ask for a login or show a captcha; then the scout returns
+  fewer or no cards. It was tested live with real pages on Internshala, Unstop,
+  LinkedIn Jobs and Apna in headless Edge.
+- Auto-submitting applications, automated logins, email sending and posting are not
+  built. The hub prepares the tracker entry, drafts and GitHub issues; you submit and
+  send. Gmail stays read + draft, and Telegram stays approval-only.
+- The Connections tab saves keys to the local `.env` file. Live Gmail, Telegram,
+  GitHub and model calls need your own keys. Key saving, key tests and the GitHub
+  issue call are covered with mocked tests; the GitHub issue call was not run with a
+  real token here.
 - WhatsApp has no free bot API here, so the hub opens a WhatsApp share link with the
   draft text. Real WhatsApp Business API calls need a Meta business account and
   tokens. Gmail sends/drafts still use the existing approval gate in the live desk.

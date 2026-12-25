@@ -284,6 +284,17 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
   .block{padding:18px 16px}
   .foot{flex-direction:column}
 }
+
+/* ---------- office tab: the pixel office lives inside the live desk ---------- */
+.office-wrap{margin-top:4px}
+.office-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px}
+.office-bar b{display:block;font:700 18px/1.2 var(--sans);letter-spacing:-.015em}
+.office-bar span{display:block;margin-top:3px;font:500 12.5px/1.55 var(--mono);color:var(--muted)}
+.office-frame{display:block;width:100%;height:1180px;border:1.5px solid var(--ink);border-radius:18px;background:#e5d2b7;box-shadow:6px 6px 0 var(--paper-3);transition:height .25s ease}
+.office-hint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font:500 12.5px/1.6 var(--mono);color:var(--muted)}
+@media (max-width:640px){
+  .office-frame{height:1560px;border-radius:12px;box-shadow:4px 4px 0 var(--paper-3)}
+}
 </style>
 </head>
 <body>
@@ -330,13 +341,14 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
         </select>
       </div>
       <label class="check"><input type="checkbox" id="dryRun"> Keep delivery in the browser: do not post the report to Telegram</label>
+      <label class="check"><input type="checkbox" id="freshRun" checked> Work all mail again so the office shows the full cycle</label>
       <button class="btn btn-primary btn-block btn-lg" id="runBtn" type="button">Run the desk <span aria-hidden="true">→</span></button>
       <div class="secondary-row">
         <button class="btn btn-outline btn-sm" id="pollBtn" type="button">Check Telegram</button>
-        <a class="btn btn-outline btn-sm" href="/office.html">Agent office</a>
+        <a class="btn btn-outline btn-sm" href="?tab=office" data-goto="office">Agent office</a>
         <a class="btn btn-outline btn-sm" href="?tab=import" data-goto="import">Import mail</a>
       </div>
-      <p class="run-note" id="runNote" role="status" aria-live="polite">One click opens the agent office and runs the full cycle: Milo, Tara, Rex, Cora, Wren, Mika and Rhea. You can also open the office from the link below.</p>
+      <p class="run-note" id="runNote" role="status" aria-live="polite">One click runs the full cycle and opens the agent office on this page: Milo, Tara, Rex, Cora, Wren, Mika and Rhea. Watch each agent work, then approve the drafts.</p>
     </div>
   </section>
 
@@ -411,6 +423,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     { id: 'drafts', label: 'Drafts' },
     { id: 'timeline', label: 'Timeline' },
     { id: 'report', label: 'Morning report' },
+    { id: 'office', label: 'Agent office' },
     { id: 'import', label: 'Import' },
     { id: 'setup', label: 'Setup' }
   ];
@@ -652,7 +665,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
 
   function renderTabs(d) {
     var pending = d.stats.draftsByStatus.pending + (d.stats.draftsByStatus.awaiting_edit || 0);
-    var counts = { inbox: d.stats.emails, research: d.stats.opportunities, prep: d.stats.prepKits || 0, drafts: pending, timeline: d.opportunities.length, report: d.digest ? 1 : 0, import: null, setup: null };
+    var counts = { inbox: d.stats.emails, research: d.stats.opportunities, prep: d.stats.prepKits || 0, drafts: pending, timeline: d.opportunities.length, report: d.digest ? 1 : 0, office: null, import: null, setup: null };
     $('#tabs').innerHTML = TABS.map(function (t) {
       var n = counts[t.id];
       return '<button class="tab" role="tab" type="button" id="tab-' + t.id + '" aria-selected="' + (state.tab === t.id) + '" aria-controls="panel" data-tab="' + t.id + '">' +
@@ -988,8 +1001,21 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     return incidents + '<div class="setup-grid">' + cards + '</div>' + modelBlock + modelNowBlock + backgroundBlock + baseline + activity + commands;
   }
 
+  function officePanelHtml() {
+    return '<div class="office-wrap">' +
+      '<div class="office-bar"><div><b>Agent office</b><span>Live view of the same desk. Click a cabin to see that agent at work, its model, tools and log.</span></div>' +
+      '<a class="btn btn-outline btn-sm" href="/office.html" target="_blank" rel="noopener">Open the office alone ↗</a></div>' +
+      '<iframe id="officeFrame" class="office-frame" src="/office.html?embed=1" title="Opportunity Desk agent office" loading="eager"></iframe>' +
+      '<p class="office-hint">The office reads the same run as this desk. <a href="?tab=report" data-goto="report">Morning report</a> · <a href="?tab=drafts" data-goto="drafts">Drafts waiting</a></p>' +
+    '</div>';
+  }
+
   function renderPanel(d) {
     var panel = $('#panel');
+    if (state.tab === 'office' && $('#officeFrame')) {
+      panel.setAttribute('aria-labelledby', 'tab-office');
+      return;
+    }
     var html = '';
     if (state.tab === 'inbox') html = inboxHtml(d);
     else if (state.tab === 'research') html = researchHtml(d);
@@ -997,10 +1023,63 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     else if (state.tab === 'drafts') html = draftsHtml(d);
     else if (state.tab === 'timeline') html = timelineHtml(d);
     else if (state.tab === 'report') html = reportHtml(d);
+    else if (state.tab === 'office') html = officePanelHtml();
     else if (state.tab === 'import') html = importHtml(d);
     else html = setupHtml(d);
     panel.innerHTML = html;
     panel.setAttribute('aria-labelledby', 'tab-' + state.tab);
+    if (state.tab === 'office') syncOfficeHeight();
+  }
+
+  function syncOfficeHeight() {
+    var frame = $('#officeFrame');
+    if (!frame) return;
+    try {
+      var doc = frame.contentDocument;
+      if (!doc || !doc.body) return;
+      var h = doc.documentElement.scrollHeight + 24;
+      if (h > 400 && Math.abs(h - frame.offsetHeight) > 12) frame.style.height = h + 'px';
+    } catch (e) { /* same origin only; keep the default height */ }
+  }
+  setInterval(function () {
+    if (state.tab === 'office' && !document.hidden) syncOfficeHeight();
+  }, 900);
+
+  function postOffice(data) {
+    var frame = $('#officeFrame');
+    if (!frame || !frame.contentWindow) return false;
+    try { frame.contentWindow.postMessage(data, location.origin); return true; } catch (e) { return false; }
+  }
+
+  function waitOffice(type, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(fin, ms);
+      function onMsg(event) {
+        if (event.origin !== location.origin || !event.data || event.data.type !== type) return;
+        fin();
+      }
+      function fin() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        window.removeEventListener('message', onMsg);
+        resolve();
+      }
+      window.addEventListener('message', onMsg);
+    });
+  }
+
+  function ensureOfficeFrame() {
+    var frame = $('#officeFrame');
+    if (!frame) return Promise.resolve();
+    if (frame.dataset.loaded === '1') return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin() { if (done) return; done = true; resolve(); }
+      frame.addEventListener('load', function () { frame.dataset.loaded = '1'; fin(); });
+      setTimeout(fin, 3000);
+    });
   }
 
   function syncSourceControl(d) {
@@ -1041,8 +1120,10 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     btn.disabled = on;
     btn.innerHTML = on ? 'Agents at work…' : 'Run the desk <span aria-hidden="true">→</span>';
     var pill = $('#rcState');
-    pill.className = 'state-pill ' + (on ? 'working' : '');
-    pill.innerHTML = '<i></i>' + (on ? 'Working…' : 'Idle');
+    if (on) {
+      pill.className = 'state-pill working';
+      pill.innerHTML = '<i></i>Working…';
+    }
     $('#pollBtn').disabled = on || state.pollBusy;
     if (on) startPipeAnimation(); else stopPipeAnimation();
   }
@@ -1066,22 +1147,49 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     return 'report ready';
   }
 
-  function officeUrl() {
-    var params = new URLSearchParams();
-    params.set('auto', '1');
-    params.set('source', $('#source').value === 'gmail' ? 'gmail' : 'fake');
-    params.set('dryRun', $('#dryRun').checked ? '1' : '0');
-    return '/office.html?' + params.toString();
-  }
-
-  function runDesk() {
+  async function runDesk() {
     if (state.busy) return;
+    state.busy = true;
+    setRunBusy(true);
     var note = $('#runNote');
     if (note) {
       note.classList.remove('err');
-      note.textContent = 'Opening the agent office. The crew runs on that page and shows each agent at work.';
+      note.textContent = 'Agents are at work. The office tab shows each one live.';
     }
-    window.location.href = officeUrl();
+    switchTab('office');
+    try {
+      await ensureOfficeFrame();
+      postOffice({ type: 'od-run-start' });
+      await waitOffice('od-office-ready', 700);
+      var freshEl = $('#freshRun');
+      var res = await api('/api/run', {
+        method: 'POST',
+        body: {
+          source: $('#source').value === 'gmail' ? 'gmail' : 'fake',
+          dryRun: $('#dryRun').checked,
+          fresh: freshEl ? freshEl.checked : true
+        }
+      });
+      var summary = res.summary || {};
+      setRunDone();
+      if (note) note.textContent = 'Cycle done: ' + (summary.processed || 0) + ' mail processed, ' + (summary.skipped || 0) + ' skipped, ' + (summary.failed || 0) + ' failed. Nothing sent.';
+      toast('Cycle done. ' + (summary.processed || 0) + ' mail worked, ' + (summary.failed || 0) + ' failed.');
+      postOffice({ type: 'od-run-done', summary: summary });
+      await load();
+    } catch (error) {
+      var pill = $('#rcState');
+      pill.className = 'state-pill';
+      pill.innerHTML = '<i></i>Run failed';
+      if (note) {
+        note.classList.add('err');
+        note.textContent = error.message || 'The cycle failed.';
+      }
+      postOffice({ type: 'od-run-failed', message: error.message || 'The cycle failed.' });
+      toast(error.message || 'The cycle failed.', true);
+    } finally {
+      state.busy = false;
+      setRunBusy(false);
+    }
   }
 
   $('#runBtn').addEventListener('click', runDesk);

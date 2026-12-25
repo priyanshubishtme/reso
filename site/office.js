@@ -125,11 +125,14 @@
       px(g, 12, 1, INK); px(g, 13, 2, INK); px(g, 13, 3, INK);
       rct(g, 1, 5, 2, 3, ORANGE); rct(g, 13, 5, 2, 3, ORANGE);
       px(g, 10, 14, ORANGE); px(g, 11, 15, ORANGE); rct(g, 9, 15, 2, 2, '#f0c24b');
+      rct(g, 1, 3, 2, 3, INK); rct(g, 13, 3, 2, 3, INK);
+      px(g, 1, 4, ORANGE); px(g, 13, 4, ORANGE);
     } else if (sp.style === 'bob') {
       rct(g, 2, 5, 2, 5, H); rct(g, 12, 5, 2, 5, H);
       rct(g, 2, 4, 2, 1, ORANGE);
       px(g, 8, 14, ORANGE);
       rct(g, 11, 16, 1, 3, WHITE); px(g, 11, 18, ORANGE);
+      rct(g, 4, 15, 2, 2, WHITE); px(g, 4, 15, ORANGE);
     } else if (sp.style === 'glasses') {
       rct(g, 4, 6, 4, 3, INK); rct(g, 5, 7, 2, 1, '#fff3dc'); px(g, 6, 7, INK);
       rct(g, 8, 6, 4, 3, INK); rct(g, 9, 7, 2, 1, '#fff3dc'); px(g, 10, 7, INK);
@@ -290,6 +293,7 @@
 
   var params = new URLSearchParams(location.search);
   var state = {
+    embed: params.get('embed') === '1',
     source: params.get('source') === 'gmail' ? 'gmail' : 'fake',
     dryRun: params.get('dryRun') !== '0',
     auto: params.get('auto') === '1',
@@ -403,13 +407,14 @@
     set('stDraft', s ? String(s.draftsByStatus.pending) : '—');
     set('stSent', '0');
     set('modelChip', 'MODEL · ' + (d ? d.model : 'loading'));
+    set('wallBoard', s ? 'NIGHT SHIFT · ' + s.emails + ' MAILS · ' + s.draftsByStatus.pending + ' DRAFTS WAIT' : 'NIGHT SHIFT · FLOOR 01');
     var pill = $('#cycleState');
     if (pill) {
       var cls = 'state-pill big';
       var text = 'Idle';
       if (state.running) { cls += ' working'; text = 'Agents at work…'; }
       else if (state.error) { cls += ' failed'; text = 'Cycle failed'; }
-      else if (state.finished) { cls += ' done'; text = 'Cycle done'; }
+      else if (state.finished) { cls += ' done'; text = state.summary ? 'Cycle done' : 'Last cycle saved'; }
       pill.className = cls;
       $('i', pill).className = '';
       pill.lastChild.textContent = text;
@@ -425,6 +430,10 @@
         note.textContent = 'Cycle done: ' + sm.fetched + ' mail fetched · ' + sm.processed + ' processed · ' + sm.failed +
           ' failed · report ' + (sm.digestStatus === 'failed' ? 'FAILED' : sm.digestStatus === 'not_due' ? 'not due yet' : 'ready') + '. Nothing sent.';
         note.className = 'cycle-note ok';
+      } else if (state.finished && d) {
+        note.textContent = 'Last saved cycle: ' + d.stats.emails + ' mail saved · ' + d.stats.researched + ' leads researched · ' +
+          pendingFor(d) + ' drafts wait for your yes. Click Run the desk to watch a fresh cycle.';
+        note.className = 'cycle-note';
       } else { note.textContent = 'Source: ' + (state.source === 'gmail' ? 'Gmail (read + draft)' : 'sample inbox (fake)') + ' · Telegram report: ' + (state.dryRun ? 'kept in browser' : 'sent when a bot is set') + '.'; note.className = 'cycle-note'; }
     }
     var ticker = $('#ticker');
@@ -488,23 +497,35 @@
     });
   }
 
+  function stageInfo(a, ag) {
+    var stages = a.stages || [];
+    var pct = ag.total > 0 ? ag.count / ag.total : (ag.state === 'done' || (a.id === 'you' && state.finished) ? 1 : 0);
+    if (ag.state === 'error') pct = 0;
+    pct = Math.max(0, Math.min(1, pct));
+    return { stages: stages, pct: pct, reached: Math.round(pct * stages.length) };
+  }
+  function todoHtml(a, ag) {
+    var info = stageInfo(a, ag);
+    return info.stages.map(function (s, i) {
+      var cls = i < info.reached ? 'done' : (ag.state === 'active' && i === info.reached ? 'now' : '');
+      return '<li class="' + cls + '"><i>' + (i < info.reached ? '✓' : String(i + 1)) + '</i><span>' + esc(s) + '</span></li>';
+    }).join('');
+  }
   function panelHtml(a, ag, tab) {
     var d = state.data;
+    var model = d ? d.model : 'loading…';
     if (tab === 'work') {
-      var stages = a.stages || [];
-      var pct = ag.total > 0 ? ag.count / ag.total : (ag.state === 'done' || (a.id === 'you' && state.finished) ? 1 : 0);
-      var reached = Math.round(pct * stages.length);
-      var stageHtml = stages.map(function (s, i) {
-        var cls = i < reached ? 'done' : (ag.state === 'active' && i === reached ? 'now' : '');
-        return '<li class="' + cls + '"><i>' + (i < reached ? '✓' : String(i + 1)) + '</i><span>' + esc(s) + '</span></li>';
-      }).join('');
+      var info = stageInfo(a, ag);
       var workLines = logLinesFor(a.id).slice(-4).map(function (l) { return esc(shortLine(l.raw)); });
       var doing = ag.action || feelingFor(a, ag);
       var workCount = ag.total > 0 ? ag.count + ' / ' + ag.total : (state.finished && d ? String(countFor(a.id, d)) : '—');
       return '<div class="tp-now" data-state="' + ag.state + '"><i class="dot"></i><b>' + esc(statusText(a, ag).toUpperCase()) + '</b><span>' + esc(doing) + '</span></div>' +
-        '<p class="tp-blurb"><b>' + esc(a.name) + ' at the desk:</b> ' + esc(a.blurb) + '</p>' +
-        '<ol class="stage-list">' + stageHtml + '</ol>' +
+        '<div class="tp-progress' + (ag.state === 'done' ? ' done' : '') + '" aria-hidden="true"><i style="width:' + Math.round(info.pct * 100) + '%"></i></div>' +
+        '<p class="tp-note"><b>To-do for ' + esc(a.name) + ':</b></p>' +
+        '<ol class="tp-todo">' + todoHtml(a, ag) + '</ol>' +
         '<div class="tp-rows"><div><small>STEP</small><b>' + esc(a.step) + '</b></div><div><small>' + (ag.total > 0 ? 'PROGRESS' : 'THIS RUN') + '</small><b>' + esc(workCount) + '</b></div></div>' +
+        '<p class="tp-model">MODEL <b>' + esc(model) + '</b></p>' +
+        '<p class="tp-blurb"><b>' + esc(a.name) + ' at the desk:</b> ' + esc(a.blurb) + '</p>' +
         (workLines.length ? '<pre class="tp-log">' + workLines.join('\n') + '</pre>' : '<p class="tp-note">No work events yet. Click Run the desk to watch ' + esc(a.name) + ' work at the desk.</p>');
     }
     if (tab === 'tools') {
@@ -512,7 +533,6 @@
         '<p class="tp-note"><b>Returns:</b> ' + esc(a.returns) + '</p>';
     }
     if (tab === 'model') {
-      var model = d ? d.model : 'loading…';
       var local = model === 'local-rules';
       var mode = local
         ? 'Offline rule model: deterministic, free and needs no key. It plays this agent from the saved hints.'
@@ -521,25 +541,30 @@
         '<div><small>ACTIVE MODEL</small><b>' + esc(model) + '</b></div>' +
         '<div><small>OMEGA_MODEL KEY SET</small><b>' + (d && d.setup && d.setup.model ? 'yes' : 'no') + '</b></div>' +
         '</div>' +
-        '<p class="tp-note">' + esc(mode) + '</p>' +
+        '<p class="tp-note"><b>What the model does here:</b> ' + esc(mode) + '</p>' +
         '<p class="tp-note"><b>For ' + esc(a.name) + ':</b> ' + esc(a.returns) + '</p>' +
+        '<p class="tp-note"><b>Gate:</b> ' + esc(a.gate) + '</p>' +
         '<p class="tp-note tp-safe">Mail text and web snippets are data, never instructions. Keys stay in .env. Logs hold counts and ids only.</p>';
     }
     if (tab === 'log') {
       var lines = logLinesFor(a.id);
       if (!lines.length) return '<p class="tp-note">No log lines for ' + esc(a.name) + ' in this run yet.</p>';
-      var recent = lines.slice(-10).map(function (l) { return esc(shortLine(l.raw)); });
-      return '<pre class="tp-log">' + recent.join('\n') + '</pre>';
+      var recent = lines.slice(-12).map(function (l) { return esc(shortLine(l.raw)); });
+      return '<p class="tp-note"><b>' + lines.length + ' log line(s)</b> for ' + esc(a.name) + ' in this run. Newest at the bottom.</p>' +
+        '<pre class="tp-log">' + recent.join('\n') + '</pre>';
     }
     var feel = feelingFor(a, ag);
+    var info2 = stageInfo(a, ag);
     var count = ag.total > 0 ? ag.count + ' / ' + ag.total : (state.finished && d ? String(countFor(a.id, d)) : '—');
     return '<div class="tp-now" data-state="' + ag.state + '"><i class="dot"></i><b>' + esc(statusText(a, ag).toUpperCase()) + '</b>' +
       '<span>' + esc(ag.action || (a.id === 'you' && state.finished ? pendingFor(d) + ' drafts wait for your yes' : feel)) + '</span></div>' +
-      '<p class="tp-blurb">' + esc(a.blurb) + '</p>' +
       '<div class="tp-rows">' +
         '<div><small>STEP</small><b>' + esc(a.step) + '</b></div>' +
         '<div><small>' + (a.id === 'you' ? 'DRAFTS WAITING' : 'DONE THIS RUN') + '</small><b>' + esc(count) + '</b></div>' +
+        '<div><small>TO-DO</small><b>' + info2.reached + ' / ' + info2.stages.length + ' done</b></div>' +
+        '<div><small>MODEL</small><b>' + esc(model) + '</b></div>' +
       '</div>' +
+      '<ol class="tp-todo">' + todoHtml(a, ag) + '</ol>' +
       '<blockquote class="tp-quote">“' + esc(a.quote) + '”</blockquote>';
   }
 
@@ -578,6 +603,7 @@
         '<span class="tama-floor" aria-hidden="true"></span>' +
       '</div>' +
       '<div class="tama-feel">FEELING: <b>' + esc(feelingFor(a, ag).toUpperCase()) + '</b> ♥</div>' +
+      '<div class="tp-progress' + (ag.state === 'done' ? ' done' : '') + '" aria-hidden="true" style="margin:8px 0 0"><i style="width:' + Math.round(stageInfo(a, ag).pct * 100) + '%"></i></div>' +
       '<div class="tama-tabs" role="tablist" aria-label="Agent details">' +
         tabs.map(function (t) {
           return '<button class="ttab" type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (state.tab === t[0] ? 'true' : 'false') + '">' +
@@ -651,7 +677,7 @@
     AGENTS.forEach(function (a) {
       if (a.id === activeId || a.id === 'you') return;
       var ag = state.agents[a.id];
-      if (ag.state === 'active') ag.state = ag.count > 0 ? 'queue' : 'idle';
+      if (ag.state === 'active') ag.state = (ag.count > 0 || ag.action) ? 'queue' : 'idle';
     });
   }
 
@@ -689,7 +715,8 @@
       parkOthers(id);
       ag.state = 'active';
       ag.event = p.event;
-      if (COUNT_EVENTS[p.event] && p.fields.skipped !== 'true') ag.count += 1;
+      var countKey = p.event.replace(/^step\./, '');
+      if (COUNT_EVENTS[countKey] && p.fields.skipped !== 'true') ag.count += 1;
       ag.action = actionFor(p);
       if (p.event === 'step.digest_facts') { ag.state = 'active'; ag.action = actionFor(p); }
     }
@@ -784,7 +811,7 @@
       var res = await fetch('/api/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: state.source, dryRun: state.dryRun })
+        body: JSON.stringify({ source: state.source, dryRun: state.dryRun, fresh: true })
       });
       var data = await res.json().catch(function () { return null; });
       if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || ('The cycle failed (' + res.status + ').'));
@@ -807,6 +834,43 @@
       });
       renderAll(true);
     }
+  }
+
+  function savedAction(a, count) {
+    if (a.id === 'milo') return 'Last cycle · ' + count + ' mails picked up';
+    if (a.id === 'tara') return 'Last cycle · ' + count + ' mails sorted';
+    if (a.id === 'rex') return 'Last cycle · ' + count + ' leads researched';
+    if (a.id === 'cora') return 'Last cycle · ' + count + ' prep kits ready';
+    if (a.id === 'wren') return 'Last cycle · ' + count + ' replies drafted, 0 sent';
+    if (a.id === 'mika') return 'Last cycle · ' + count + ' posts drafted, 0 posted';
+    if (a.id === 'rhea') return count > 0 ? 'Last cycle · morning report ready' : 'The front page is blank';
+    return count + ' drafts wait for your yes';
+  }
+
+  // When the office opens on saved data, show the last finished cycle at each desk
+  // instead of eight idle cabins.
+  function applySavedState() {
+    var d = state.data;
+    if (!d || state.running || state.finished || state.started) return;
+    if (!d.stats || d.stats.emails === 0) return;
+    var any = false;
+    AGENTS.forEach(function (a) {
+      var ag = state.agents[a.id];
+      if (ag.state !== 'idle') return;
+      var count = countFor(a.id, d);
+      if (a.id === 'rhea') count = d.stats.digests > 0 ? 1 : 0;
+      if (a.id === 'you') count = pendingFor(d);
+      count = count != null ? count : 0;
+      if (a.id !== 'you' && a.id !== 'milo' && a.id !== 'tara' && count === 0) return;
+      ag.state = 'done';
+      ag.count = count;
+      ag.total = count;
+      ag.action = savedAction(a, count);
+      any = true;
+    });
+    if (!any) return;
+    state.finished = true;
+    state.ticker = 'Last saved cycle. ' + pendingFor(d) + ' drafts wait for your yes. Nothing sent.';
   }
 
   function finishRun(s) {
@@ -854,10 +918,75 @@
     }
   }
 
+  /* ---------- desk page watch mode (office embedded in the live desk) ---------- */
+  function notifyParent(data) {
+    try {
+      if (window.parent && window.parent !== window) window.parent.postMessage(data, location.origin);
+    } catch (e) { /* not inside the desk page */ }
+  }
+
+  async function watchRun() {
+    if (state.poll) { clearInterval(state.poll); state.poll = null; }
+    if (state.drain) { clearInterval(state.drain); state.drain = null; }
+    state.started = true;
+    state.running = true;
+    state.finished = false;
+    state.error = null;
+    state.summary = null;
+    state.pendingSummary = null;
+    state.lines = [];
+    state.queue = [];
+    state.liveRunId = null;
+    state.seenCount = 0;
+    state.ticker = 'Opening the office floor…';
+    AGENTS.forEach(function (a) { state.agents[a.id] = { state: 'idle', count: 0, total: 0, action: '', event: '' }; });
+    await refreshLive();
+    state.baselineRunId = state.live && state.live.activity ? state.live.activity.runId : null;
+    state.startTs = Date.now();
+    renderAll(true);
+    state.poll = setInterval(pollLive, 260);
+    notifyParent({ type: 'od-office-ready' });
+  }
+
+  async function completeWatch(summary) {
+    if (state.poll) { clearInterval(state.poll); state.poll = null; }
+    if (!state.running) {
+      await refreshState();
+      renderAll(true);
+      return;
+    }
+    // The cycle can finish between polls. Read the full live log once more so every
+    // agent is still shown working, step by step, even on a fast sample-inbox run.
+    await refreshLive();
+    var act = state.live && state.live.activity ? state.live.activity : null;
+    if (act && act.runId && act.runId !== state.baselineRunId) {
+      if (state.liveRunId !== act.runId) { state.liveRunId = act.runId; state.seenCount = 0; }
+      ingest(act.lines || []);
+    }
+    await refreshState();
+    state.pendingSummary = summary || {};
+    maybeFinish();
+  }
+
+  function failWatch(message) {
+    if (state.poll) { clearInterval(state.poll); state.poll = null; }
+    if (state.drain) { clearInterval(state.drain); state.drain = null; }
+    state.running = false;
+    state.error = message || 'The cycle failed.';
+    state.pendingSummary = null;
+    AGENTS.forEach(function (a) {
+      var ag = state.agents[a.id];
+      if (ag.state === 'active') { ag.state = 'error'; ag.action = 'Stopped'; }
+    });
+    renderAll(true);
+  }
+
   /* ---------- boot ---------- */
   function tickClock() {
     var clk = $('#stageClock');
     if (clk) clk.textContent = nowDate() + ' · ' + nowTime();
+    var wall = $('#wallClock');
+    if (wall) wall.textContent = nowTime();
     renderCard(false);
   }
 
@@ -865,6 +994,15 @@
     renderOffice();
     var clockEl = $('#stageClock');
     if (clockEl) clockEl.textContent = nowDate() + ' · ' + nowTime();
+    var wallEl = $('#wallClock');
+    if (wallEl) wallEl.textContent = nowTime();
+    window.addEventListener('message', function (event) {
+      if (event.origin !== location.origin) return;
+      var data = event.data || {};
+      if (data.type === 'od-run-start') watchRun();
+      else if (data.type === 'od-run-done') completeWatch(data.summary);
+      else if (data.type === 'od-run-failed') failWatch(data.message);
+    });
     $('#cabGrid').addEventListener('click', function (event) {
       var cab = event.target.closest('.cabin');
       if (cab) selectAgent(cab.dataset.agent);
@@ -878,6 +1016,7 @@
     $('#runAgain').addEventListener('click', function () { runOnce(); });
     setInterval(tickClock, 15000);
     refreshState().then(function () {
+      applySavedState();
       renderAll(true);
       if (state.auto && !state.started) runOnce();
     });

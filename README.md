@@ -159,6 +159,8 @@ library or remote font is needed.
 
 - Landing page: <http://127.0.0.1:4173/>
 - Live desk (the working app): <http://127.0.0.1:4173/desk.html>
+- Agent office (pixel floor that runs the cycle): <http://127.0.0.1:4173/office.html>
+- Career hub (jobs, research, news, offers, planner): <http://127.0.0.1:4173/hub.html>
 
 ### Landing page
 
@@ -172,7 +174,7 @@ background" columns and the start steps. Every main button opens the live desk.
 
 | Section | What is on it |
 | --- | --- |
-| Hero | Orange kicker, big headline with a hand-drawn underline, plain-English summary, two buttons ("Run the desk" and "See how it works"), proof line and the crew hull: eight ink window portraits (Milo, Tara, Rex, Cora, Wren, Mika, Rhea, You) with a speech bubble |
+| Hero | Orange kicker, big headline with a hand-drawn underline, plain-English summary, two buttons ("Run the desk" and "Open the career hub"), proof line and the crew hull: eight ink window portraits (Milo, Tara, Rex, Cora, Wren, Mika, Rhea, You) with a speech bubble |
 | Tonight's desk | A browser-frame preview of the live desk after a run: morning report headline, triage rows, cycle ticks, a reply draft and a social post draft at the approval gate |
 | How it works | A numbered night route of seven agents with window portraits: Milo (Mail Runner), Tara (Chief Sorter), Rex (Fact Checker), Cora (Career Coach), Wren (Wordsmith), Mika (Megaphone), Rhea (Storyteller), plus the orange "You · The Approver" row |
 | The crew | Eight cards with ink portraits and a quote from each character: Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You, plus role, description and sample output |
@@ -188,6 +190,41 @@ background" columns and the start steps. Every main button opens the live desk.
 
 - Plain HTML and CSS with `site/app.css`; no framework, no build step, no external
   requests. Fonts come from `site/fonts.css`.
+
+### Agent office: the pixel floor where the crew runs
+
+Click **Run the desk** on the live desk and the browser opens
+<http://127.0.0.1:4173/office.html>. It starts one real cycle and plays it as a pixel
+office: eight cabins (Milo, Tara, Rex, Cora, Wren, Mika, Rhea and You), each with a
+pixel sprite, a live action bubble and a status line. The run log is polled from
+`/api/live` and replayed event by event, so each agent is seen working in turn.
+Click a cabin to open its card: mood hearts, level and XP, feeling line, and tabs for
+status, tools, the active model and that agent's log lines. Settings on the card show
+the model, seat and approval gate. Nothing is sent from this page.
+
+![Pixel office after a cycle](docs/site-office.png)
+![Pixel office while agents work](docs/office-active.png)
+![Agent cabin card](docs/office-you.png)
+
+### Career hub: jobs, research, news, offers and plans
+
+<http://127.0.0.1:4173/hub.html> holds the work around the inbox, in seven tabs:
+
+| Tab | What it does |
+| --- | --- |
+| Jobs | Searches the public feeds of Arbeitnow, Remotive and RemoteOK for roles (no key needed), shows source counts and gives direct search links for Internshala, Unstop (jobs and hackathons), LinkedIn Jobs and Apna. Any role can be added to the tracker |
+| Applications | Track every saved role through `saved`, `preparing`, `applied`, `interview`, `offer` or `rejected`. Keep the HR email and notes, and write an HR email draft from your saved profile with copy, Gmail compose, mail app and WhatsApp share buttons |
+| Research | Reads Wikipedia articles and a DuckDuckGo summary for a topic and saves a note with key points and source links |
+| News | Shows stories from the last 24 hours on Hacker News, ranked by points, with an optional keyword |
+| Offers | Save student packs, credits, courses or passes with code, expiry and how-to. Offers are ranked by claimed first, then verified, then expiry, with day counts |
+| Planner | Next-up list combines tasks, expiring offers and desk deadlines. Add tasks with due dates and priority, or turn a starter plan (documents, driving licence, interview week) into dated tasks |
+| Profile | Name, email, target role, skills, links and resume text, kept in local SQLite for search defaults and HR email drafts |
+
+![Career hub jobs](docs/site-hub-jobs.png)
+![Career hub applications](docs/site-hub-apps.png)
+![Career hub planner](docs/site-hub-planner.png)
+![Career hub research](docs/site-hub-research.png)
+![Career hub offers](docs/site-hub-offers.png)
 
 ### Live desk: use the agents from the browser
 
@@ -407,17 +444,22 @@ src/
     digest-facts.ts report facts and local report text
   night-shift.ts   DeskSession: collect, process, digest, approvals, loop
   cli.ts           command line
-  web.ts           local website server + JSON API for the live desk (npm run site)
+  hub.ts           profile, applications, research, offers, to-dos, plan templates + job/news/research fetchers
+  web.ts           local website server + JSON API for the live desk, office and hub (npm run site)
 scripts/crash-test.mjs   pull-the-plug test
 site/index.html    single-file landing page (no build step)
 site/desk.html     live desk app: run the agents, import mail and approve drafts in the browser
-site/app.css       shared theme for the landing page and the live desk
+site/office.html   pixel office floor page (opened by Run the desk)
+site/office.js     pixel sprites, office scene, live log replay and cabin cards
+site/hub.html      career hub page: jobs, applications, research, news, offers, planner, profile
+site/hub.js        career hub logic, drafts and share links
+site/app.css       shared theme for all pages
 site/fonts.css     shared font faces
 site/crew.js       character names, roles, quotes and hand-drawn ink window portraits (window.DESK_CREW, crewAvatar)
 docs/              screenshots, demo video (docs/demo/) and feature/model/24-7 guides
 deploy/            background run files: start-night-shift.ps1, opportunity-desk.service
 fixtures/          fake emails and fake search results (.example domains only)
-tests/             43 offline tests (node:test)
+tests/             49 offline tests (node:test)
 runs/              timestamped sanitized logs kept for the hackathon
 ```
 
@@ -431,7 +473,7 @@ installed from the `@omega` scope.
 ## Checks, SonarQube Cloud and Tirion
 
 ```bash
-npm run check       # tsc --noEmit + node --test (43 tests, offline)
+npm run check       # tsc --noEmit + node --test (49 tests, offline)
 npm run crash-test  # separate pull-the-plug test
 ```
 
@@ -468,6 +510,17 @@ npm run crash-test  # separate pull-the-plug test
 - DuckDuckGo Instant Answer often returns no results for niche hackathons. The verdict
   then stays `skip` with the reason "No source links found". Use Tavily or the fixture
   search for a richer demo.
+- The career hub does not log in to or scrape Internshala, Unstop, LinkedIn or Apna,
+  and it never auto-submits an application. It searches public job feeds
+  (Arbeitnow, Remotive, RemoteOK), gives direct search links for those boards, and
+  prepares the tracker entry and HR email draft for you. Sending stays with you.
+- WhatsApp has no free bot API here, so the hub opens a WhatsApp share link with the
+  draft text. Real WhatsApp Business API calls need a Meta business account and
+  tokens. Gmail sends/drafts still use the existing approval gate in the live desk.
+- The hub's job, news and research tabs need internet access. Tests use mocked feeds;
+  the live page was checked in headless Edge with the real public feeds.
+- GitHub, calendar, contacts and background execution of the hub actions are not
+  automated yet. Calendar export and Telegram approvals still work from the live desk.
 
 ## License
 

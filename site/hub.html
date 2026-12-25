@@ -135,6 +135,20 @@ details.addbox[open] summary{margin-bottom:14px}
 .pri-low{background:var(--paper-2)}
 .todo-meta .btn{min-height:32px;padding:0 8px}
 
+/* ---------- scout + connections ---------- */
+.scout-card{background:var(--paper-2)}
+.scout-card .hsearch .field{flex:1 1 150px}
+.conn-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+.conn-group{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:10px}
+.conn-group b{font:700 17px/1.25 var(--sans)}
+.conn-group span{font:500 12.5px/1.5 var(--mono);color:var(--muted)}
+.conn-field label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.conn-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.conn-actions:empty{display:none}
+.conn-msg{margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font:600 13px/1.5 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+.conn-msg.ok{background:var(--green-soft);border-color:#bcd6bb;color:var(--green)}
+.conn-msg.bad{background:var(--red-soft);border-color:#e7b9b0;color:var(--red)}
+
 /* ---------- profile ---------- */
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
 .profile-grid .full{grid-column:1 / -1}
@@ -185,11 +199,11 @@ details.addbox[open] summary{margin-bottom:14px}
     <div>
       <p class="eyebrow"><i aria-hidden="true"></i> Career hub · beyond the inbox</p>
       <h1>Find it. Research it. <em>Track it.</em></h1>
-      <p class="lede">Real jobs from public boards, topic research with sources, the last 24 hours of tech news, your offers and deadlines, and one clean plan for every role. Every message is a draft. Nothing is applied to, sent or posted for you.</p>
+      <p class="lede">Real jobs from public boards and a headless browser scout for Internshala, Unstop, LinkedIn and Apna, topic research with sources, the last 24 hours of tech news, your offers and deadlines, one clean plan for every role, and a Connections tab for your API keys and GitHub issues.</p>
     </div>
     <div class="gate-note">
       <b>Your move, always</b>
-      The hub searches public data and prepares drafts. You copy the HR email or open it in Gmail or WhatsApp. You apply on the board yourself.
+      The hub reads public pages and prepares drafts and tracker entries. You still submit applications and send messages yourself.
     </div>
   </section>
 

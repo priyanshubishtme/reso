@@ -11,7 +11,15 @@
     { id: 'news', label: 'News' },
     { id: 'offers', label: 'Offers' },
     { id: 'planner', label: 'Planner' },
-    { id: 'profile', label: 'Profile' }
+    { id: 'profile', label: 'Profile' },
+    { id: 'connections', label: 'Connections' }
+  ];
+  var SCOUT_BOARDS = [
+    { id: 'internshala', name: 'Internshala' },
+    { id: 'unstop', name: 'Unstop' },
+    { id: 'linkedin', name: 'LinkedIn Jobs' },
+    { id: 'apna', name: 'Apna' },
+    { id: 'any', name: 'Any public page URL' }
   ];
   var STATUSES = ['saved', 'preparing', 'applied', 'interview', 'offer', 'rejected'];
   var STATUS_LABEL = { saved: 'Saved', preparing: 'Preparing', applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Rejected' };
@@ -20,7 +28,9 @@
     tab: 'jobs', data: null, desk: null,
     jobs: null, jobsQuery: '', jobsBusy: false,
     news: null, newsQuery: '', newsBusy: false,
-    researchBusy: false, drafts: {}
+    researchBusy: false, drafts: {},
+    connections: null, connMsg: null, issues: {},
+    scout: null, scoutBusy: false, scoutBoard: 'internshala', scoutQuery: '', scoutUrl: '', scoutError: ''
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -77,6 +87,7 @@
     if (id === 'offers') return d.offers.filter(function (o) { return o.expires !== 'past'; }).length;
     if (id === 'planner') return d.todos.filter(function (t) { return !t.done; }).length;
     if (id === 'research') return d.research.length;
+    if (id === 'connections') return (state.connections || []).filter(function (c) { return c.set; }).length;
     return 0;
   }
 
@@ -97,12 +108,14 @@
     else if (state.tab === 'news') html = renderNews();
     else if (state.tab === 'offers') html = renderOffers();
     else if (state.tab === 'planner') html = renderPlanner();
+    else if (state.tab === 'connections') html = renderConnections();
     else html = renderProfile();
     $('#hubPanel').innerHTML = html;
   }
 
   async function load() {
     state.data = await api('/api/hub/state');
+    try { var conn = await api('/api/hub/connections'); state.connections = conn.connections; } catch (e) { /* optional */ }
     renderTabs();
     renderPanel();
   }
@@ -132,8 +145,9 @@
   function trackedUrl(url) {
     return state.data.applications.some(function (app) { return app.url && app.url === url; });
   }
-  function jobHtml(hit, index) {
+  function jobHtml(hit, index, scope) {
     var tracked = trackedUrl(hit.url);
+    var trackAction = scope === 'scout' ? 'track-scout' : 'track-job';
     var tags = hit.tags && hit.tags.length ? '<div class="chips">' + hit.tags.map(function (tag) { return '<span class="chip2">' + esc(tag) + '</span>'; }).join('') + '</div>' : '';
     return '<article class="job">' +
       '<div class="job-top"><span class="src-badge ok">' + esc(hit.source) + '</span><span class="meta">' + esc([hit.company, hit.location].filter(Boolean).join(' · ')) + '</span></div>' +
@@ -143,7 +157,7 @@
         '<a class="btn btn-outline btn-sm" href="' + esc(hit.url) + '" target="_blank" rel="noopener noreferrer">Open original ↗</a>' +
         (tracked
           ? '<span class="chip2 ok">In your tracker ✓</span>'
-          : '<button class="btn btn-primary btn-sm" type="button" data-action="track-job" data-i="' + index + '">Add to tracker</button>') +
+          : '<button class="btn btn-primary btn-sm" type="button" data-action="' + trackAction + '" data-i="' + index + '">Add to tracker</button>') +
       '</div>' +
     '</article>';
   }
@@ -154,9 +168,28 @@
         '<div class="field"><label for="jobQ">Search jobs and internships</label><input id="jobQ" value="' + esc(q) + '" placeholder="e.g. backend intern, data analyst, react developer"></div>' +
         '<button class="btn btn-primary" type="submit"' + (state.jobsBusy ? ' disabled' : '') + '>' + (state.jobsBusy ? 'Searching…' : 'Find roles') + '</button>' +
       '</form>' +
-      '<p class="hint">Searches the public feeds of Arbeitnow, Remotive and RemoteOK. For Internshala, Unstop, LinkedIn and Apna, use the direct search links below and add any role you like to your tracker.</p>' +
+      '<p class="hint">Searches the public feeds of Arbeitnow, Remotive and RemoteOK. Use the headless scout below to read Internshala, Unstop, LinkedIn, Apna or any public page, and add any role you like to your tracker.</p>' +
       boardsHtml(q) +
     '</div>';
+    var sb = state.scoutBoard || 'internshala';
+    var sq = state.scoutQuery !== '' ? state.scoutQuery : q;
+    var boardName = (SCOUT_BOARDS.find(function (b) { return b.id === sb; }) || {}).name || 'the page';
+    html += '<div class="hcard scout-card"><div class="conn-head"><div><h3 style="margin:0;font:700 20px/1.25 var(--sans)">Headless browser scout</h3>' +
+      '<p class="hint" style="margin-top:6px">Opens a public board in headless Edge or Chrome on this computer, reads the visible job cards and returns links you can add to the tracker. It takes about 6 seconds. It does not log in and does not submit anything.</p></div></div>' +
+      '<form id="scoutForm" class="hsearch">' +
+        '<div class="field"><label for="scoutBoard">Board</label><select id="scoutBoard">' + SCOUT_BOARDS.map(function (b) { return '<option value="' + b.id + '"' + (sb === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="scoutQ">Keyword</label><input id="scoutQ" value="' + esc(sq) + '" placeholder="developer, design intern, hackathon"></div>' +
+        '<div class="field"' + (sb === 'any' ? '' : ' hidden') + '><label for="scoutUrl">Page URL</label><input id="scoutUrl" value="' + esc(state.scoutUrl || '') + '" placeholder="https://…"></div>' +
+        '<button class="btn btn-primary" type="submit"' + (state.scoutBusy ? ' disabled' : '') + '>' + (state.scoutBusy ? 'Reading the page…' : 'Scout with headless browser') + '</button>' +
+      '</form>';
+    if (state.scoutBusy) html += '<p class="hint" style="margin-top:12px">Headless browser is loading ' + esc(boardName) + '. This can take a few seconds.</p>';
+    if (state.scoutError) html += '<div class="conn-msg bad">' + esc(state.scoutError) + '</div>';
+    if (state.scout && !state.scoutBusy) {
+      html += '<div class="src-row" style="margin-top:14px"><span class="src-badge ' + (state.scout.hits.length ? 'ok' : 'bad') + '">Scout · ' + esc(boardName) + ' · ' + state.scout.hits.length + ' found</span></div>' +
+        '<p class="hint" style="margin:0 0 12px">' + esc(state.scout.note) + '</p>' +
+        (state.scout.hits.length ? state.scout.hits.map(function (hit, i) { return jobHtml(hit, i, 'scout'); }).join('') : '');
+    }
+    html += '<div class="src-row" style="margin-top:18px"><span class="src-badge">Public job feeds</span></div>';
     if (state.jobsBusy) return html + emptyState('Looking across the job boards…', 'This takes a few seconds.');
     if (!state.jobs) return html + emptyState('Search real roles.', 'Type a role, or save your target role in Profile first. Results from three public boards appear here.');
     html += '<div class="src-row">' + state.jobs.sources.map(function (src) {
@@ -169,6 +202,7 @@
   /* ---------- applications ---------- */
   function appHtml(app) {
     var draft = state.drafts[app.id];
+    var issue = state.issues[app.id];
     return '<article class="app s-' + app.status + '" data-app="' + app.id + '">' +
       '<div class="app-top"><div><h3>' + esc(app.title) + '</h3><p class="meta">' + esc([app.company, app.location, app.source].filter(Boolean).join(' · ')) + ' · updated ' + esc(fmtWhen(app.updatedAt)) + '</p></div>' +
         '<label class="app-status"><span>Status</span><select data-action="app-status" data-id="' + app.id + '">' +
@@ -181,7 +215,9 @@
       '<div class="job-actions">' +
         '<button class="btn btn-primary btn-sm" type="button" data-action="make-draft" data-id="' + app.id + '">' + (draft ? 'Refresh HR email draft' : 'Write HR email draft') + '</button>' +
         (app.url ? '<a class="btn btn-outline btn-sm" href="' + esc(app.url) + '" target="_blank" rel="noopener noreferrer">Open role ↗</a>' : '') +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="app-issue" data-id="' + app.id + '">Save as GitHub issue</button>' +
         '<button class="btn btn-outline btn-sm" type="button" data-action="delete-app" data-id="' + app.id + '">Remove</button>' +
+        (issue ? '<span class="chip2 ok">Issue <a href="' + esc(issue.url) + '" target="_blank" rel="noopener noreferrer">#' + issue.number + ' ↗</a></span>' : '') +
       '</div>' +
       (draft ? draftHtml(app, draft) : '') +
     '</article>';
@@ -227,7 +263,8 @@
     }).join('') + '</div>' : '';
     return '<article class="note">' +
       '<div class="app-top"><div><h3>' + esc(note.topic) + '</h3><p class="meta">Saved ' + esc(fmtWhen(note.createdAt)) + ' · ' + note.sources.length + ' source(s)</p></div>' +
-      '<button class="btn btn-outline btn-sm" type="button" data-action="delete-note" data-id="' + note.id + '">Remove</button></div>' +
+      '<div class="job-actions" style="margin-top:0"><button class="btn btn-outline btn-sm" type="button" data-action="note-issue" data-id="' + note.id + '">Save as GitHub issue</button>' +
+      '<button class="btn btn-outline btn-sm" type="button" data-action="delete-note" data-id="' + note.id + '">Remove</button></div></div>' +
       points + sources +
     '</article>';
   }
@@ -397,6 +434,43 @@
       '</form></div>';
   }
 
+  /* ---------- connections (local .env keys) ---------- */
+  var CONN_GROUPS = [
+    { id: 'gmail', title: 'Gmail', blurb: 'Read mail and create drafts. The app still never sends.' },
+    { id: 'telegram', title: 'Telegram approvals', blurb: 'Approve, edit or reject drafts from your phone.' },
+    { id: 'github', title: 'GitHub', blurb: 'Save tracked roles and research notes as issues in your repo.' },
+    { id: 'research', title: 'Research', blurb: 'Optional web search key for Rex.' },
+    { id: 'model', title: 'Model', blurb: 'Optional live model for the seven agents. Empty means the offline rule model.' }
+  ];
+  var TESTABLE = { GITHUB_TOKEN: true, GITHUB_REPO: true, TELEGRAM_BOT_TOKEN: true, GMAIL_REFRESH_TOKEN: true };
+  function renderConnections() {
+    var list = state.connections || [];
+    var setCount = list.filter(function (c) { return c.set; }).length;
+    var msg = state.connMsg ? '<div class="conn-msg ' + (state.connMsg.ok ? 'ok' : 'bad') + '">' + esc(state.connMsg.text) + '</div>' : '';
+    var html = '<div class="hcard"><div class="conn-head"><div><h3 style="margin:0;font:700 22px/1.25 var(--sans)">Connect your tools</h3>' +
+      '<p class="hint" style="margin-top:6px">' + setCount + ' of ' + list.length + ' settings saved. Keys go to the <code>.env</code> file on this computer and are never shown back in the browser. The running server uses them at once.</p></div>' +
+      '<span class="src-badge ' + (setCount > 0 ? 'ok' : '') + '">' + setCount + ' set</span></div>' + msg + '</div>';
+    html += '<form id="connForm">';
+    CONN_GROUPS.forEach(function (group) {
+      var fields = list.filter(function (c) { return c.group === group.id; });
+      if (!fields.length) return;
+      html += '<div class="hcard conn-card"><div class="conn-group"><b>' + esc(group.title) + '</b><span>' + esc(group.blurb) + '</span></div><div class="fgrid">';
+      fields.forEach(function (f) {
+        html += '<div class="field conn-field"><label for="conn_' + f.key + '">' + esc(f.label) +
+          ' <span class="chip2 ' + (f.set ? 'ok' : '') + '">' + (f.set ? 'Saved' : 'Not set') + '</span></label>' +
+          '<input id="conn_' + f.key + '" data-conn="' + esc(f.key) + '" type="' + (f.secret ? 'password' : 'text') + '" autocomplete="off" spellcheck="false" placeholder="' + esc(f.set ? 'Saved. Type a new value to replace it.' : f.hint) + '">' +
+          '<div class="conn-actions">' +
+            (TESTABLE[f.key] ? '<button class="btn btn-outline btn-sm" type="button" data-action="test-conn" data-key="' + esc(f.key) + '">Test</button>' : '') +
+            (f.set ? '<button class="btn btn-outline btn-sm" type="button" data-action="clear-conn" data-key="' + esc(f.key) + '">Remove</button>' : '') +
+          '</div></div>';
+      });
+      html += '</div></div>';
+    });
+    html += '<div class="job-actions"><button class="btn btn-primary" type="submit">Save keys to .env</button><span class="hint" style="margin:0">Blank boxes are left as they are.</span></div></form>';
+    html += '<div class="hcard"><p class="hint" style="margin:0">Gmail uses read and draft scopes only. GitHub needs a fine-grained token with Issues: read and write on the repo in <b>owner/name</b>. Telegram accepts approvals only from the chat id you save. Keys stay on this computer; the page never prints them.</p></div>';
+    return html;
+  }
+
   /* ---------- actions ---------- */
   async function copyText(text) {
     try {
@@ -432,6 +506,45 @@
             renderPanel();
           }
           if (state.jobs.hits.length === 0) toast('No roles matched. Try other words or a board link.');
+          return;
+        }
+        if (form.id === 'scoutForm') {
+          var board = val('scoutBoard');
+          state.scoutBoard = board;
+          state.scoutQuery = val('scoutQ');
+          state.scoutUrl = val('scoutUrl');
+          if (board === 'any' && !state.scoutUrl) { toast('Add a public page URL to scout.', true); return; }
+          state.scoutBusy = true;
+          state.scoutError = '';
+          renderPanel();
+          try {
+            state.scout = await api('/api/hub/scout', { method: 'POST', body: { board: board, query: state.scoutQuery, url: state.scoutUrl } });
+          } catch (e) {
+            state.scoutError = e.message || 'The scout could not read that page.';
+            state.scout = null;
+            toast(state.scoutError, true);
+          } finally {
+            state.scoutBusy = false;
+            renderPanel();
+          }
+          if (state.scout) toast('Scout found ' + state.scout.hits.length + ' item(s).');
+          return;
+        }
+        if (form.id === 'connForm') {
+          var updates = {};
+          var count = 0;
+          Array.prototype.forEach.call(form.querySelectorAll('[data-conn]'), function (el) {
+            var v = el.value.trim();
+            if (v.length > 0) { updates[el.dataset.conn] = v; count += 1; }
+          });
+          if (count === 0) { toast('Type at least one key first.', true); return; }
+          setBusy(btn, true, 'Saving…');
+          var res = await api('/api/hub/connections', { method: 'POST', body: { updates: updates } });
+          state.connections = res.connections;
+          state.connMsg = { ok: true, text: 'Saved ' + res.saved.length + ' key(s) to .env on this computer. The server uses them now.' };
+          renderTabs();
+          renderPanel();
+          toast('Keys saved. Run Test to check them.');
           return;
         }
         if (form.id === 'newsForm') {
@@ -500,6 +613,12 @@
 
     panel.addEventListener('change', async function (event) {
       var el = event.target;
+      if (el.id === 'scoutBoard') {
+        state.scoutBoard = el.value;
+        var urlBox = $('#scoutUrl');
+        if (urlBox && urlBox.parentElement) urlBox.parentElement.hidden = el.value !== 'any';
+        return;
+      }
       var action = el.dataset ? el.dataset.action : '';
       if (!action) return;
       try {
@@ -529,8 +648,9 @@
       var action = btn.dataset.action;
       var id = btn.dataset.id || '';
       try {
-        if (action === 'track-job') {
-          var hit = state.jobs && state.jobs.hits[Number(btn.dataset.i)];
+        if (action === 'track-job' || action === 'track-scout') {
+          var hitList = action === 'track-scout' ? (state.scout && state.scout.hits) : (state.jobs && state.jobs.hits);
+          var hit = hitList && hitList[Number(btn.dataset.i)];
           if (!hit) return;
           setBusy(btn, true, 'Adding…');
           await api('/api/hub/applications', { method: 'POST', body: { action: 'add', title: hit.title, company: hit.company, url: hit.url, source: hit.source, location: hit.location } });
@@ -552,6 +672,56 @@
           if (!app || !draft) return;
           var ok = await copyText(draft.subject + '\n\n' + draft.body);
           toast(ok ? 'Draft copied. Paste it in Gmail or WhatsApp.' : 'Copy failed. Select the text and copy it by hand.', !ok);
+          return;
+        }
+        if (action === 'app-issue') {
+          var issueApp = state.data.applications.find(function (a) { return a.id === id; });
+          if (!issueApp) return;
+          setBusy(btn, true, 'Creating issue…');
+          var appLines = ['- Status: ' + (STATUS_LABEL[issueApp.status] || issueApp.status), '- Company: ' + (issueApp.company || '—'), '- Location: ' + (issueApp.location || '—'), '- Source: ' + (issueApp.source || '—'), '- Link: ' + (issueApp.url || '—'), '- HR email: ' + (issueApp.contact || '—'), '', issueApp.notes ? 'Notes: ' + issueApp.notes : ''];
+          var appDraft = state.drafts[id];
+          if (appDraft) appLines.push('', 'HR email draft:', '', appDraft.subject, '', appDraft.body);
+          var appIssue = await api('/api/hub/github/issue', { method: 'POST', body: { title: 'Application: ' + issueApp.title + (issueApp.company ? ' at ' + issueApp.company : ''), body: appLines.join('\n') } });
+          state.issues[id] = appIssue.issue;
+          await load();
+          toast('GitHub issue #' + appIssue.issue.number + ' created.');
+          return;
+        }
+        if (action === 'note-issue') {
+          var issueNote = state.data.research.find(function (n) { return n.id === id; });
+          if (!issueNote) return;
+          setBusy(btn, true, 'Creating issue…');
+          var noteLines = [issueNote.summary || ''].concat(
+            issueNote.points.map(function (p) { return '- ' + p; }),
+            ['', 'Sources:', issueNote.sources.map(function (s) { return '- ' + s.title + ': ' + s.url; }).join('\n')]
+          );
+          var noteIssue = await api('/api/hub/github/issue', { method: 'POST', body: { title: 'Research: ' + issueNote.topic, body: noteLines.join('\n') } });
+          await load();
+          toast('GitHub issue #' + noteIssue.issue.number + ' created.');
+          return;
+        }
+        if (action === 'test-conn') {
+          setBusy(btn, true, 'Testing…');
+          var tested = await api('/api/hub/connections/test', { method: 'POST', body: { key: btn.dataset.key } });
+          state.connections = tested.connections;
+          state.connMsg = { ok: tested.passed === true, text: tested.message || '' };
+          renderTabs();
+          renderPanel();
+          toast(tested.message || 'Test finished.', tested.passed !== true);
+          return;
+        }
+        if (action === 'clear-conn') {
+          var clearKey = btn.dataset.key;
+          if (!window.confirm('Remove ' + clearKey + ' from .env on this computer?')) return;
+          setBusy(btn, true, 'Removing…');
+          var clearBody = {};
+          clearBody[clearKey] = '';
+          var cleared = await api('/api/hub/connections', { method: 'POST', body: { updates: clearBody } });
+          state.connections = cleared.connections;
+          state.connMsg = { ok: true, text: 'Removed ' + clearKey + ' from .env.' };
+          renderTabs();
+          renderPanel();
+          toast('Key removed.');
           return;
         }
         if (action === 'delete-app') {

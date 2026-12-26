@@ -730,7 +730,9 @@ async function fetchRssNews(query: string, now: Date): Promise<NewsItem[]> {
   const feeds = [
     { name: "NDTV", url: "https://feeds.feedburner.com/ndtvnews-news" },
     { name: "BBC News", url: "http://feeds.bbci.co.uk/news/rss.xml" },
-    { name: "Reuters World", url: "https://www.reutersagency.com/feed/?taxonomy=Podcast&post_type=podcast&feed=rss2" }
+    { name: "Reuters World", url: "https://www.reutersagency.com/feed/?taxonomy=Podcast&post_type=podcast&feed=rss2" },
+    { name: "Guardian World", url: "https://www.theguardian.com/world/rss" },
+    { name: "Al Jazeera English", url: "https://feeds.bbci.co.uk/news/world/rss.xml" }
   ];
   const items: NewsItem[] = [];
   const seen = new Set<string>();

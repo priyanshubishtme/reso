@@ -372,7 +372,7 @@
       <p class="o-kicker"><i aria-hidden="true"></i> Floor 01 · one room, one crew</p>
       <h1>The whole crew, one office.</h1>
       <p class="o-sub">Milo, Tara, Rex, Cora, Wren, Mika, Rhea and you share one open floor. They work at their desks, pass work to each other and move around when their task is done. This office mirrors the live desk. It does not send or post anything. Approve drafts on the live desk.</p>
-      <p class="o-note">This office mirrors the live desk. Use it two ways: open it from the live desk with <code>?watch=1</code> to replay the last run step by step on the floor, or click <b>Run a fresh cycle</b> here to start a new one. Nothing is sent or posted from this page. Approve drafts on the live desk.</p>
+             <p class="o-note">This office mirrors the live desk. Use it two ways: click <b>Watch replay</b> to replay the last run step by step on the floor, or click <b>Run a fresh cycle</b> here to start a new one. Nothing is sent or posted from this page. Approve drafts on the live desk.</p>
     </div>
     <div class="o-meta">
       <span class="chip-model" id="modelChip">MODEL · loading</span>
@@ -405,7 +405,7 @@
             <div class="cab-grid" id="cabGrid" role="group" aria-label="Agent workstations"></div>
           </div>
           <div class="stage-ticker" id="ticker" role="status" aria-live="polite">Office floor is quiet. Click Run a fresh cycle to start.</div>
-          <p class="stage-note">Watch mode replays the last run on this floor so you can see each agent at work. A fresh cycle runs a new one here. Neither one sends or posts anything.</p>
+          <p class="stage-note">Use this room two ways. The <b>Watch replay</b> button replays the last run step by step on the floor. <b>Run a fresh cycle</b> starts a new one here. Neither one sends or posts anything.</p>
         </div>
       </div>
 
@@ -418,10 +418,12 @@
       </div>
              <p class="cycle-note" id="cycleNote" role="status" aria-live="polite">No cycle has run here yet. The totals stay hidden until you click <b>Run a fresh cycle</b> or open this page from the live desk with <code>?watch=1</code>.</p>
 
-      <div class="floor-links">
-        <button class="pbtn" id="runAgain" type="button">Run a fresh cycle</button>
-        <span class="floor-hint">Click any agent to see its to-do list, status, model, tools, seat and live log. Change the model in Settings if you want. Approve drafts on the live desk.</span>
-      </div>
+             <div class="floor-links">
+         <button class="pbtn" id="watchReplay" type="button" disabled>Watch replay</button>
+         <button class="pbtn" id="runAgain" type="button">Run a fresh cycle</button>
+         <span class="floor-hint">Click any agent to see its to-do list, status, model, tools, seat and live log. Change the model in Settings if you want. Approve drafts on the live desk.</span>
+       </div>
+       <script type="module" src="office-watch.mjs"></script>
     </section>
 
     <aside class="card-col" aria-label="Selected agent">

@@ -186,6 +186,14 @@
   function trackedUrl(url) {
     return state.data.applications.some(function (app) { return app.url && app.url === url; });
   }
+  function whyLine(hit) {
+    var note = state.researchNotes && state.researchNotes[hit.title];
+    if (note && note.summary) {
+      var miss = (note.missing && note.missing.length) ? ' You may still need: ' + esc(note.missing.slice(0, 3).join(', ')) : '';
+      return '<p class="why-line"><b>Why you can apply:</b> ' + esc(note.summary) + miss + '<br><span class="src-hint">Source: ' + esc((note.sources || []).slice(0, 2).map(function (s) { return s.title || s.url; }).join('; ')) + '</span></p>';
+    }
+    return '<p class="why-line"><b>Why you can apply:</b> Rule-based check. This role matched your search words. Read the original posting to confirm the requirements.</p>';
+  }
   function jobHtml(hit, index, scope) {
     var tracked = trackedUrl(hit.url);
     var trackAction = scope === 'scout' ? 'track-scout' : 'track-job';
@@ -194,6 +202,7 @@
       '<div class="job-top"><span class="src-badge ok">' + esc(hit.source) + '</span><span class="meta">' + esc([hit.company, hit.location].filter(Boolean).join(' · ')) + '</span></div>' +
       '<h3>' + esc(hit.title) + '</h3>' +
       (hit.snippet ? '<p>' + esc(hit.snippet) + '</p>' : '') + tags +
+      whyLine(hit) +
       '<div class="job-actions">' +
         '<a class="btn btn-outline btn-sm" href="' + esc(hit.url) + '" target="_blank" rel="noopener noreferrer">Open original ↗</a>' +
         (tracked
@@ -205,11 +214,12 @@
   function renderJobs() {
     var q = state.jobsQuery || state.data.profile.targetRole || '';
     var html = '<div class="hcard">' +
+      '<div class="src-row"><span class="src-badge ' + (state.jobsBusy ? 'ok' : '') + '">' + (state.jobsBusy ? 'Searching' : 'Search live') + '</span></div>' +
       '<form id="jobForm" class="hsearch">' +
         '<div class="field"><label for="jobQ">Search jobs and internships</label><input id="jobQ" value="' + esc(q) + '" placeholder="e.g. backend intern, data analyst, react developer"></div>' +
         '<button class="btn btn-primary" type="submit"' + (state.jobsBusy ? ' disabled' : '') + '>' + (state.jobsBusy ? 'Searching…' : 'Find roles') + '</button>' +
       '</form>' +
-      '<p class="hint">Searches the public feeds of Arbeitnow, Remotive and RemoteOK. Use the headless scout below to read Internshala, Unstop, LinkedIn, Apna or any public page, and add any role you like to your tracker.</p>' +
+      '<p class="hint">How this search works: the server reads three public job feeds on your behalf, keeps only roles that match your words, shows the source counts, and gives direct search links for other boards. It does not open a browser. To read a board page yourself, use a scout below.</p>' +
       boardsHtml(q) +
     '</div>';
     var sb = state.scoutBoard || 'internshala';
@@ -285,16 +295,18 @@
       '</div>' +
       '<div class="job-actions">' +
         '<span class="app-group-label">Open and fill</span>' +
-        (app.url ? '<a class="btn btn-outline btn-sm" href="' + esc(app.url) + '" target="_blank" rel="noopener noreferrer">Open role ↗</a>' : '') +
-        (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="fill-app" data-id="' + app.id + '">Fill form in browser</button>' : '') +
-        (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="auto-apply" data-id="' + app.id + '">Auto-apply (fill + submit)</button>' : '') +
+        (app.url ? '<a class="btn btn-outline btn-sm" href="' + esc(app.url) + '" target="_blank" rel="noopener noreferrer">Open link in new tab</a>' : '') +
+        (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="fill-app" data-id="' + app.id + '">Open in hub browser</button>' : '') +
+        (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="auto-apply" data-id="' + app.id + '">Auto-apply (preview + approve)</button>' : '') +
         (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="queue-apply" data-id="' + app.id + '">Run auto-apply in background</button>' : '') +
         '<button class="btn btn-outline btn-sm" type="button" data-action="app-issue" data-id="' + app.id + '">Save as GitHub issue</button>' +
         '<button class="btn btn-outline btn-sm" type="button" data-action="delete-app" data-id="' + app.id + '">Remove</button>' +
         (issue ? '<span class="chip2 ok">Issue <a href="' + esc(issue.url) + '" target="_blank" rel="noopener noreferrer">#' + issue.number + ' ↗</a></span>' : '') +
       '</div>' +
-      (draft ? '<div class="app-group"><span class="app-group-label">Draft and send</span></div>' + draftHtml(app, draft) : '') +
+      (draft ? '<div class="app-group" style="margin-top:8px"><span class="app-group-label">Draft and send</span></div>' + draftHtml(app, draft) : '') +
+      (app.url ? '<p class="hint" style="margin-top:6px">Open link in new tab opens the posting only. Open in hub browser and Auto-apply use your logged-in hub browser profile. The hub never stores your password. The Open in hub browser button controls the page; the Open link in new tab button only opens it.</p>' : '') +
       applyResultHtml(app.id) +
+      (state.applyPreview && state.applyPreview.id === app.id ?         '<div class="conn-msg' + (state.applyPreview.result.needsLogin ? ' bad' : '') + '"><b>Auto-apply preview</b><br>' + esc(state.applyPreview.result.note) + (state.applyPreview.result.filled.length ? '<br><b>Filled ' + state.applyPreview.result.filled.length + ' field(s):</b> ' + esc(state.applyPreview.result.filled.slice(0, 8).join(', ')) : '') + (state.applyPreview.result.unfilled.length ? '<br><b>Left empty:</b> ' + esc(state.applyPreview.result.unfilled.slice(0, 4).join(', ')) : '') + '<br><button class="btn btn-primary btn-sm" type="button" data-action="submit-preview" data-id="' + app.id + '">Submit now</button> <button class="btn btn-outline btn-sm" type="button" data-action="cancel-preview">Close preview</button></div>' : '') +
       (draft ? draftHtml(app, draft) : '') +
     '</article>';
   }
@@ -363,7 +375,7 @@
     var html = '<div class="hcard"><form id="researchForm" class="hsearch">' +
       '<div class="field"><label for="researchQ">Research a topic</label><input id="researchQ" placeholder="e.g. retrieval augmented generation, climate policy in India"></div>' +
       '<button class="btn btn-primary" type="submit"' + (state.researchBusy ? ' disabled' : '') + '>' + (state.researchBusy ? 'Reading sources…' : 'Research with sources') + '</button>' +
-      '</form><p class="hint">Reads Wikipedia articles and a DuckDuckGo summary, then saves a note with key points and source links on this computer.</p></div>';
+      '</form><p class="hint">How research works: it reads Wikipedia articles and a DuckDuckGo summary, keeps the summary, key points and source links, and saves them with the topic. Each note can be removed.</p></div>';
     var notes = state.data.research;
     if (!notes.length) return html + emptyState('No research notes yet.', 'Type a topic above. Each note keeps its summary, key points and source links for later.');
     return html + notes.map(noteHtml).join('');
@@ -651,6 +663,23 @@
           await runNews(val('newsQ'));
           return;
         }
+        if (action === 'submit-preview') {
+          var pid = btn.dataset.id;
+          setBusy(btn, true, 'Submitting…');
+          var submitted = await api('/api/hub/apply', { method: 'POST', body: { id: pid, autoSubmit: true } });
+          state.applyResult[pid] = submitted.result;
+          state.applyPreview = null;
+          if (state.browser) state.browser.running = true;
+          await load();
+          toast(submitted.result.needsLogin ? 'Login needed in the browser window, then try again.' : (submitted.result.submitted ? 'Form submitted. Check the browser window.' : 'Form filled. Review it in the browser window.'), submitted.result.needsLogin);
+          return;
+        }
+        if (action === 'cancel-preview') {
+          state.applyPreview = null;
+          renderPanel();
+          toast('Auto-apply preview closed. Nothing was submitted.');
+          return;
+        }
         if (form.id === 'researchForm') {
           var topic = val('researchQ');
           if (!topic) { toast('Add a topic to research.', true); return; }
@@ -660,7 +689,11 @@
             await api('/api/hub/research', { method: 'POST', body: { topic: topic } });
             state.researchBusy = false;
             await load();
-            toast('Research note saved with sources.');
+            state.researchNotes = (state.data?.research ?? []).reduce(function (m, n) {
+              if (n.topic) m[n.topic] = n;
+              return m;
+            }, {});
+            toast('Research note saved with sources. It can now explain why you can apply to matching roles.');
           } catch (e) {
             state.researchBusy = false;
             renderPanel();
@@ -800,13 +833,41 @@
         if (action === 'fill-app' || action === 'auto-apply') {
           var applyApp = state.data.applications.find(function (a) { return a.id === id; });
           if (!applyApp) return;
-          if (action === 'auto-apply' && !window.confirm('Open ' + applyApp.title + ' in the hub browser, fill the form and click submit?')) return;
-          setBusy(btn, true, action === 'auto-apply' ? 'Applying…' : 'Filling…');
-          var applied = await api('/api/hub/apply', { method: 'POST', body: { id: id, autoSubmit: action === 'auto-apply' } });
-          state.applyResult[id] = applied.result;
+          if (action === 'auto-apply') {
+            setBusy(btn, true, 'Opening preview…');
+            var peek = await api('/api/hub/apply', { method: 'POST', body: { id: id, autoSubmit: false } });
+            state.applyResult[id] = peek.result;
+            await load();
+            if (peek.result.needsLogin) {
+              setBusy(btn, false);
+              toast('Login needed in the hub browser window. Open it from the Applications tab, then try auto-apply again.', true);
+              return;
+            }
+            state.applyPreview = { id: id, app: applyApp, result: peek.result };
+            renderPanel();
+            var ok = window.confirm('Preview from the hub browser:\n' + (peek.result.note || 'Form filled.') + '\n\nFields filled: ' + (peek.result.filled.length ? esc(peek.result.filled.slice(0, 8).join(', ')) : 'none') + '\n\nSubmit now?');
+            if (!ok) {
+              state.applyPreview = null;
+              renderPanel();
+              setBusy(btn, false);
+              toast('Auto-apply preview closed. Nothing was submitted.');
+              return;
+            }
+            setBusy(btn, true, 'Submitting…');
+            var submitted = await api('/api/hub/apply', { method: 'POST', body: { id: id, autoSubmit: true } });
+            state.applyResult[id] = submitted.result;
+            state.applyPreview = null;
+            if (state.browser) state.browser.running = true;
+            await load();
+            toast(submitted.result.needsLogin ? 'Login needed in the browser window, then try again.' : (submitted.result.submitted ? 'Form submitted. Check the browser window.' : 'Form filled. Review it in the browser window.'), submitted.result.needsLogin);
+            return;
+          }
+          setBusy(btn, true, 'Opening…');
+          var filled = await api('/api/hub/apply', { method: 'POST', body: { id: id, autoSubmit: false } });
+          state.applyResult[id] = filled.result;
           if (state.browser) state.browser.running = true;
           await load();
-          toast(applied.result.needsLogin ? 'Login needed in the browser window, then try again.' : (applied.result.submitted ? 'Form submitted. Check the browser window.' : 'Form filled. Review it in the browser window.'), applied.result.needsLogin);
+          toast(filled.result.needsLogin ? 'Login needed in the browser window, then try again.' : 'Form filled. Review and submit it in the hub browser window.', filled.result.needsLogin);
           return;
         }
         if (action === 'queue-apply') {

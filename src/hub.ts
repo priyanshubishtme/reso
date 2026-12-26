@@ -325,11 +325,12 @@ export class HubDb {
     }));
   }
 
-  addResearch(input: { topic: string; summary: string; points: string[]; sources: ResearchSource[] }): ResearchNote {
+  addResearch(input: { topic: string; summary: string; points: string[]; sources: ResearchSource[]; missing?: string[] }): ResearchNote {
     const note: ResearchNote = {
       id: `note-${randomUUID().slice(0, 8)}`, topic: limit(input.topic, 140), summary: limit(input.summary, 1200),
       points: input.points.slice(0, 8).map((p) => limit(p, 600)),
       sources: input.sources.slice(0, 8).map((s) => ({ title: limit(s.title, 140), url: safeUrl(s.url) })).filter((s) => s.url.length > 0),
+      missing: (input.missing ?? []).slice(0, 5).map((m) => limit(m, 120)),
       createdAt: this.now().toISOString()
     };
     this.db.prepare("INSERT INTO hub_research (id, topic, summary, points_json, sources_json, created_at) VALUES (?, ?, ?, ?, ?, ?)")
@@ -699,21 +700,74 @@ export interface NewsItem {
 export async function fetchNews(rawQuery: string, fetchFn: FetchFn = fetch, now: Date = new Date()): Promise<{ query: string; items: NewsItem[] }> {
   const query = rawQuery.trim().slice(0, 80);
   const since = Math.floor(now.getTime() / 1000) - 24 * 60 * 60;
-  const url = `https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=30&numericFilters=created_at_i>${since}${query.length > 0 ? `&query=${encodeURIComponent(query)}` : ""}`;
-  const data = await fetchJson(url, fetchFn);
-  const rows = isObj(data) && Array.isArray(data.hits) ? data.hits : [];
-  const items: NewsItem[] = [];
-  for (const raw of rows) {
-    if (!isObj(raw)) continue;
-    const title = str(raw.title);
-    if (title.length === 0) continue;
-    const id = str(raw.objectID);
-    const hn = id.length > 0 ? `https://news.ycombinator.com/item?id=${encodeURIComponent(id)}` : "";
-    items.push({
-      title, url: httpUrl(raw.url) || hn || "https://news.ycombinator.com/", source: "Hacker News",
-      points: Number(raw.points) || 0, comments: Number(raw.num_comments) || 0, createdAt: str(raw.created_at)
-    });
-  }
+  const hnUrl = `https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=30&numericFilters=created_at_i>${since}${query.length > 0 ? `&query=${encodeURIComponent(query)}` : ""}`;
+  const hnTask = fetchJson(hnUrl, fetchFn).then((data): NewsItem[] => {
+    const rows = isObj(data) && Array.isArray(data.hits) ? data.hits : [];
+    const items: NewsItem[] = [];
+    for (const raw of rows) {
+      if (!isObj(raw)) continue;
+      const title = str(raw.title);
+      if (title.length === 0) continue;
+      const id = str(raw.objectID);
+      const hn = id.length > 0 ? `https://news.ycombinator.com/item?id=${encodeURIComponent(id)}` : "";
+      items.push({
+        title, url: httpUrl(raw.url) || hn || "https://news.ycombinator.com/", source: "Hacker News",
+        points: Number(raw.points) || 0, comments: Number(raw.num_comments) || 0, createdAt: str(raw.created_at)
+      });
+    }
+    return items;
+  }).catch((error) => { throw new Error(`Hacker News feed failed: ${failText(error)}`); });
+  const rssTask = fetchRssNews(query, now).catch((error) => null);
+  const hn = await hnTask;
+  const rss = await rssTask;
+  const items: NewsItem[] = [...hn, ...(rss || [])];
   items.sort((a, b) => b.points - a.points);
   return { query, items: items.slice(0, 15) };
+}
+
+async function fetchRssNews(query: string, now: Date): Promise<NewsItem[]> {
+  const since = Math.floor(now.getTime() / 1000) - 24 * 60 * 60;
+  const feeds = [
+    { name: "NDTV", url: "https://feeds.feedburner.com/ndtvnews-news" },
+    { name: "BBC News", url: "http://feeds.bbci.co.uk/news/rss.xml" },
+    { name: "Reuters World", url: "https://www.reutersagency.com/feed/?taxonomy=Podcast&post_type=podcast&feed=rss2" }
+  ];
+  const items: NewsItem[] = [];
+  const seen = new Set<string>();
+  for (const feed of feeds) {
+    try {
+      const xmlText = await fetchText(feed.url, fetchFn);
+      const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+      const itemsNode = doc.querySelector("channel")?.querySelectorAll("item");
+      if (!itemsNode) continue;
+      for (const item of itemsNode) {
+        if (!item || !(item instanceof HTMLElement)) continue;
+        const titleEl = item.querySelector("title");
+        const linkEl = item.querySelector("link");
+        const dateEl = item.querySelector("pubDate") ?? item.querySelector("dc\:date");
+        const title = titleEl ? stripHtml(titleEl.textContent ?? "") : "";
+        const link = linkEl ? linkEl.textContent?.trim() ?? "" : "";
+        const pub = dateEl ? (dateEl.textContent ?? "") : "";
+        if (title.length === 0 || link.length === 0) continue;
+        const created = pub.length > 0 ? (() => { const t = new Date(pub); return isNaN(t.getTime()) ? "" : t.toISOString(); })() : "";
+        const age = created ? Math.floor(new Date(created).getTime() / 1000) : 0;
+        if (age > 0 && age < since) continue;
+        const key = title.toLowerCase().slice(0, 80) + "|" + link.slice(0, 120);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push({ title, url: link.startsWith("http") ? link : "https://ndtv.com/", source: feed.name, points: 0, comments: 0, createdAt: created || new Date().toISOString() });
+        if (items.length >= 12) break;
+      }
+      if (items.length >= 12) break;
+    } catch {
+      continue;
+    }
+  }
+  return items;
+}
+
+async function fetchText(url: string, fetchFn: FetchFn): Promise<string> {
+  const res = await fetchFn(url, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
 }

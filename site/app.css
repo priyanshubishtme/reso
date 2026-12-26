@@ -141,6 +141,9 @@ img,svg{display:block}
 .check input{margin:2px 0 0;width:16px;height:16px;accent-color:var(--orange);flex:none}
 code{font:400 12.5px/1.5 var(--mono);background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
 [src-hint]{margin:8px 0 0;font:500 12px/1.6 var(--mono);color:var(--muted);max-width:100%}
+.why-line{margin:8px 0 0;font:500 12.5px/1.55 var(--sans);color:var(--ink-2)}
+.why-line b{color:var(--ink)}
+.why-line .src-hint{display:block;margin-top:4px}
 [src-hint] b,.src-hint strong{color:var(--ink-2)}
 [src-hint] code{font-size:11px}
 pre{margin:0}

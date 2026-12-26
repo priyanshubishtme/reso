@@ -326,7 +326,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
          <li><b style="font-size:12px;color:var(--orange-ink);min-width:24px">2.</b><span style="font-size:14px">Read the inbox, research and drafts.</span></li>
          <li><b style="font-size:12px;color:var(--orange-ink);min-width:24px">3.</b><span style="font-size:14px">Decide on each draft.</span></li>
       </ol>
-      <a class="btn btn-outline btn-sm" href="#run" style="margin-top:12px;flex:none">Start with the Run card ↗</a>
+                 <a class="btn btn-outline btn-sm" href="#run" style="margin-top:12px;flex:none">Open the Run card ↗</a>
     </div>
   </div>
   <!-- hero + run -->
@@ -334,7 +334,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     <div>
       <p class="eyebrow"><i aria-hidden="true"></i> Live desk · your agents, in the browser</p>
       <h1>Run your <em>agents.</em></h1>
-      <p class="lede">Milo collects opportunity mail, Tara sorts it, Rex researches every lead, Cora builds a prep kit, Wren drafts replies, Mika drafts social posts and Rhea writes the morning report. Every draft waits for your yes. Nothing is sent or posted without it.</p>
+      <p class="lede">Milo collects opportunity mail, Tara sorts it, Rex researches each lead, Cora builds a prep kit, Wren drafts replies, Mika drafts social posts and Rhea writes the morning report. Every draft waits for your yes. Nothing is sent or posted without it.</p>
       <div class="flowline" aria-label="How the team works">
         <span>Collect</span><i>→</i><span>Triage</span><i>→</i><span>Research</span><i>→</i><span>Prep</span><i>→</i><span>Reply</span><i>→</i><span>Post</span><i>→</i><span>Report</span><i>→</i><span class="you">You approve</span>
       </div>
@@ -362,6 +362,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
         <a class="btn btn-outline btn-sm" href="?tab=import" data-goto="import">Import mail</a>
       </div>
              <p class="run-note" id="runNote" role="status" aria-live="polite">One click collects, sorts, researches, drafts and reports. Then approve on this page or from Telegram. The office opens in a new tab and shows the crew at work. Nothing leaves this desk without your approval.</p>
+        <p class="next-action" id="nextAction" hidden>Next: <span id="nextActionText"></span></p>
 
 /* first run hint + last run line */
 .first-run{margin:0 0 26px}
@@ -617,6 +618,11 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     steps.forEach(function (s) {
       var el = $('.pipe-step[data-step="' + s[0] + '"]');
       if (!el) return;
+      if (s[0] === 'approve' && pending > 0) {
+        var na = $('#nextAction');
+        if (na) { na.hidden = false; $('#nextActionText').textContent = pending + ' draft' + (pending === 1 ? '' : 's') + ' wait for your approval. Open Drafts.'; }
+      }
+      if (s[0] === 'approve') {
       el.classList.toggle('done', s[1]);
       var small = $('#ps-' + s[0]);
       if (small) small.textContent = s[2];
@@ -651,12 +657,8 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     var cards = [
       ['Mails collected', d.stats.emails, '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', ''],
       ['Opportunity', cats.opportunity, '<path d="M12 3l2.5 5.5L20 9.5l-4 4 1 5.5-5-2.8-5 2.8 1-5.5-4-4 5.5-1z"/>', ''],
-      ['Researched', d.stats.researched, '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/>', ''],
-      ['Prep kits', d.stats.prepKits || 0, '<path d="M5 4h11l3 3v13H5z"/><path d="M9 12l2 2 4-5"/>', ''],
       ['Drafts pending', pending, '<path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/>', ''],
-      ['Urgent', cats.urgent, '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>', ''],
-      ['Build verdicts', d.stats.build, '<path d="M5 12l5 5 9-10"/>', ''],
-      ['Sent by agents', 0, '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', 'safe']
+      ['Timeline', d.opportunities.length, '<rect x="4" y="9" width="14" height="3" rx="1.2"/>', '']
     ];
     $('#stats').innerHTML = cards.map(function (c) {
       return '<div class="stat ' + c[3] + '"' + (c[3] === 'safe' ? ' title="The app has no send call. Approve only prepares a draft."' : '') + '>' +
@@ -992,10 +994,10 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
 
     var activity = '<div class="block"><div class="block-head"><h3>Recent activity</h3><span class="meta">' +
       (d.activity.runId ? 'Run ' + esc(d.activity.runId) : 'No run log yet') + '</span></div>' +
-      (d.activity.lines.length
-        ? '<pre class="activity">' + esc(d.activity.lines.join('\n')) + '</pre>'
-        : '<p class="meta" style="margin:0">The sanitized step log appears here after your first run. Logs hold ids, counts, categories and verdicts only, never mail text.</p>') +
-      '</div>';
+             (d.activity.lines.length
+         ? '<details class="activity" open><summary>Recent activity</summary>' + esc(d.activity.lines.join('\n')) + '</details>'
+         : '<details class="activity"><summary>Recent activity</summary><p class="meta" style="margin:0">The sanitized step log appears here after your first run. Logs hold ids, counts, categories and verdicts only, never mail text.</p></details>') +
+       '</div>';
 
     var commands = '<div class="block"><div class="block-head"><h3>Run from the terminal</h3>' +
       '<button class="btn btn-outline btn-sm" type="button" data-action="copy-commands">Copy commands</button></div>' +
@@ -1078,8 +1080,11 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
       runMetaEl.hidden = false;
       var runId = d.activity.runId;
       var when = d.activity.runAt ? fmtWhen(d.activity.runAt) : 'recent';
-      runMetaText.textContent = 'run ' + esc(runId) + ' at ' + esc(when) + '. These numbers belong to that run. Press Refresh desk to reload them.';
+      runMetaText.textContent = 'run ' + esc(runId) + ' at ' + esc(when) + '. These numbers belong to that run.';
     } else {
+      runMetaEl.hidden = true;
+    }
+    if (!d.activity || !d.activity.runId) {
       runMetaEl.hidden = true;
     }
     renderTopStatus(d);

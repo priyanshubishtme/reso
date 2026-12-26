@@ -16,9 +16,13 @@
 .brand:hover{color:var(--ink);text-decoration:none}
 .brand svg{width:34px;height:34px;flex:none}
 .brand em{font:700 11.5px/1 var(--mono);font-style:normal;letter-spacing:.12em;color:var(--orange-ink);text-transform:uppercase;margin-left:4px;padding-left:10px;border-left:2px solid var(--line-2)}
-.top-status{display:flex;gap:6px;margin-left:10px;min-width:0;overflow:hidden}
+.top-status{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
 .top-status .stop{white-space:nowrap}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.navpill{display:flex;align-items:center;gap:2px;padding:4px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.navpill a{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;font:600 13.5px/1 var(--sans);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.navpill a:hover{background:rgba(217,83,31,.14);text-decoration:none}
+.navpill a[aria-current="page"]{background:var(--ink);color:#fbf6ee}
 .tlink{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:999px;background:transparent;font:600 13.5px/1 var(--sans);color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
 .tlink:hover{background:var(--ink);color:#fbf6ee;text-decoration:none}
 .tlink.primary{background:var(--ink);color:#fbf6ee}
@@ -238,7 +242,6 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
 
 @media (max-width:1040px){
   .hero{grid-template-columns:1fr;gap:30px;padding:36px 0 24px}
-  .top-status{display:none}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .import-grid{grid-template-columns:1fr}
   .pipe{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -250,7 +253,11 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
   .brand svg{width:29px;height:29px}
   .brand em{display:none}
   .tlink{padding:0 13px;font-size:12.5px;height:38px}
-  #readmeLink,#hubLink{display:none}
+  .top-in{height:auto;flex-wrap:wrap;padding:10px 16px;gap:8px}
+  .top-actions{width:100%;margin-left:0;gap:8px}
+  .navpill{flex:1;margin-left:0;justify-content:space-between;gap:0;padding:3px}
+  .navpill a{height:34px;padding:0 6px;font-size:12px;flex:1;justify-content:center}
+  .tlink{padding:0 12px;font-size:12px;height:34px}
   .hero{padding:26px 0 18px}
   .hero h1{font-size:clamp(38px,12vw,50px)}
   .lede{font-size:15px}
@@ -294,20 +301,22 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
   <div class="wrap top-in">
     <a class="brand" href="/" aria-label="Opportunity Desk home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d9531f"/><path d="M8 10.5h16v11H8z" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 12l8 6 8-6" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linejoin="round"/></svg>
-      <span>Opportunity Desk</span><em>Live</em>
+      <span>Opportunity Desk</span><em>Live desk</em>
     </a>
-    <div class="top-status" id="topStatus" aria-label="Connection status"></div>
     <div class="top-actions">
-      <button class="tlink primary" id="refreshBtn" type="button">Refresh</button>
-      <a class="tlink" href="/">Home</a>
-      <a class="tlink" href="/hub.html" id="hubLink">Career hub</a>
-      <a class="tlink" href="/office.html" target="_blank" rel="noopener">Agent office ↗</a>
-      <a class="tlink" href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer" id="readmeLink">README ↗</a>
+      <button class="tlink" id="refreshBtn" type="button">Refresh</button>
+      <nav class="navpill" aria-label="Main menu">
+        <a href="/">Home</a>
+        <a href="/desk.html" aria-current="page">Live desk</a>
+        <a href="/office.html">Agent office</a>
+        <a href="/hub.html">Career hub</a>
+      </nav>
     </div>
   </div>
 </header>
 
 <main class="wrap" id="main">
+  <div class="top-status" id="topStatus" aria-label="Connection status"></div>
   <!-- hero + run -->
   <section class="hero" aria-label="Run the desk">
     <div>

@@ -14,15 +14,15 @@ section[id]{scroll-margin-top:80px}
 
 /* ---------- shared bits ---------- */
 .head{position:sticky;top:0;z-index:30;background:rgba(244,236,223,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:2px solid var(--ink)}
-.head-in{display:flex;align-items:center;gap:26px;height:78px}
+.head-in{display:flex;align-items:center;gap:14px;height:74px}
 .brand{display:inline-flex;align-items:center;gap:11px;font:800 19px/1 var(--sans);letter-spacing:-.015em;color:var(--ink);text-decoration:none;white-space:nowrap}
 .brand:hover{color:var(--ink);text-decoration:none}
 .brand svg{width:34px;height:34px;flex:none}
-.nav-links{display:flex;align-items:center;gap:24px;font:600 14px/1 var(--sans)}
-.nav-links a{color:var(--ink-2);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
-.nav-links a:hover{color:var(--orange-ink);border-bottom-color:var(--orange)}
-.head-cta{margin-left:auto;display:flex;align-items:center;gap:10px}
-.head-cta .btn{min-height:46px;padding:0 24px;font-size:15px}
+.brand em{font:700 11.5px/1 var(--mono);font-style:normal;letter-spacing:.12em;color:var(--orange-ink);text-transform:uppercase;margin-left:4px;padding-left:10px;border-left:2px solid var(--line-2)}
+.navpill{margin-left:auto;display:flex;align-items:center;gap:2px;padding:4px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.navpill a{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;font:600 13.5px/1 var(--sans);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.navpill a:hover{background:rgba(217,83,31,.14);text-decoration:none}
+.navpill a[aria-current="page"]{background:var(--ink);color:#fbf6ee}
 
 section.band{padding:92px 0;border-top:1.5px solid var(--ink)}
 section.band.alt{background:var(--paper-2)}
@@ -253,7 +253,6 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
 .foot-links{display:flex;flex-wrap:wrap;gap:18px;font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 
 @media (max-width:1040px){
-  .nav-links{display:none}
   .hero-grid{grid-template-columns:minmax(0,1fr);gap:48px}
   .hero-art{max-width:560px}
   .hero-art .bubble{right:-6px}
@@ -267,10 +266,13 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
 }
 @media (max-width:640px){
   .wrap{padding:0 16px}
-  .head-in{height:64px;gap:10px}
+  .head-in{height:auto;flex-wrap:wrap;padding:10px 0;gap:8px}
   .brand{font-size:16px}
   .brand svg{width:29px;height:29px}
-  .head-cta .btn{min-height:40px;padding:0 16px;font-size:14px}
+  .brand em{display:none}
+  .navpill{width:100%;margin-left:0;justify-content:space-between;gap:0}
+  .navpill a{height:34px;padding:0 8px;font-size:12.5px;flex:1;justify-content:center}
+  section[id]{scroll-margin-top:124px}
   .hero{padding:40px 0 52px}
   .hero h1{font-size:clamp(40px,12.5vw,58px)}
   .lead{font-size:16px}
@@ -307,21 +309,14 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
   <div class="wrap head-in">
     <a class="brand" href="/" aria-label="Opportunity Desk home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d9531f"/><path d="M8 10.5h16v11H8z" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 12l8 6 8-6" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linejoin="round"/></svg>
-      <span>Opportunity Desk</span>
+      <span>Opportunity Desk</span><em>Home</em>
     </a>
-    <nav class="nav-links" aria-label="Main menu">
-      <a href="#rooms">Two rooms</a>
-      <a href="#desk">The desk</a>
-      <a href="#how">How it works</a>
-      <a href="#crew">The crew</a>
-      <a href="#power">Model &amp; keys</a>
-      <a href="#safety">Safety</a>
+    <nav class="navpill" aria-label="Main menu">
+      <a href="/" aria-current="page">Home</a>
+      <a href="/desk.html">Live desk</a>
+      <a href="/office.html">Agent office</a>
       <a href="/hub.html">Career hub</a>
-      <a href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
-    <div class="head-cta">
-      <a class="btn btn-primary" href="/desk.html">Open the live desk <span aria-hidden="true">→</span></a>
-    </div>
   </div>
 </header>
 

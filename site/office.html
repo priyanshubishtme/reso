@@ -16,11 +16,10 @@
 .obrand:hover{color:var(--ink);text-decoration:none}
 .obrand svg{width:34px;height:34px;flex:none}
 .obrand em{font:600 11.5px/1 var(--mono);font-style:normal;letter-spacing:.12em;color:var(--orange-ink);text-transform:uppercase;margin-left:4px;padding-left:10px;border-left:2px solid var(--line-2)}
-.ohead-links{margin-left:auto;display:flex;align-items:center;gap:8px}
-.olink{display:inline-flex;align-items:center;height:42px;padding:0 17px;border:2px solid var(--ink);border-radius:999px;background:transparent;font:600 13.5px/1 var(--sans);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
-.olink:hover{background:var(--ink);color:#fbf6ee;text-decoration:none}
-.olink.primary{background:var(--ink);color:#fbf6ee}
-.olink.primary:hover{background:var(--orange);border-color:var(--orange)}
+.navpill{margin-left:auto;display:flex;align-items:center;gap:2px;padding:4px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.navpill a{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;font:600 13.5px/1 var(--sans);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.navpill a:hover{background:rgba(217,83,31,.14);text-decoration:none}
+.navpill a[aria-current="page"]{background:var(--ink);color:#fbf6ee}
 .owrap{max-width:1280px;margin:0 auto;padding:30px 24px 40px}
 .o-intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 26px;margin-bottom:18px}
 .o-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font:700 12.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--orange-ink)}
@@ -292,10 +291,12 @@
   .s-plant{margin-left:auto}
 }
 @media (max-width:640px){
-  .ohead-in{height:62px;padding:0 14px;gap:8px}
+  .ohead-in{height:auto;flex-wrap:wrap;padding:10px 14px;gap:8px}
   .obrand{font-size:15px;gap:8px}
   .obrand svg{width:28px;height:28px}
   .obrand em{display:none}
+  .navpill{width:100%;margin-left:0;justify-content:space-between;gap:0;padding:3px}
+  .navpill a{height:34px;padding:0 6px;font-size:12px;flex:1;justify-content:center}
   .olink{height:38px;padding:0 12px;font-size:12.5px}
   .olink-git,.olink-hub{display:none}
   .owrap{padding:20px 14px 32px}
@@ -353,11 +354,11 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d9531f"/><path d="M8 10.5h16v11H8z" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 12l8 6 8-6" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linejoin="round"/></svg>
       <span>Opportunity Desk</span><em>Office</em>
     </a>
-    <nav class="ohead-links" aria-label="Main menu">
-      <a class="olink" href="/">Home</a>
-      <a class="olink" href="/desk.html">Live desk</a>
-      <a class="olink" href="/hub.html">Career hub</a>
-      <a class="olink olink-git" href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer">README ↗</a>
+    <nav class="navpill" aria-label="Main menu">
+      <a href="/">Home</a>
+      <a href="/desk.html">Live desk</a>
+      <a href="/office.html" aria-current="page">Agent office</a>
+      <a href="/hub.html">Career hub</a>
     </nav>
   </div>
 </header>

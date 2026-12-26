@@ -18,8 +18,10 @@ Three pages matter most:
   research, news, offers, planner, profile and connections.
 
 The **agent office** (`/office.html`) opens in a new tab when you run a cycle. It
-shows the crew at work and replays a run when opened with `?watch=1` from the live
-desk.
+mirrors the live desk and shows the crew at work. Use it two ways: open it from the
+live desk with `?watch=1` to replay the last run step by step, or click **Run a
+fresh cycle** on the page to start a new one. Nothing is sent or posted from the
+office page; approve drafts on the live desk.
 
 Built for the **Night Shift hackathon** (WeMakeDevs · Sonar · Future AGI) with
 [Omega](https://github.com/future-agi/omega), TypeScript on Node.js 22.18+, and
@@ -269,11 +271,11 @@ you can tell which came from the current scout and which came from the backgroun
 | Jobs | Searches the public feeds of Arbeitnow, Remotive and RemoteOK for roles (no key needed), shows source counts and gives direct search links for Internshala, Unstop (jobs and hackathons), LinkedIn Jobs and Apna. The headless browser scout opens a public board (Internshala, Unstop, LinkedIn, Apna or any URL) in headless Edge or Chrome, reads the visible cards and returns links to add. **Run scout in background** sends the same headless scout to the queue, and finished scout jobs list their hits in the queue card with an Add to tracker button. Any role can be added to the tracker |
 | Applications | Track every saved role through `saved`, `preparing`, `applied`, `interview`, `offer` or `rejected`. Keep the HR email and notes, and write an HR email draft from your saved profile with copy, Gmail compose, mail app and WhatsApp share buttons |
 | Research | Reads Wikipedia articles and a DuckDuckGo summary for a topic and saves a note with the summary, key points and source links. Each note can be removed |
-| News | Shows stories from the last 24 hours on Hacker News, ranked by points, with an optional keyword |
+| News | Shows stories from the last 24 hours on Hacker News, ranked by points, with an optional keyword. More news sources are planned for later. |
 | Offers | Save student packs, credits, courses or passes with code, expiry and how-to. Offers are ranked by claimed first, then verified, then expiry, with day counts |
-| Planner | Next-up list combines tasks, expiring offers and desk deadlines. Add tasks with due dates and priority, or turn a starter plan (documents, driving licence, interview week) into dated tasks |
+| Planner | Next-up list combines tasks, expiring offers and desk deadlines. Add tasks with due dates and priority, or turn a starter plan (documents, driving licence, interview week) into dated tasks. A voice-style plan mode is planned for later. |
 | Profile | Name, email, target role, skills, links and resume text, kept in local SQLite for search defaults and HR email drafts |
-| Connections | Paste API keys for Gmail (including `GMAIL_USER` + `GMAIL_APP_PASSWORD` for sending), Telegram, GitHub, Tavily and the model. Keys are saved to the local `.env` file, never shown back in the browser, and used by the running server at once. Test buttons check GitHub, Telegram, Gmail and the repo. GitHub issues can be created from any tracked role or research note |
+| Connections | Paste API keys for Gmail (including `GMAIL_USER` + `GMAIL_APP_PASSWORD` for sending), Telegram, GitHub, Tavily and the model. Keys are saved to the local `.env` file, never shown back in the browser, and used by the running server at once. Test buttons check GitHub, Telegram, Gmail and the repo. Non-secret keys such as the repo name and chat id are shown in a “What is saved” preview so you can confirm them. GitHub issues can be created from any tracked role or research note |
 
 ![Career hub jobs](docs/site-hub-jobs.png)
 ![Career hub applications](docs/site-hub-apps.png)

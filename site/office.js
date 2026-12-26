@@ -320,7 +320,7 @@
     queue: [],
     drain: null,
     pendingSummary: null,
-    ticker: 'Office floor is quiet. Click Run a fresh cycle to start.',
+    ticker: 'Office is idle. Click Run a fresh cycle, or open this page from the live desk with ?watch=1 to replay the last run.',
     lastCardKey: ''
   };
   AGENTS.forEach(function (a) { state.agents[a.id] = { state: 'idle', count: 0, total: 0, action: '', event: '' }; });
@@ -491,7 +491,7 @@
       } else {
         var src = state.source === 'gmail' ? 'Gmail (read + draft)' : 'sample inbox (fake)';
         var tele = state.dryRun ? 'report kept in the browser' : 'report sent only when a Telegram bot is set';
-        note.textContent = 'No cycle has run here yet. The mail, research, prep and draft totals below stay hidden until you run. ' +
+        note.textContent = 'No cycle has run here yet. The mail, research, prep and draft totals below stay hidden until you click Run a fresh cycle or open this page from the live desk with ?watch=1. ' +
           'Source: ' + src + '. ' + tele + '.';
         note.className = 'cycle-note';
       }

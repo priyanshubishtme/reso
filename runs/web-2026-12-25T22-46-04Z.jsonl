@@ -1,0 +1,8 @@
+{"ts":"2026-12-25T22:46:04.679Z","level":"INFO","event":"collect.done","runId":"web-2026-12-25T22-46-04Z","source":"fake","fetched":5,"newCount":0,"errors":0}
+{"ts":"2026-12-25T22:46:04.687Z","level":"INFO","event":"email.skip_finished","runId":"web-2026-12-25T22-46-04Z","emailId":"fake-mail-001"}
+{"ts":"2026-12-25T22:46:04.701Z","level":"INFO","event":"email.skip_finished","runId":"web-2026-12-25T22-46-04Z","emailId":"fake-mail-002"}
+{"ts":"2026-12-25T22:46:04.713Z","level":"INFO","event":"email.skip_finished","runId":"web-2026-12-25T22-46-04Z","emailId":"fake-mail-003"}
+{"ts":"2026-12-25T22:46:04.724Z","level":"INFO","event":"email.skip_finished","runId":"web-2026-12-25T22-46-04Z","emailId":"fake-mail-004"}
+{"ts":"2026-12-25T22:46:04.734Z","level":"INFO","event":"email.skip_finished","runId":"web-2026-12-25T22-46-04Z","emailId":"fake-mail-005"}
+{"ts":"2026-12-25T22:46:04.740Z","level":"INFO","event":"digest.skip_finished","runId":"web-2026-12-25T22-46-04Z","digestKey":"2026-12-26"}
+{"ts":"2026-12-25T22:46:04.744Z","level":"INFO","event":"cycle.done","runId":"web-2026-12-25T22-46-04Z","fetched":5,"newEmails":0,"processed":0,"resumed":0,"skipped":5,"failed":0,"digestKey":"2026-12-26","digestStatus":"skipped"}

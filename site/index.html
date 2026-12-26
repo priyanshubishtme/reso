@@ -37,19 +37,17 @@ section.band.dark{background:var(--ink);color:#f3eadb;border-color:var(--ink)}
 @keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes band{to{background-position:22.6px 0}}
 @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(46,106,65,.5)}70%{box-shadow:0 0 0 7px rgba(46,106,65,0)}100%{box-shadow:0 0 0 0 rgba(46,106,65,0)}}
-@keyframes btnGlow{0%,100%{box-shadow:0 0 0 0 rgba(217,83,31,0)}50%{box-shadow:0 0 0 4px rgba(217,83,31,.22)}}
 .hero-art{animation:floaty 7s ease-in-out infinite}
 .win .crew-av svg{transition:transform .2s ease}
 .win:hover .crew-av svg{transform:translateY(-3px) scale(1.05)}
 .hull-band{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 8px,transparent 8px 16px);animation:band 1.6s linear infinite}
 .hero-art .bubble::before{content:"▍";margin-right:4px;color:var(--orange);animation:caret 1s steps(2) infinite}
 .screen-bar .live::before{animation:livePulse 1.8s ease-out infinite}
-.m-btns span.dark{animation:btnGlow 2.4s ease-in-out infinite}
 .js-anim .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
 .js-anim .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .hero-art,.hull-band,.win .crew-av svg,.hero-art .bubble::before,.screen-bar .live::before,.m-btns span.dark,.room-art .win .crew-av svg{animation:none!important}
+  .hero-art,.hull-band,.win .crew-av svg,.hero-art .bubble::before,.screen-bar .live::before,.room-art .win .crew-av svg{animation:none!important}
   .js-anim .reveal{opacity:1;transform:none;transition:none}
 }
 .eyebrow.light{color:#ff9a63}
@@ -321,7 +319,7 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
 </header>
 
 <main id="main">
-  <!-- hero -->
+  <!-- hero: first-person intro -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
@@ -329,12 +327,11 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 9l-5.2 4.4L17.6 21 12 17.2 6.4 21l1.8-7.6L3 9l6.8-.4z"/></svg>
           The night shift for your inbox
         </p>
-        <h1>Your opportunity email, worked <span class="mark">overnight<svg viewBox="0 0 320 16" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C 44 3 76 14 118 8 S 196 2 238 9 S 296 11 316 5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></span>.</h1>
-        <p class="lead">Seven agents collect your mail, sort what matters, research every lead, build a prep kit, draft replies and social posts, and write one short morning report. Every draft waits for your yes. Nothing is sent or posted without it.</p>
+        <h1>I watch your opportunity email while you sleep.</h1>
+        <p class="lead">I am a small agent team for a student chasing hackathons and jobs. I read your mail, mark each one urgent, opportunity or ignore, research every lead with sources, build a prep kit, draft replies and social posts, and write one short morning report. Every draft waits for your yes. Nothing is sent or posted without you.</p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="/desk.html">Open the live desk <span aria-hidden="true">→</span></a>
           <a class="btn btn-outline btn-lg" href="/office.html">See the agent office</a>
-          <a class="btn btn-outline btn-lg" href="/hub.html">Open the career hub</a>
         </div>
         <p class="proof"><b>7</b> named agents <span>·</span> <b>1</b> click per cycle <span>·</span> <b>0</b> messages sent without you</p>
       </div>
@@ -360,13 +357,13 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
     </div>
   </section>
 
-  <!-- two rooms -->
+  <!-- two rooms: only the two things to do next -->
   <section class="band" id="rooms">
     <div class="wrap">
       <div class="sec-head reveal">
         <p class="eyebrow">Two rooms, one desk</p>
         <h2>The whole app is two pages. They share the same data.</h2>
-        <p>Everything else sits inside these two. The agent office now lives in the live desk, so you watch the agents work and approve their drafts on one page. The career hub reads the same desk.</p>
+        <p>One page runs the team and approves drafts. The other searches, applies and plans around the same inbox. Everywhere else is inside one of these.</p>
       </div>
       <div class="rooms reveal">
         <article class="room">
@@ -398,7 +395,7 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
             <span class="mini">Track</span>
           </div>
           <h3>Career hub <span>Jobs, forms, mail and plans</span></h3>
-          <p>Search public boards, run the headless scout, fill or auto-apply in your own logged-in browser, send HR mail through Gmail, and keep offers, deadlines and a plan in one place.</p>
+          <p>Search real jobs, run a headless scout on any public board, fill or auto-apply in your own logged-in browser, send HR mail through Gmail, and keep offers, deadlines and a plan in one place.</p>
           <div class="career-quick" aria-label="Career hub shortcuts">
             <a href="/hub.html?tab=jobs">Find jobs</a>
             <a href="/hub.html?tab=apps">Applications</a>
@@ -661,135 +658,3 @@ footer.site-foot{background:var(--ink);color:#d8cdbd;border-top:1.5px solid var(
         <p>Straight answers about the real setup, with no hidden cloud.</p>
       </div>
       <div class="power-grid reveal">
-        <article class="power-col">
-          <span class="p-tag">01 / Keys</span>
-          <h3>Where API keys are used</h3>
-          <p>Every key lives in <code>.env</code> on this computer. It never enters git or the browser. You need no key at all to try the sample inbox.</p>
-          <div class="key-list">
-            <div class="key-row"><b>GMAIL_CLIENT_ID · GMAIL_CLIENT_SECRET · GMAIL_REFRESH_TOKEN</b><span>Milo reads unread mail (read scope only). Approve creates a draft in the same thread. There is no send call.</span></div>
-            <div class="key-row"><b>TAVILY_API_KEY</b><span>Rex searches the web for sources, competitors and gaps. Without it the desk uses sample results or DuckDuckGo.</span></div>
-            <div class="key-row"><b>OPENAI_API_KEY · ANTHROPIC_API_KEY · GEMINI_API_KEY · GROQ_API_KEY · OPENROUTER_API_KEY · MISTRAL_API_KEY</b><span>One vendor key that matches your <code>OMEGA_MODEL</code>, for example <code>openai:gpt-4.1-mini</code>. This makes the agents think with a live model instead of the offline rules.</span></div>
-            <div class="key-row"><b>TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID</b><span>Rhea sends the report and draft buttons to your chat. The bot only listens to your chat id.</span></div>
-          </div>
-          <p class="fine">With <code>OMEGA_MODEL</code> unset, the local-rules model plays every agent: deterministic, free and fully offline. No mail leaves the computer.</p>
-        </article>
-        <article class="power-col">
-          <span class="p-tag">02 / Model</span>
-          <h3>What the model actually does</h3>
-          <p>Each character is an Omega agent with one prompt and a small tool list. The model reads sanitized facts and returns JSON or short text; code saves the result.</p>
-          <div class="key-list">
-            <div class="key-row"><b>Tara · Triage</b><span>Reads the mail as data and returns urgent / opportunity / ignore plus title, organizer, link and deadline.</span></div>
-            <div class="key-row"><b>Rex · Researcher</b><span>Reads search titles and snippets and returns a build or skip verdict with sources, competitors and gaps. No source means skip.</span></div>
-            <div class="key-row"><b>Cora · Coach</b><span>Returns a prep kit JSON: coach note, checklist, questions, talking points and questions to ask.</span></div>
-            <div class="key-row"><b>Wren · Writer</b><span>Returns one short reply draft. Wren has no send tool.</span></div>
-            <div class="key-row"><b>Mika · Marketer</b><span>Returns one LinkedIn post and one X post (280 characters or less) for build verdicts only. Mika has no post tool.</span></div>
-            <div class="key-row"><b>Rhea · Reporter</b><span>Turns the day&rsquo;s facts into the short morning report. Counts and facts are fixed by code.</span></div>
-          </div>
-          <p class="fine">When a live model is on, the email text, titles and search snippets in the prompt go to that vendor. Logs, the database and approvals stay local. Keys never reach the browser.</p>
-        </article>
-        <article class="power-col">
-          <span class="p-tag">03 / Background</span>
-          <h3>After the laptop shuts down</h3>
-          <p><b>Honest answer:</b> when the computer is off, the desk is off too. The agents run as a Node process on this machine, not in a cloud. Your data, drafts and approvals are saved on disk and wait for the next run.</p>
-          <div class="key-list">
-            <div class="key-row"><b>Keep the laptop on</b><span>Run <code>npm run gmail-night-shift</code>, or start <code>deploy/start-night-shift.ps1</code> with Windows Task Scheduler. It runs cycles for 6 hours and logs each one.</span></div>
-            <div class="key-row"><b>Real 24/7 without your laptop</b><span>Deploy the same repo to a small Linux server and use <code>deploy/opportunity-desk.service</code> with systemd. The service restarts on boot and on crash.</span></div>
-            <div class="key-row"><b>Approvals from your phone</b><span>With a Telegram bot set, Rhea sends drafts with Approve / Edit / Reject buttons. <code>npm run listen</code> polls for your answers, or use the live desk in a browser.</span></div>
-          </div>
-          <div class="doc-links">
-            <a href="https://github.com/priyanshubishtme/reso/blob/main/docs/HOW-THE-MODEL-WORKS.md" target="_blank" rel="noopener noreferrer">How the model works ↗</a>
-            <a href="https://github.com/priyanshubishtme/reso/blob/main/docs/RUNNING-24-7.md" target="_blank" rel="noopener noreferrer">Running 24/7 ↗</a>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- start -->
-  <section class="band alt" id="start">
-    <div class="wrap start reveal">
-      <div>
-        <p class="eyebrow">Try it now</p>
-        <h2>Open the desk in your browser.</h2>
-        <p class="intro">No keys needed to try it. The sample inbox has 5 fake emails, so the full cycle runs offline.</p>
-        <ol class="steps-list">
-          <li><span class="n">1</span><div><b>Start the local server</b><span>Run the command on the right. It serves the site on 127.0.0.1 only.</span></div></li>
-          <li><span class="n">2</span><div><b>Open the live desk</b><span>Click “Run the desk”. The agent office opens on the same page and the seven agents finish one full cycle.</span></div></li>
-          <li><span class="n">3</span><div><b>Approve, edit or reject</b><span>Click any cabin in the office to see that agent at work, then decide on every draft.</span></div></li>
-        </ol>
-        <div class="start-cta">
-          <a class="btn btn-primary" href="/desk.html">Open the live desk <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="/hub.html">Open the career hub</a>
-          <a class="btn btn-outline" href="https://github.com/priyanshubishtme/reso#readme" target="_blank" rel="noopener noreferrer">Read the README ↗</a>
-        </div>
-      </div>
-      <div class="term" aria-label="Terminal commands">
-        <div class="term-bar"><i></i><i></i><i></i><span style="margin-left:6px">terminal</span></div>
-        <pre class="term-body"><span class="c"># 1. install packages</span>
-<span class="p">$</span> <span class="cmd">npm install</span>
-
-<span class="c"># 2. start the website and live desk</span>
-<span class="p">$</span> <span class="cmd">npm run site</span>
-
-<span class="c"># 3. open http://127.0.0.1:4173/desk.html</span>
-<span class="c">#    then click "Run the desk"</span>
-<span class="c">#    the agent office opens on the same page</span></pre>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="site-foot">
-  <div class="wrap foot-row">
-    <span class="foot-brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d9531f"/><path d="M8 10.5h16v11H8z" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 12l8 6 8-6" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linejoin="round"/></svg>
-      Opportunity Desk · Nothing is sent or posted without your approval.
-    </span>
-          <span class="foot-links">
-      <a href="/desk.html">Live desk</a>
-      <a href="/office.html">Agent office</a>
-      <a href="/hub.html">Career hub</a>
-      <a href="https://github.com/priyanshubishtme/reso" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://github.com/priyanshubishtme/reso/blob/main/docs/HOW-THE-MODEL-WORKS.md" target="_blank" rel="noopener noreferrer">Model docs</a>
-    </span>
-  </div>
-</footer>
-<script src="/crew.js"></script>
-<script>
-(function () {
-  'use strict';
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-  if (!els.length) return;
-  if (!('IntersectionObserver' in window)) {
-    els.forEach(function (el) { el.classList.add('in'); });
-    return;
-  }
-  document.documentElement.classList.add('js-anim');
-  function show(el) { el.classList.add('in'); }
-  function check() {
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    els.forEach(function (el) {
-      if (el.classList.contains('in')) return;
-      var box = el.getBoundingClientRect();
-      if (box.top < vh * 0.92 && box.bottom > 0) show(el);
-    });
-  }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        show(entry.target);
-        io.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
-    els.forEach(function (el) { io.observe(el); });
-  }
-  window.addEventListener('scroll', check, { passive: true });
-  window.addEventListener('resize', check);
-  check();
-  setTimeout(function () { els.forEach(show); }, 4000);
-})();
-</script>
-</body>
-</html>

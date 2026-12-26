@@ -229,15 +229,15 @@
     if (state.scout && !state.scoutBusy) {
       html += '<div class="src-row" style="margin-top:14px"><span class="src-badge ' + (state.scout.hits.length ? 'ok' : 'bad') + '"><b>From this scout</b> · ' + esc(boardName) + ' · ' + state.scout.hits.length + ' found</span></div>' +
         '<p class="hint" style="margin:0 0 12px">' + esc(state.scout.note) + '</p>' +
-        '<p class="hint" style="margin:0 0 12px;color:var(--ink-2)">These results are from the current scout only. Queue items below are separate and marked from the queue.</p>' +
-        (state.scout.hits.length ? state.scout.hits.map(function (hit, i) { return jobHtml(hit, i, 'scout'); }).join('') : '');
+        (state.scout.hits.length ? state.scout.hits.map(function (hit, i) { return jobHtml(hit, i, 'scout'); }).join('') : '') +
+        '<div class="src-row" style="margin-top:18px"><span class="src-badge">From the queue</span></div>';
     }
     html += queueHtml();
     html += '<div class="src-row" style="margin-top:18px"><span class="src-badge">Public job feeds</span></div>';
     if (state.jobsBusy) return html + emptyState('Looking across the job boards…', 'This takes a few seconds.');
     if (!state.jobs) return html + emptyState('Search real roles.', 'Type a role, or save your target role in Profile first. Results from three public boards appear here.');
     html += '<div class="src-row">' + state.jobs.sources.map(function (src) {
-      return '<span class="src-badge ' + (src.ok ? 'ok' : 'bad') + '">' + esc(src.source) + ' · ' + (src.ok ? src.count + ' found' : 'failed') + '</span>';
+      return '<span class="src-badge ' + (src.ok ? 'ok' : 'bad') + '">' + esc(src.source) + (src.ok ? ' · ' + src.count + ' found' : '') + '</span>';
     }).join('') + '</div>';
     if (!state.jobs.hits.length) return html + emptyState('No roles matched that search.', 'Try fewer or more common words, or open a board link above.');
     return html + state.jobs.hits.map(jobHtml).join('') + '<div class="hcard">' + boardsHtml(state.jobs.query, 'Not enough? Open this search on') + '</div>' + '<div id="jobHits" hidden data-i="0"></div>';
@@ -284,7 +284,7 @@
         '<div class="field"><label>Notes</label><textarea rows="2" data-action="app-notes" data-id="' + app.id + '" placeholder="Recruiter name, date applied, next step">' + esc(app.notes) + '</textarea></div>' +
       '</div>' +
       '<div class="job-actions">' +
-        '<button class="btn btn-primary btn-sm" type="button" data-action="make-draft" data-id="' + app.id + '">' + (draft ? 'Refresh HR email draft' : 'Write HR email draft') + '</button>' +
+        '<span class="app-group-label">Open and fill</span>' +
         (app.url ? '<a class="btn btn-outline btn-sm" href="' + esc(app.url) + '" target="_blank" rel="noopener noreferrer">Open role ↗</a>' : '') +
         (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="fill-app" data-id="' + app.id + '">Fill form in browser</button>' : '') +
         (app.url ? '<button class="btn btn-outline btn-sm" type="button" data-action="auto-apply" data-id="' + app.id + '">Auto-apply (fill + submit)</button>' : '') +
@@ -293,6 +293,7 @@
         '<button class="btn btn-outline btn-sm" type="button" data-action="delete-app" data-id="' + app.id + '">Remove</button>' +
         (issue ? '<span class="chip2 ok">Issue <a href="' + esc(issue.url) + '" target="_blank" rel="noopener noreferrer">#' + issue.number + ' ↗</a></span>' : '') +
       '</div>' +
+      (draft ? '<div class="app-group"><span class="app-group-label">Draft and send</span></div>' + draftHtml(app, draft) : '') +
       applyResultHtml(app.id) +
       (draft ? draftHtml(app, draft) : '') +
     '</article>';
@@ -372,9 +373,9 @@
   function renderNews() {
     var q = state.newsQuery || '';
     var html = '<div class="hcard"><form id="newsForm" class="hsearch">' +
-      '<div class="field"><label for="newsQ">Last 24 hours in tech (optional keyword)</label><input id="newsQ" value="' + esc(q) + '" placeholder="Leave empty for top stories, or type AI, robots, startups…"></div>' +
-      '<button class="btn btn-primary" type="submit"' + (state.newsBusy ? ' disabled' : '') + '>' + (state.newsBusy ? 'Loading…' : 'Load 24h news') + '</button>' +
-      '</form><p class="hint">Fresh stories from Hacker News in the last 24 hours, ranked by points.</p></div>';
+             '<div class="field"><label for="newsQ">Last 24 hours in tech (optional keyword)</label><input id="newsQ" value="' + esc(q) + '" placeholder="Leave empty for top stories, or type AI, robots, startups…"></div>' +
+        '<button class="btn btn-primary" type="submit"' + (state.newsBusy ? ' disabled' : '') + '>' + (state.newsBusy ? 'Loading…' : 'Load 24h news') + '</button>' +
+        '</form><p class="hint">Fresh stories from Hacker News in the last 24 hours, ranked by points. More news sources coming later.</p></div>';
     if (state.newsBusy) return html + emptyState('Fetching today\'s stories…', 'One moment.');
     if (!state.news) return html + emptyState('No news loaded yet.', 'Click "Load 24h news" to pull the last 24 hours.');
     if (!state.news.items.length) return html + emptyState('No stories found in the last 24 hours.', 'Try another keyword or clear the box.');
@@ -558,15 +559,15 @@
     });
     html += '<div class="job-actions"><button class="btn btn-primary" type="submit">Save keys to .env</button><span class="hint" style="margin:0">Blank boxes are left as they are.</span></div></form>';
     html += '<div class="hcard"><p class="hint" style="margin:0">Gmail uses read and draft scopes only. GitHub needs a fine-grained token with Issues: read and write on the repo in <b>owner/name</b>. Telegram accepts approvals only from the chat id you save. Keys stay on this computer; the page never prints them.</p></div>';
-    if (list.some(function (c) { return c.set && !c.secret; })) {
-      var saved = list.filter(function (c) { return c.set && !c.secret; });
-      html += '<div class="hcard conn-card"><div class="conn-group"><b>What is saved</b><span>These non-secret values are stored and used by the server. They are shown here so you can check them.</span></div><ul class="fgrid" style="gap:6px 14px">';
-      saved.forEach(function (c) {
-        var label = (c.label || c.key).replace(/^GMAIL_/, '').replace(/_/g, ' ');
-        html += '<li class="conn-field" style="margin:0"><span class="chip2 ok" style="min-width:80px">Saved</span><span>' + esc(label) + ': <b style="font-family:var(--mono);color:var(--ink)">' + esc(c.value) + '</b></span></li>';
-      });
-      html += '</ul></div>';
-    }
+          if (list.some(function (c) { return c.set && !c.secret; })) {
+        var saved = list.filter(function (c) { return c.set && !c.secret; });
+        html += '<div class="hcard conn-card"><div class="conn-group"><b>What is saved</b><span>These non-secret values are stored and used by the server, and shown here so you can confirm them. Secret keys stay hidden in .env.</span></div><ul class="fgrid" style="gap:6px 14px">';
+        saved.forEach(function (c) {
+          var label = (c.label || c.key).replace(/^GMAIL_/, '').replace(/_/g, ' ');
+          html += '<li class="conn-field" style="margin:0"><span class="chip2 ok" style="min-width:80px">Saved</span><span>' + esc(label) + ': <b style="font-family:var(--mono);color:var(--ink)">' + esc(c.value) + '</b></span></li>';
+        });
+        html += '</ul></div>';
+      }
     return html;
   }
 

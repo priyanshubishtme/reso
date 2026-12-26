@@ -1,0 +1,144 @@
+[2026-12-25T23:07:53.508Z] INFO collect.done source=fake fetched=5 newCount=0 errors=0
+[2026-12-25T23:07:53.514Z] INFO email.reprocess emailId=fake-mail-001
+[2026-12-25T23:07:53.517Z] INFO workflow.start itemKey=fake-mail-001
+[2026-12-25T23:07:53.521Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=0 next=collect_context
+[2026-12-25T23:07:53.524Z] INFO step.collect_context emailId=fake-mail-001 category=opportunity
+[2026-12-25T23:07:53.527Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=1 next=triage_agent
+[2026-12-25T23:07:53.540Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=2 next=save_triage
+[2026-12-25T23:07:53.549Z] INFO step.save_triage emailId=fake-mail-001 category=opportunity hasOpportunity=true
+[2026-12-25T23:07:53.551Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=3 next=collect_sources
+[2026-12-25T23:07:53.553Z] INFO step.collect_sources emailId=fake-mail-001 sourceCount=2 cached=true
+[2026-12-25T23:07:53.555Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=4 next=researcher_agent
+[2026-12-25T23:07:53.563Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=5 next=save_research
+[2026-12-25T23:07:53.567Z] INFO step.save_research emailId=fake-mail-001 verdict=build sourceCount=2
+[2026-12-25T23:07:53.570Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=6 next=coach_agent
+[2026-12-25T23:07:53.576Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=7 next=save_prep
+[2026-12-25T23:07:53.579Z] INFO step.save_prep emailId=fake-mail-001 checklist=6 questions=4
+[2026-12-25T23:07:53.585Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=8 next=writer_agent
+[2026-12-25T23:07:53.592Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=9 next=save_draft
+[2026-12-25T23:07:53.594Z] INFO step.save_draft emailId=fake-mail-001 draftId=draft_fake-mail-001 status=approved created=false
+[2026-12-25T23:07:53.598Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=10 next=marketer_agent
+[2026-12-25T23:07:53.605Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=11 next=save_posts
+[2026-12-25T23:07:53.607Z] INFO step.save_posts emailId=fake-mail-001 created=false postCount=2
+[2026-12-25T23:07:53.613Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=12 next=final
+[2026-12-25T23:07:53.617Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=after_superstep superstep=13 next=
+[2026-12-25T23:07:53.620Z] INFO workflow.checkpoint itemKey=fake-mail-001 phase=finished superstep=13 next=
+[2026-12-25T23:07:53.620Z] INFO workflow.finished itemKey=fake-mail-001 status=succeeded supersteps=14
+[2026-12-25T23:07:53.620Z] INFO email.done emailId=fake-mail-001 outcome=started
+[2026-12-25T23:07:53.622Z] INFO email.reprocess emailId=fake-mail-002
+[2026-12-25T23:07:53.624Z] INFO workflow.start itemKey=fake-mail-002
+[2026-12-25T23:07:53.627Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=0 next=collect_context
+[2026-12-25T23:07:53.630Z] INFO step.collect_context emailId=fake-mail-002 category=urgent
+[2026-12-25T23:07:53.635Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=1 next=triage_agent
+[2026-12-25T23:07:53.642Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=2 next=save_triage
+[2026-12-25T23:07:53.650Z] INFO step.save_triage emailId=fake-mail-002 category=urgent hasOpportunity=true
+[2026-12-25T23:07:53.653Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=3 next=collect_sources
+[2026-12-25T23:07:53.656Z] INFO step.collect_sources emailId=fake-mail-002 sourceCount=2 cached=true
+[2026-12-25T23:07:53.659Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=4 next=researcher_agent
+[2026-12-25T23:07:53.676Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=5 next=save_research
+[2026-12-25T23:07:53.682Z] INFO step.save_research emailId=fake-mail-002 verdict=build sourceCount=2
+[2026-12-25T23:07:53.686Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=6 next=coach_agent
+[2026-12-25T23:07:53.692Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=7 next=save_prep
+[2026-12-25T23:07:53.696Z] INFO step.save_prep emailId=fake-mail-002 checklist=6 questions=4
+[2026-12-25T23:07:53.701Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=8 next=writer_agent
+[2026-12-25T23:07:53.707Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=9 next=save_draft
+[2026-12-25T23:07:53.709Z] INFO step.save_draft emailId=fake-mail-002 draftId=draft_fake-mail-002 status=approved created=false
+[2026-12-25T23:07:53.715Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=10 next=marketer_agent
+[2026-12-25T23:07:53.725Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=11 next=save_posts
+[2026-12-25T23:07:53.728Z] INFO step.save_posts emailId=fake-mail-002 created=false postCount=2
+[2026-12-25T23:07:53.732Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=12 next=final
+[2026-12-25T23:07:53.737Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=after_superstep superstep=13 next=
+[2026-12-25T23:07:53.740Z] INFO workflow.checkpoint itemKey=fake-mail-002 phase=finished superstep=13 next=
+[2026-12-25T23:07:53.741Z] INFO workflow.finished itemKey=fake-mail-002 status=succeeded supersteps=14
+[2026-12-25T23:07:53.741Z] INFO email.done emailId=fake-mail-002 outcome=started
+[2026-12-25T23:07:53.744Z] INFO email.reprocess emailId=fake-mail-003
+[2026-12-25T23:07:53.747Z] INFO workflow.start itemKey=fake-mail-003
+[2026-12-25T23:07:53.754Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=0 next=collect_context
+[2026-12-25T23:07:53.756Z] INFO step.collect_context emailId=fake-mail-003 category=opportunity
+[2026-12-25T23:07:53.761Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=1 next=triage_agent
+[2026-12-25T23:07:53.766Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=2 next=save_triage
+[2026-12-25T23:07:53.775Z] INFO step.save_triage emailId=fake-mail-003 category=opportunity hasOpportunity=true
+[2026-12-25T23:07:53.780Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=3 next=collect_sources
+[2026-12-25T23:07:53.782Z] INFO step.collect_sources emailId=fake-mail-003 sourceCount=2 cached=true
+[2026-12-25T23:07:53.785Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=4 next=researcher_agent
+[2026-12-25T23:07:53.792Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=5 next=save_research
+[2026-12-25T23:07:53.797Z] INFO step.save_research emailId=fake-mail-003 verdict=build sourceCount=2
+[2026-12-25T23:07:53.805Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=6 next=coach_agent
+[2026-12-25T23:07:53.815Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=7 next=save_prep
+[2026-12-25T23:07:53.824Z] INFO step.save_prep emailId=fake-mail-003 checklist=6 questions=4
+[2026-12-25T23:07:53.827Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=8 next=writer_agent
+[2026-12-25T23:07:53.836Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=9 next=save_draft
+[2026-12-25T23:07:53.838Z] INFO step.save_draft emailId=fake-mail-003 draftId=draft_fake-mail-003 status=rejected created=false
+[2026-12-25T23:07:53.841Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=10 next=marketer_agent
+[2026-12-25T23:07:53.854Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=11 next=save_posts
+[2026-12-25T23:07:53.858Z] INFO step.save_posts emailId=fake-mail-003 created=false postCount=2
+[2026-12-25T23:07:53.866Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=12 next=final
+[2026-12-25T23:07:53.870Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=after_superstep superstep=13 next=
+[2026-12-25T23:07:53.877Z] INFO workflow.checkpoint itemKey=fake-mail-003 phase=finished superstep=13 next=
+[2026-12-25T23:07:53.890Z] INFO workflow.finished itemKey=fake-mail-003 status=succeeded supersteps=14
+[2026-12-25T23:07:53.891Z] INFO email.done emailId=fake-mail-003 outcome=started
+[2026-12-25T23:07:53.900Z] INFO email.reprocess emailId=fake-mail-004
+[2026-12-25T23:07:53.904Z] INFO workflow.start itemKey=fake-mail-004
+[2026-12-25T23:07:53.907Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=0 next=collect_context
+[2026-12-25T23:07:53.909Z] INFO step.collect_context emailId=fake-mail-004 category=ignore
+[2026-12-25T23:07:53.912Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=1 next=triage_agent
+[2026-12-25T23:07:53.917Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=2 next=save_triage
+[2026-12-25T23:07:53.920Z] INFO step.save_triage emailId=fake-mail-004 category=ignore hasOpportunity=false
+[2026-12-25T23:07:53.923Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=3 next=collect_sources
+[2026-12-25T23:07:53.925Z] INFO step.collect_sources emailId=fake-mail-004 sourceCount=0 skipped=true
+[2026-12-25T23:07:53.927Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=4 next=researcher_agent
+[2026-12-25T23:07:53.934Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=5 next=save_research
+[2026-12-25T23:07:53.937Z] INFO step.save_research emailId=fake-mail-004 verdict=skip skipped=true
+[2026-12-25T23:07:53.940Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=6 next=coach_agent
+[2026-12-25T23:07:53.947Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=7 next=save_prep
+[2026-12-25T23:07:53.949Z] INFO step.save_prep emailId=fake-mail-004 skipped=true
+[2026-12-25T23:07:53.952Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=8 next=writer_agent
+[2026-12-25T23:07:53.957Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=9 next=save_draft
+[2026-12-25T23:07:53.959Z] INFO step.save_draft emailId=fake-mail-004 skipped=true
+[2026-12-25T23:07:53.962Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=10 next=marketer_agent
+[2026-12-25T23:07:53.968Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=11 next=save_posts
+[2026-12-25T23:07:53.971Z] INFO step.save_posts emailId=fake-mail-004 skipped=true
+[2026-12-25T23:07:53.975Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=12 next=final
+[2026-12-25T23:07:53.979Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=after_superstep superstep=13 next=
+[2026-12-25T23:07:53.985Z] INFO workflow.checkpoint itemKey=fake-mail-004 phase=finished superstep=13 next=
+[2026-12-25T23:07:53.986Z] INFO workflow.finished itemKey=fake-mail-004 status=succeeded supersteps=14
+[2026-12-25T23:07:53.988Z] INFO email.done emailId=fake-mail-004 outcome=started
+[2026-12-25T23:07:53.990Z] INFO email.reprocess emailId=fake-mail-005
+[2026-12-25T23:07:53.992Z] INFO workflow.start itemKey=fake-mail-005
+[2026-12-25T23:07:53.997Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=0 next=collect_context
+[2026-12-25T23:07:54.000Z] INFO step.collect_context emailId=fake-mail-005 category=urgent
+[2026-12-25T23:07:54.004Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=1 next=triage_agent
+[2026-12-25T23:07:54.014Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=2 next=save_triage
+[2026-12-25T23:07:54.020Z] INFO step.save_triage emailId=fake-mail-005 category=urgent hasOpportunity=false
+[2026-12-25T23:07:54.022Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=3 next=collect_sources
+[2026-12-25T23:07:54.024Z] INFO step.collect_sources emailId=fake-mail-005 sourceCount=0 skipped=true
+[2026-12-25T23:07:54.029Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=4 next=researcher_agent
+[2026-12-25T23:07:54.034Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=5 next=save_research
+[2026-12-25T23:07:54.037Z] INFO step.save_research emailId=fake-mail-005 verdict=skip skipped=true
+[2026-12-25T23:07:54.040Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=6 next=coach_agent
+[2026-12-25T23:07:54.046Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=7 next=save_prep
+[2026-12-25T23:07:54.054Z] INFO step.save_prep emailId=fake-mail-005 checklist=6 questions=4
+[2026-12-25T23:07:54.057Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=8 next=writer_agent
+[2026-12-25T23:07:54.063Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=9 next=save_draft
+[2026-12-25T23:07:54.067Z] INFO step.save_draft emailId=fake-mail-005 draftId=draft_fake-mail-005 status=pending created=false
+[2026-12-25T23:07:54.071Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=10 next=marketer_agent
+[2026-12-25T23:07:54.077Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=11 next=save_posts
+[2026-12-25T23:07:54.080Z] INFO step.save_posts emailId=fake-mail-005 skipped=true
+[2026-12-25T23:07:54.083Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=12 next=final
+[2026-12-25T23:07:54.086Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=after_superstep superstep=13 next=
+[2026-12-25T23:07:54.089Z] INFO workflow.checkpoint itemKey=fake-mail-005 phase=finished superstep=13 next=
+[2026-12-25T23:07:54.090Z] INFO workflow.finished itemKey=fake-mail-005 status=succeeded supersteps=14
+[2026-12-25T23:07:54.090Z] INFO email.done emailId=fake-mail-005 outcome=started
+[2026-12-25T23:07:54.099Z] INFO digest.reprocess digestKey=2026-12-26
+[2026-12-25T23:07:54.101Z] INFO workflow.start itemKey=2026-12-26
+[2026-12-25T23:07:54.104Z] INFO workflow.checkpoint itemKey=2026-12-26 phase=after_superstep superstep=0 next=digest_facts
+[2026-12-25T23:07:54.106Z] INFO step.digest_facts digestKey=2026-12-26 pendingDrafts=7 incidents=0
+[2026-12-25T23:07:54.110Z] INFO workflow.checkpoint itemKey=2026-12-26 phase=after_superstep superstep=1 next=reporter_agent
+[2026-12-25T23:07:54.117Z] INFO workflow.checkpoint itemKey=2026-12-26 phase=after_superstep superstep=2 next=deliver_digest
+[2026-12-25T23:07:54.123Z] INFO step.deliver_digest digestKey=2026-12-26 delivered=0 pendingDrafts=7 telegramSent=false
+[2026-12-25T23:07:54.125Z] INFO workflow.checkpoint itemKey=2026-12-26 phase=after_superstep superstep=3 next=final
+[2026-12-25T23:07:54.128Z] INFO workflow.checkpoint itemKey=2026-12-26 phase=after_superstep superstep=4 next=
+[2026-12-25T23:07:54.131Z] INFO workflow.checkpoint itemKey=2026-12-26 phase=finished superstep=4 next=
+[2026-12-25T23:07:54.132Z] INFO workflow.finished itemKey=2026-12-26 status=succeeded supersteps=5
+[2026-12-25T23:07:54.133Z] INFO digest.done digestKey=2026-12-26 outcome=started
+[2026-12-25T23:07:54.134Z] INFO cycle.done fetched=5 newEmails=0 processed=5 resumed=0 skipped=0 failed=0 digestKey=2026-12-26 digestStatus=started

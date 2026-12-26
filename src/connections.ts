@@ -23,7 +23,7 @@ export const CONNECTION_FIELDS: ConnectionField[] = [
   { key: "GITHUB_TOKEN", label: "GitHub token", group: "github", secret: true, hint: "Fine-grained token with Issues: read and write on the repo you choose." },
   { key: "GITHUB_REPO", label: "GitHub repo", group: "github", secret: false, hint: "owner/name, for example priyanshubishtme/reso." },
   { key: "TAVILY_API_KEY", label: "Tavily API key", group: "research", secret: true, hint: "Web research for Rex. Optional; DuckDuckGo works without it." },
-  { key: "OMEGA_MODEL", label: "Model", group: "model", secret: false, hint: "Example: openai:gpt-4.1-mini. Leave empty for the offline rule model." },
+      { key: "OMEGA_MODEL", label: "Model (Omega provider:model)", group: "model", secret: false, hint: "Example: openai:gpt-4.1-mini. Leave empty for the offline rule model. Pick the provider that matches the key you save below." },
   { key: "OPENAI_API_KEY", label: "OpenAI API key", group: "model", secret: true, hint: "Only if OMEGA_MODEL uses an OpenAI model." },
   { key: "ANTHROPIC_API_KEY", label: "Anthropic API key", group: "model", secret: true, hint: "Only if OMEGA_MODEL uses a Claude model." },
   { key: "GEMINI_API_KEY", label: "Gemini API key", group: "model", secret: true, hint: "Only if OMEGA_MODEL uses a Gemini model." }

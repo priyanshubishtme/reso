@@ -4,12 +4,22 @@ One AI agent team for a student who chases hackathons and jobs.
 
 It reads your opportunity email, marks each mail as **urgent**, **opportunity** or
 **ignore**, researches every opportunity with source links and a **build / skip**
-verdict, builds a prep kit, drafts replies and social posts, and sends a short
-**morning report** with **Approve / Edit / Reject** buttons on Telegram. Seven named
-characters run the desk: Milo, Tara, Rex, Cora, Wren, Mika and Rhea. You are the
-approver.
+verdict, builds a prep kit, drafts replies and social posts, and writes a short
+**morning report**. You approve each reply and post. Seven named characters run the
+desk: Milo, Tara, Rex, Cora, Wren, Mika and Rhea. You are the approver.
 
 **Nothing is sent or posted without your approval.** API keys stay in `.env`.
+
+Three pages matter most:
+- **Landing page** (`/`) explains the product in plain words.
+- **Live desk** (`/desk.html`) is the product in the browser: run the team, read the
+  inbox, research, prep kits and drafts, and approve or reject each draft.
+- **Career hub** (`/hub.html`) is the work around the inbox: real jobs, applications,
+  research, news, offers, planner, profile and connections.
+
+The **agent office** (`/office.html`) opens in a new tab when you run a cycle. It
+shows the crew at work and replays a run when opened with `?watch=1` from the live
+desk.
 
 Built for the **Night Shift hackathon** (WeMakeDevs · Sonar · Future AGI) with
 [Omega](https://github.com/future-agi/omega), TypeScript on Node.js 22.18+, and
@@ -136,6 +146,10 @@ node src/cli.ts baseline 45    # replace 45 with your current minutes per day on
 | `npm test` / `npm run typecheck` / `npm run check` | Offline tests, TypeScript check |
 | `npm run crash-test` | Pull-the-plug test (SIGKILL during a job, then resume) |
 | `npm run site` | Serve the website and live desk at `http://127.0.0.1:4173/` (use `SITE_PORT` to change the port) |
+| `gh auth login` | Sign in to GitHub once so the hub and terminal can use the repo |
+| `gh issue create --title 'My issue' --body 'My body'` | Create an issue from the terminal |
+| `gh issue list` | List issues in the repo |
+| `gh issue view <number>` | Read one issue |
 | `powershell -ExecutionPolicy Bypass -File deploy/start-night-shift.ps1` | Windows background launcher for the 6-hour Gmail loop (laptop must stay on) |
 | `deploy/opportunity-desk.service` | systemd unit for an always-on Linux server (real 24/7 without your laptop) |
 
@@ -150,23 +164,28 @@ report once.
 ## Website: live desk, agent office and career hub
 
 `npm run site` starts one local server (`src/web.ts`, 127.0.0.1 only) that serves the
-website and a small JSON API. Both pages share one theme in
-[`site/app.css`](site/app.css), built from the supplied reference art: warm cream
-paper with a faint dot grid, black ink line work, one burnt-orange accent, heavy
-tight headlines, mono labels and dark pill buttons. The crew appears as hand-drawn
-ink portraits inside round window frames (`site/crew.js`). No external CDN, 3D
-library or remote font is needed.
+website and a small JSON API. All pages share one theme in
+[`site/app.css`](site/app.css): warm cream paper with a faint dot grid, black ink line
+work, one burnt-orange accent, heavy tight headlines, mono labels and dark pill
+buttons. The crew appears as hand-drawn ink portraits inside round window frames
+(`site/crew.js`). No external CDN, 3D library or remote font is needed.
 
 - Landing page: <http://127.0.0.1:4173/>
-- Live desk (run the cycle, inbox, research, prep kits, drafts, report): <http://127.0.0.1:4173/desk.html>
-- Agent office (one shared pixel room, opened by **Run the desk** in a new tab): <http://127.0.0.1:4173/office.html>
-- Career hub (jobs, scout, auto-apply, tracker, research, offers, planner, connections): <http://127.0.0.1:4173/hub.html>
+- Live desk (run the cycle, inbox, research, prep kits, drafts, timeline, report,
+  import, setup): <http://127.0.0.1:4173/desk.html>
+- Agent office (one shared pixel room, opened by **Run the desk** in a new tab, or
+  opened on its own to watch a run with `?watch=1`): <http://127.0.0.1:4173/office.html>
+- Career hub (jobs, scout, applications, research, news, offers, planner, profile,
+  connections): <http://127.0.0.1:4173/hub.html>
 
 The app is two working pages, the live desk and the career hub, plus the agent office
-page that opens in a new tab when you run a cycle. All pages read the same local
-server. The hub shows a strip of the last desk totals and the desk links straight to
-the hub. Every page has Home, Live desk, Agent office and Career hub in its header,
-the brand logo goes home, and browser Back moves through tabs and pages.
+page that opens when you run a cycle. All pages read the same local server. The hub
+shows a strip of the last desk totals and the desk links straight to the hub.
+
+The main menu on every page now reads **Home · Run · Watch · Search**: Home goes to the
+landing page, Run goes to the live desk, Watch goes to the agent office, and Search
+goes to the career hub. The brand mark goes home, each page marks itself active, and
+browser Back moves through tabs and pages.
 
 ### Landing page
 
@@ -240,6 +259,11 @@ Forward, and the home page links straight to Jobs, Applications, Planner, Offers
 Connections. A strip at the top shows the live desk totals (mail, researched, prep
 kits, drafts waiting) and links back to the desk.
 
+The main job-search flow is simple: type a role, see results from three public boards,
+open a board link, or use the headless browser scout to read a board and add any role to
+the tracker. Scout results and queue items are shown with separate headers and markers, so
+you can tell which came from the current scout and which came from the background queue.
+
 | Tab | What it does |
 | --- | --- |
 | Jobs | Searches the public feeds of Arbeitnow, Remotive and RemoteOK for roles (no key needed), shows source counts and gives direct search links for Internshala, Unstop (jobs and hackathons), LinkedIn Jobs and Apna. The headless browser scout opens a public board (Internshala, Unstop, LinkedIn, Apna or any URL) in headless Edge or Chrome, reads the visible cards and returns links to add. **Run scout in background** sends the same headless scout to the queue, and finished scout jobs list their hits in the queue card with an Add to tracker button. Any role can be added to the tracker |
@@ -259,6 +283,12 @@ kits, drafts waiting) and links back to the desk.
 
 ### Login browser, auto-apply, Gmail send and the background queue
 
+The Applications tab groups its actions into two clear parts:
+- **Open and fill**: open the role link in a browser, open a board login window, fill
+  the form in the browser, or run auto-apply in the background.
+- **Draft and send**: write an HR email draft from your saved profile, copy it, open it
+  in Gmail or your mail app, send it via Gmail, or share it on WhatsApp.
+
 - **Login browser**: the Applications tab has login buttons for LinkedIn, Unstop,
   Internshala and Apna. Each opens the login page in a visible Edge or Chrome window
   with its own profile in `data/browser-profile`. Log in there yourself. The hub never
@@ -274,9 +304,8 @@ kits, drafts waiting) and links back to the desk.
   `data/hub-queue.json`. There is no timer: jobs start when you add them, and a job cut
   off by a server stop is marked failed at the next start.
 - **Gmail send**: after a draft is written, "Send via Gmail" sends it after a confirm
-  dialog. It uses your Gmail app password (`GMAIL_USER` + `GMAIL_APP_PASSWORD`) or the
-  OAuth trio with the `gmail.send` scope. Sending advances `saved`/`preparing` to
-  `applied` and adds a note.
+  dialog. It uses your Gmail app password or the OAuth trio with the `gmail.send` scope.
+  Sending advances `saved`/`preparing` to `applied` and adds a note.
 - **WhatsApp**: "Open WhatsApp Web" opens a prefilled chat in your own browser; you
   press send. Automated WhatsApp sending is not built.
 
@@ -292,6 +321,13 @@ they were not tested live.
 Open <http://127.0.0.1:4173/desk.html>. This is the product in the browser. It uses the
 same `DeskSession`, SQLite database and Omega workflows as the command line, so what
 you do on the page is the real agent run and the real approval records.
+
+The first time you open it, a short hint above the Run card walks you through three
+steps: run, review, approve. The Run card also shows a **Last run** line after the first
+cycle, so you know which run the numbers belong to. Press **Refresh desk** to reload the
+state; it updates the inbox, research, drafts, timeline, report and totals only.
+
+If the server is down, the desk shows a plain error message with the command to start it.
 
 ![Live desk: inbox after a run](docs/desk-inbox.png)
 
@@ -533,6 +569,23 @@ Omega names used (`AgentWorkflowRunner`, `OmegaRuntime`, `ProviderRegistry`,
 installed packages `@future-agi/omega-core@1.9.0`, `@future-agi/omega-sdk@1.9.0` and
 `@future-agi/omega-memory@1.9.0`, and follow cookbook recipes 39 and 41. Nothing is
 installed from the `@omega` scope.
+
+## GitHub commands
+
+The hub can create GitHub issues from a tracked role or a research note when the
+`GITHUB_TOKEN` and `GITHUB_REPO` keys are saved in Connections. You can also use the
+same repo from the terminal with the `gh` CLI.
+
+```bash
+gh auth login            # sign in to GitHub once
+ gh repo view --json name -q .name   # confirm the repo, for example priyanshubishtme/reso
+gh issue create --title 'My title' --body 'My body'
+gh issue list
+gh issue view <number>
+```
+
+The hub uses a fine-grained token with Issues: read and write on the repo. It creates
+one issue per role or note and shows the issue number and link on that card.
 
 ## Checks, SonarQube Cloud and Tirion
 

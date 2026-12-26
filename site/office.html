@@ -258,7 +258,10 @@
 .tset small{display:block;margin-bottom:2px;font:700 9.5px/1 var(--mono);letter-spacing:.08em;color:var(--muted)}
 .tset b{display:block;font:600 12px/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere}
 .tama-count{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:700 10px/1 var(--mono);letter-spacing:.05em;color:var(--muted)}
-.ofoot{margin-top:26px;padding:20px 24px 34px;border-top:3px solid var(--ink);text-align:center;font:600 11px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .o-note{margin:8px 0 0;max-width:58ch;font:500 12.5px/1.6 var(--mono);color:var(--ink-2)}
+  .o-note b,.o-note strong{color:var(--ink)}
+  .o-note code{font-size:11px}
+  .ofoot{margin-top:26px;padding:20px 24px 34px;border-top:3px solid var(--ink);text-align:center;font:600 11px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 @keyframes type{from{transform:translate(-50%,0)}to{transform:translate(-50%,-3px)}}
 @keyframes blink{from{opacity:1}to{opacity:.35}}
@@ -355,10 +358,10 @@
       <span>Opportunity Desk</span><em>Office</em>
     </a>
     <nav class="navpill" aria-label="Main menu">
-      <a href="/">Home</a>
-      <a href="/desk.html">Live desk</a>
-      <a href="/office.html" aria-current="page">Agent office</a>
-      <a href="/hub.html">Career hub</a>
+      <a href="/" data-gotohome="1">Home</a>
+      <a href="/desk.html" data-gotodesk="1">Run</a>
+      <a href="/office.html" aria-current="page" data-gotooffice="1">Watch</a>
+      <a href="/hub.html" data-gotohub="1">Search</a>
     </nav>
   </div>
 </header>
@@ -368,7 +371,8 @@
     <div>
       <p class="o-kicker"><i aria-hidden="true"></i> Floor 01 · one room, one crew</p>
       <h1>The whole crew, one office.</h1>
-      <p class="o-sub">Milo, Tara, Rex, Cora, Wren, Mika, Rhea and you share one open floor. They work at their desks, hand papers to each other and walk around when their task is done. Click any agent to see that agent&rsquo;s to-do list, model, tools and live log. Nothing is sent or posted without your yes.</p>
+      <p class="o-sub">Milo, Tara, Rex, Cora, Wren, Mika, Rhea and you share one open floor. They work at their desks, pass work to each other and move around when their task is done. This office mirrors the live desk. It does not send or post anything. Approve drafts on the live desk.</p>
+      <p class="o-note">Open this page from the live desk with <code>?watch=1</code> to replay a run, or click <b>Run a fresh cycle</b> to start a new one here.</p>
     </div>
     <div class="o-meta">
       <span class="chip-model" id="modelChip">MODEL · loading</span>
@@ -401,6 +405,7 @@
             <div class="cab-grid" id="cabGrid" role="group" aria-label="Agent workstations"></div>
           </div>
           <div class="stage-ticker" id="ticker" role="status" aria-live="polite">Office floor is quiet. Click Run a fresh cycle to start.</div>
+          <p class="stage-note">This office opens with <code>?watch=1</code> from the live desk. Watch mode replays the last run step by step on the floor. Run a fresh cycle here when you want to see a new one.</p>
         </div>
       </div>
 
@@ -411,7 +416,7 @@
         <div class="cstat"><small>Drafts waiting</small><b id="stDraft">—</b></div>
         <div class="cstat safe"><small>Sent without you</small><b id="stSent">0</b></div>
       </div>
-      <p class="cycle-note" id="cycleNote" role="status" aria-live="polite"></p>
+      <p class="cycle-note" id="cycleNote" role="status" aria-live="polite">No cycle has run yet. The totals stay hidden until you run the desk.</p>
 
       <div class="floor-links">
         <button class="pbtn" id="runAgain" type="button">Run a fresh cycle</button>
@@ -421,7 +426,7 @@
 
     <aside class="card-col" aria-label="Selected agent">
       <div class="tama" id="tama">
-        <noscript><p style="padding:16px;font:500 14px/1.6 monospace">Turn on JavaScript to see the agent cabins.</p></noscript>
+        <noscript><p style="padding:16px;font:500 14px/1.6 monospace">JavaScript turned off. Turn it on to see the agent cabins.</p></noscript>
       </div>
     </aside>
   </div>

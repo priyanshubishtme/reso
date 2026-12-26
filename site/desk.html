@@ -304,12 +304,12 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
       <span>Opportunity Desk</span><em>Live desk</em>
     </a>
     <div class="top-actions">
-      <button class="tlink" id="refreshBtn" type="button">Refresh</button>
+      <button class="tlink" id="refreshBtn" type="button">Refresh desk</button>
       <nav class="navpill" aria-label="Main menu">
-        <a href="/">Home</a>
-        <a href="/desk.html" aria-current="page">Live desk</a>
-        <a href="/office.html">Agent office</a>
-        <a href="/hub.html">Career hub</a>
+        <a href="/" data-gotohome="1">Home</a>
+        <a href="/desk.html" aria-current="page" data-gotodesk="1">Run</a>
+        <a href="/office.html" data-gotooffice="1">Watch</a>
+        <a href="/hub.html" data-gotohub="1">Search</a>
       </nav>
     </div>
   </div>
@@ -317,6 +317,18 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
 
 <main class="wrap" id="main">
   <div class="top-status" id="topStatus" aria-label="Connection status"></div>
+  <div id="firstRunHint" class="first-run" hidden>
+    <div class="first-run-card">
+      <p class="eyebrow" style="margin:0 0 10px"><i aria-hidden="true"></i> Your first run</p>
+      <p style="margin:0 0 10px;max-width:62ch;font-size:14.5px;line-height:1.6">This is the live desk. One click runs the whole team and opens the agent office in a new tab. Then you read the drafts and approve the ones you want. Nothing is sent or posted without you.</p>
+      <ol style="margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none">
+        <li><b style="font-size:12px;color:var(--orange-ink);min-width:24px">1.</b><span style="font-size:14px">Run the desk.</span></li>
+        <li><b style="font-size:12px;color:var(--orange-ink);min-width:24px">2.</b><span style="font-size:14px">Review the inbox, research and drafts.</span></li>
+        <li><b style="font-size:12px;color:var(--orange-ink);min-width:24px">3.</b><span style="font-size:14px">Approve, edit or reject each draft.</span></li>
+      </ol>
+      <a class="btn btn-outline btn-sm" href="#run" style="margin-top:12px;flex:none">Start with the Run card ↗</a>
+    </div>
+  </div>
   <!-- hero + run -->
   <section class="hero" aria-label="Run the desk">
     <div>
@@ -339,16 +351,29 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
           <option value="fake">Sample inbox (fake, no keys)</option>
           <option value="gmail">Gmail (read + create drafts)</option>
         </select>
+        <p class="src-hint" id="srcHint">The sample inbox is five fake emails on <code>.example</code> domains. Use it to try the desk with no keys. Gmail reads your unread mail and Approve creates a Gmail draft. Gmail needs its keys in <code>.env</code>.</p>
       </div>
       <label class="check"><input type="checkbox" id="dryRun"> Keep delivery in the browser: do not post the report to Telegram</label>
       <label class="check"><input type="checkbox" id="freshRun" checked> Work all mail again so the office shows the full cycle</label>
-      <button class="btn btn-primary btn-block btn-lg" id="runBtn" type="button">Run the desk <span aria-hidden="true">→</span></button>
+      <button class="btn btn-primary btn-block btn-lg" id="runBtn" type="button">Start a run <span aria-hidden="true">→</span></button>
       <div class="secondary-row">
         <button class="btn btn-outline btn-sm" id="pollBtn" type="button">Check Telegram</button>
         <a class="btn btn-outline btn-sm" href="/office.html" target="_blank" rel="noopener">Agent office ↗</a>
         <a class="btn btn-outline btn-sm" href="?tab=import" data-goto="import">Import mail</a>
       </div>
-      <p class="run-note" id="runNote" role="status" aria-live="polite">One click runs the full cycle and opens the agent office in a new tab. The desk updates here while the office shows each agent at work. Nothing is sent.</p>
+      <p class="run-note" id="runNote" role="status" aria-live="polite">One click runs the full cycle and opens the agent office in a new tab. The desk updates here while the office shows each agent at work. Nothing leaves this desk without your approval.</p>
+
+/* first run hint + last run line */
+.first-run{margin:0 0 26px}
+.first-run-card{display:flex;flex-direction:column;gap:10px;background:var(--orange-soft);border:1.5px solid #e0ad8c;border-left:6px solid var(--orange);border-radius:14px;padding:14px 17px}
+.first-run-card a{margin-left:auto}
+.run-meta{margin:10px 0 0;font:500 11.5px/1.5 var(--mono);color:var(--muted)}
+.run-meta b{color:var(--ink-2)}
+.server-err{display:block;border:2px solid var(--red);border-radius:14px;background:var(--red-soft);padding:16px 18px;margin:0 auto;max-width:720px;font:600 13.5px/1.55 var(--sans);color:#7c241c}
+.server-err b{display:block;margin-bottom:4px;font-size:15px}
+.server-err code{font:400 12.5px/1.5 var(--mono);background:#fff6f2;border:1px solid #e7b9b0;border-radius:6px;padding:1px 6px;color:var(--red)}
+.empty-hint{margin-top:18px;font:600 12.5px/1.5 var(--mono);color:var(--ink-2)}
+      <p class="run-meta" id="runMeta" hidden><b id="runMetaLabel">Last run:</b> <span id="runMetaText">nothing yet</span></p>
     </div>
   </section>
 
@@ -398,6 +423,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
 
   <section class="panel" id="panel" role="tabpanel" aria-live="polite" tabindex="-1">
     <noscript><div class="empty"><b>JavaScript is needed.</b><p>This page talks to the local desk server. Enable JavaScript and reload.</p></div></noscript>
+    <div id="serverErr" class="server-err" hidden><b>The desk server is not responding.</b><p>Start the local server with <code>npm run site</code> and reload this page. Reading the inbox, research, drafts and approvals needs the server.</p><code id="serverErrCode"></b></div>
   </section>
 </main>
 
@@ -423,7 +449,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     { id: 'drafts', label: 'Drafts' },
     { id: 'timeline', label: 'Timeline' },
     { id: 'report', label: 'Morning report' },
-    { id: 'import', label: 'Import' },
+    { id: 'import', label: 'Import mail' },
     { id: 'setup', label: 'Setup' }
   ];
   var OPP_STATUSES = ['new', 'planning', 'applied', 'interview', 'offer', 'archived'];
@@ -438,7 +464,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     'npm run crash-test'
   ].join('\n');
 
-  var state = { data: null, tab: 'inbox', busy: false, pollBusy: false, filter: 'all', pipeTimer: null, pipeStep: 0 };
+  var state = { data: null, tab: 'inbox', busy: false, pollBusy: false, filter: 'all', pipeTimer: null, pipeStep: 0, firstRun: true, loadedOnce: false };
   var params = new URLSearchParams(location.search);
   var initialTab = params.get('tab');
   if (TABS.some(function (t) { return t.id === initialTab; })) state.tab = initialTab;
@@ -678,8 +704,8 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
   }
 
   function inboxHtml(d) {
-    if (!d.emails.length) {
-      return emptyState('No mail yet.', 'Click "Run the desk" to collect the sample inbox (5 fake emails, no keys needed). You can also import your own mail from the Import tab.');
+          if (!d.emails.length) {
+      return emptyState('No mail yet.', 'Click "Run the desk" now. The desk starts with five sample emails and no keys. When you are ready, use the Import tab to bring in your own mail.');
     }
     var cats = { all: d.emails.length, urgent: 0, opportunity: 0, ignore: 0 };
     d.emails.forEach(function (e) { if (e.category && cats[e.category] !== undefined) cats[e.category] += 1; });
@@ -700,7 +726,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
         '<p class="meta">' + esc(e.from) + '</p>' +
         (e.reason ? '<p class="reason"><b>Triage reason:</b> ' + esc(e.reason) + '</p>' : '') +
         (e.opportunity ? '<div class="chips"><span class="chip2">' + esc(e.opportunity.title) + '</span><span class="chip2">Deadline: ' + esc(e.opportunity.deadline ? fmtDay(e.opportunity.deadline) : 'none found') + '</span></div>' : '') +
-        '<details><summary>Read the message</summary><pre class="mail-body">' + esc(e.body) + '</pre></details>' +
+                  '<details><summary>Read the message</summary><pre class="mail-body">' + esc(e.body) + '</pre><p class="mail-foot"><b>From:</b> ' + esc(e.from) + '</p></details>' +
       '</article>';
     }).join('') : '<div class="empty"><b>No mail in this filter.</b><p>Pick another filter to see the rest of the inbox.</p></div>';
     return '<div class="filters" role="group" aria-label="Filter inbox">' + filters + '</div>' + '<div class="list">' + list + '</div>';
@@ -854,8 +880,17 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
         (editable ? '<button class="btn btn-danger btn-sm" type="button" data-action="reject">Reject</button>' : '') +
         '<button class="btn btn-ghost btn-sm" type="button" data-action="copy">Copy text</button>' +
         '<span class="draft-msg" role="status"></span>' +
+        '<p class="draft-note">' + esc(draftNote(dr)) + '</p>' +
       '</div>' +
     '</article>';
+  }
+
+  function draftNote(dr) {
+    var label = dr.status === 'pending' ? 'Approve keeps this draft ready. For a reply with Gmail connected, the desk creates a Gmail draft in the original thread. For a social post, copy the text and share it yourself. The app never posts it for you.' :
+      dr.status === 'awaiting_edit' ? 'Your edit is saved and the draft is ready. Gmail creates a draft in the thread if Gmail is connected, but it still waits for your yes to send.' :
+      dr.status === 'approved' ? 'Approved. This draft is ready for you to send or post. For a reply with Gmail connected, a Gmail draft was created in the original thread.' :
+      dr.status === 'rejected' ? 'Rejected. This draft is closed and will not be used.' : '';
+    return label;
   }
 
   function draftsHtml(d) {
@@ -867,7 +902,7 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     });
     var replies = sorted.filter(function (dr) { return dr.kind === 'reply'; });
     var posts = sorted.filter(function (dr) { return dr.kind !== 'reply'; });
-    var html = '<p class="panel-note"><b>Nothing is sent or posted from this app.</b> Approve marks the draft approved. For a reply with Gmail connected, a Gmail draft is created in the thread; for a social post, copy the text and share it yourself. Edit the text in the box, then save it to approve your version.</p>';
+    var html = '<p class="panel-note"><b>Nothing is sent or posted from the app.</b> Approve saves the draft. If Gmail is connected it also creates a Gmail draft in the original thread. For a social post, copy the text and share it yourself. Edit the text first if you want your own version.</p>';
     if (replies.length) {
       html += '<h3 class="group-title">' + crewIcon('wren', 36) + ' Replies from Wren <span class="n">' + replies.length + '</span></h3>' +
         '<p class="group-sub">Short replies for urgent and opportunity mail. Approve only prepares; you stay the sender.</p>' +
@@ -967,7 +1002,8 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
       '<pre class="cmd">' + esc(SETUP_COMMANDS) + '</pre>' +
       '<p class="meta" style="margin:12px 0 0">' +
       '<code>npm run site</code> starts this website and the live desk. <code>npm run gmail-night-shift</code> runs all seven agents for 6 hours on real mail after the Gmail keys are set. ' +
-      '<code>deploy/start-night-shift.ps1</code> is the Windows background launcher. <code>npm run night-shift</code> does the same on the sample inbox. <code>npm run listen</code> polls Telegram for approvals. <code>npm run crash-test</code> is the pull-the-plug test.</p></div>';
+      '<code>deploy/start-night-shift.ps1</code> is the Windows background launcher. <code>npm run night-shift</code> does the same on the sample inbox. <code>npm run listen</code> polls Telegram for approvals. <code>npm run crash-test</code> is the pull-the-plug test.</p>' +
+      '<p class="meta" style="margin:14px 0 0">GitHub commands: <code>gh auth login</code> signs in once, <code>gh issue create --title \'My issue\' --body \'My body\'</code> creates an issue, <code>gh issue list</code> lists them, and <code>gh issue view <number></code> reads one. The hub can create issues too when the GitHub keys are saved in Connections.</p></div>';
 
     var modelBlock = '<div class="block"><div class="block-head"><h3>Where API keys are used</h3><span class="meta">Keys stay in .env · never in the browser</span></div>' +
       '<div class="info-list">' +
@@ -1027,9 +1063,25 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
     sel.value = d.setup.gmail ? (d.source === 'gmail' ? 'gmail' : 'fake') : 'fake';
   }
 
+  var firstRunEl = $('#firstRunHint');
+  var runMetaEl = $('#runMeta');
+  var runMetaText = $('#runMetaText');
+
   function render() {
     var d = state.data;
     if (!d) return;
+    if (state.firstRun && d.stats && d.stats.emails > 0) {
+      state.firstRun = false;
+      $('#firstRunHint').hidden = true;
+    }
+    if (d.activity && d.activity.runId) {
+      runMetaEl.hidden = false;
+      var runId = d.activity.runId;
+      var when = d.activity.runAt ? fmtWhen(d.activity.runAt) : 'recent';
+      runMetaText.textContent = 'run ' + esc(runId) + ' at ' + esc(when) + '. These numbers belong to that run. Press Refresh desk to reload them.';
+    } else {
+      runMetaEl.hidden = true;
+    }
     renderTopStatus(d);
     syncSourceControl(d);
     renderPipeline(d);
@@ -1042,9 +1094,19 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
   async function load() {
     try {
       state.data = await api('/api/state');
+      state.loadedOnce = true;
       render();
+      if (state.firstRun) {
+        var hint = $('#firstRunHint');
+        if (hint && (!state.data || !state.data.stats || state.data.stats.emails === 0)) hint.hidden = false;
+      }
     } catch (error) {
+      if (!state.loadedOnce && $('#serverErr')) return;
       toast(error.message || 'Could not load the desk state. Is the server running?', true);
+      if ($('#serverErr')) {
+        $('#serverErr').hidden = false;
+        $('#serverErrCode').textContent = error.message || 'Could not load the desk state.';
+      }
     }
   }
 
@@ -1152,9 +1214,13 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
   });
 
   document.addEventListener('click', function (event) {
-    var goto = event.target.closest('[data-goto]');
+    var goto = event.target.closest('[data-goto], [data-gotohome]');
     if (!goto) return;
     event.preventDefault();
+    if (goto.dataset.gotohome) {
+      window.location.href = '/';
+      return;
+    }
     switchTab(goto.dataset.goto);
   });
 
@@ -1273,8 +1339,16 @@ pre.activity{margin:0;max-height:280px;overflow:auto;padding:14px 16px;backgroun
       try {
         var result = await api('/api/drafts/' + encodeURIComponent(id) + '/decision', { method: 'POST', body: { action: action, body: bodyText } });
         toast(result.message || 'Draft updated.');
+        if (msg) {
+          var when = new Date().toLocaleString(undefined, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+          var subj = draftCard.querySelector('h3') ? draftCard.querySelector('h3').textContent : '';
+          if (action === 'approve') msg.textContent = 'Approved · ' + esc(subj) + ' · ' + esc(when);
+          else if (action === 'edit') msg.textContent = 'Edit saved · ' + esc(subj) + ' · ' + esc(when);
+          else msg.textContent = 'Rejected · ' + esc(subj) + ' · ' + esc(when);
+        }
       } catch (error) {
         toast(error.message || 'The action failed.', true);
+        if (msg) msg.textContent = 'Action failed. Try again.';
       } finally {
         await load();
       }

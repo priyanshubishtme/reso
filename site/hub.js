@@ -227,8 +227,9 @@
     if (state.scoutBusy) html += '<p class="hint" style="margin-top:12px">Headless browser is loading ' + esc(boardName) + '. This can take a few seconds.</p>';
     if (state.scoutError) html += '<div class="conn-msg bad">' + esc(state.scoutError) + '</div>';
     if (state.scout && !state.scoutBusy) {
-      html += '<div class="src-row" style="margin-top:14px"><span class="src-badge ' + (state.scout.hits.length ? 'ok' : 'bad') + '">Scout · ' + esc(boardName) + ' · ' + state.scout.hits.length + ' found</span></div>' +
+      html += '<div class="src-row" style="margin-top:14px"><span class="src-badge ' + (state.scout.hits.length ? 'ok' : 'bad') + '"><b>From this scout</b> · ' + esc(boardName) + ' · ' + state.scout.hits.length + ' found</span></div>' +
         '<p class="hint" style="margin:0 0 12px">' + esc(state.scout.note) + '</p>' +
+        '<p class="hint" style="margin:0 0 12px;color:var(--ink-2)">These results are from the current scout only. Queue items below are separate and marked from the queue.</p>' +
         (state.scout.hits.length ? state.scout.hits.map(function (hit, i) { return jobHtml(hit, i, 'scout'); }).join('') : '');
     }
     html += queueHtml();
@@ -260,7 +261,7 @@
       jobs.slice(0, 6).map(function (j) {
         var badge = j.status === 'done' ? 'ok' : (j.status === 'error' ? 'bad' : '');
         var hits = j.kind === 'scout' && j.data && Array.isArray(j.data.hits) ? j.data.hits : [];
-        var hitHtml = hits.length ? '<div class="queue-hits">' + hits.slice(0, 8).map(function (hit, i) {
+        var hitHtml = hits.length ? '<div class="queue-hits" style="margin-top:6px"><span class="src-badge" style="margin:0 0 4px"><b>From the queue</b> · ' + esc(j.kind) + '</span>' + hits.slice(0, 8).map(function (hit, i) {
           return '<div class="queue-hit"><span>' + esc(hit.title || 'Role') + (hit.company ? ' · ' + esc(hit.company) : '') + '</span>' +
             (hit.url ? '<a href="' + esc(hit.url) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '') +
             (hit.url && !trackedUrl(hit.url) ? '<button class="btn btn-outline btn-sm" type="button" data-action="track-queue-hit" data-job="' + esc(j.id) + '" data-i="' + i + '">Add to tracker</button>' : '') +
@@ -557,6 +558,15 @@
     });
     html += '<div class="job-actions"><button class="btn btn-primary" type="submit">Save keys to .env</button><span class="hint" style="margin:0">Blank boxes are left as they are.</span></div></form>';
     html += '<div class="hcard"><p class="hint" style="margin:0">Gmail uses read and draft scopes only. GitHub needs a fine-grained token with Issues: read and write on the repo in <b>owner/name</b>. Telegram accepts approvals only from the chat id you save. Keys stay on this computer; the page never prints them.</p></div>';
+    if (list.some(function (c) { return c.set && !c.secret; })) {
+      var saved = list.filter(function (c) { return c.set && !c.secret; });
+      html += '<div class="hcard conn-card"><div class="conn-group"><b>What is saved</b><span>These non-secret values are stored and used by the server. They are shown here so you can check them.</span></div><ul class="fgrid" style="gap:6px 14px">';
+      saved.forEach(function (c) {
+        var label = (c.label || c.key).replace(/^GMAIL_/, '').replace(/_/g, ' ');
+        html += '<li class="conn-field" style="margin:0"><span class="chip2 ok" style="min-width:80px">Saved</span><span>' + esc(label) + ': <b style="font-family:var(--mono);color:var(--ink)">' + esc(c.value) + '</b></span></li>';
+      });
+      html += '</ul></div>';
+    }
     return html;
   }
 
@@ -935,6 +945,12 @@
       var tabBtn = event.target.closest('[data-htab]');
       if (!tabBtn) return;
       showTab(tabBtn.dataset.htab, true);
+    });
+    document.addEventListener('click', function (event) {
+      var nav = event.target.closest('[data-gotohome]');
+      if (nav) { window.location.href = '/'; return; }
+      var dest = event.target.closest('[data-gotodesk], [data-gotooffice], [data-gotohub]');
+      if (dest) { window.location.href = dest.pathname; return; }
     });
     window.addEventListener('popstate', function () {
       var t = new URLSearchParams(location.search).get('tab');

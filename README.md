@@ -2,6 +2,10 @@
 
 One AI agent team for a student who chases hackathons and jobs.
 
+**Where to start**
+
+Run the sample email workflow first. Compare one opportunity with its cited source and inspect the draft before approving any external action. Keep real inbox data out of shared logs.
+
 It reads your opportunity email, marks each mail as **urgent**, **opportunity** or
 **ignore**, researches every opportunity with source links and a **build / skip**
 verdict, builds a prep kit, drafts replies and social posts, and writes a short

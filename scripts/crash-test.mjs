@@ -72,6 +72,9 @@ function spawnCli(runId, extraArgs) {
     "--source",
     "fake",
     "--dry-run",
+    // Both processes must evaluate the same sample deadlines, even years later.
+    "--fixture-time", "2026-12-24T07:00:00.000Z",
+    "--search", "fixture",
     "--data-dir",
     workDir,
     "--runs-dir",

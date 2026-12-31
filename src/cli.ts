@@ -69,6 +69,11 @@ function buildConfig(args: ParsedArgs): AppConfig {
   if (args.flags.model !== undefined) overrides.modelSpec = args.flags.model;
   if (args.flags["hang-agent"] !== undefined) overrides.hangAgent = args.flags["hang-agent"];
   overrides.dryRunTelegram = args.booleans.has("dry-run");
+  if (overrides.source === "fake" && overrides.dryRunTelegram && args.flags["fixture-time"]) {
+    const clock = Date.parse(args.flags["fixture-time"]);
+    if (!Number.isFinite(clock)) throw new Error("Invalid fixture time");
+    overrides.now = () => new Date(clock);
+  }
   return loadConfig(process.env, overrides);
 }
 

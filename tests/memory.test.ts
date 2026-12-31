@@ -1,3 +1,4 @@
+import { FileMemoryStore } from "@future-agi/omega-memory";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -15,7 +16,9 @@ test("omega memory (or its Windows fallback) stores a small fact on disk", async
     });
     const usedPath = backend === "omega-file-memory" ? memory.filePath : memory.fallbackPath;
     assert.equal(existsSync(usedPath), true);
-    const text = readFileSync(usedPath, "utf8");
+    const text = backend === "omega-file-memory"
+      ? JSON.stringify(await new FileMemoryStore(usedPath).list("user"))
+      : readFileSync(usedPath, "utf8");
     assert.match(text, /45 minutes per day/);
     assert.match(text, /baseline/);
   } finally {

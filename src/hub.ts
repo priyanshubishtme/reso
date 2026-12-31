@@ -1,6 +1,7 @@
 // Opportunity Hub backend: profile, tracked applications, research notes,
 // offers, to-do lists and plan templates, saved in local SQLite.
 // Fetch helpers read public job boards, Wikipedia and Hacker News. No keys needed.
+import { SaxesParser } from "saxes";
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
@@ -44,6 +45,7 @@ export interface ResearchNote {
   summary: string;
   points: string[];
   sources: ResearchSource[];
+  missing: string[];
   createdAt: string;
 }
 
@@ -152,6 +154,7 @@ CREATE TABLE IF NOT EXISTS hub_research (
   summary TEXT NOT NULL,
   points_json TEXT NOT NULL,
   sources_json TEXT NOT NULL,
+  missing_json TEXT NOT NULL DEFAULT '[]',
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS hub_offers (
@@ -207,7 +210,7 @@ interface AppRow {
   id: string; title: string; company: string; url: string; source: string; location: string;
   contact: string; status: string; notes: string; created_at: string; updated_at: string;
 }
-interface ResearchRow { id: string; topic: string; summary: string; points_json: string; sources_json: string; created_at: string; }
+interface ResearchRow { id: string; topic: string; summary: string; points_json: string; sources_json: string; missing_json: string; created_at: string; }
 interface OfferRow {
   id: string; title: string; provider: string; category: string; code: string; url: string;
   expires_at: string | null; how_to: string; claimed: number; verified: number; created_at: string;
@@ -242,6 +245,10 @@ export class HubDb {
     if (filePath !== ":memory:") this.db.exec("PRAGMA journal_mode = WAL;");
     this.db.exec("PRAGMA busy_timeout = 5000;");
     this.db.exec(SCHEMA);
+    // Older installations stored the note but lost its outstanding questions.
+    if (!this.db.prepare("SELECT 1 FROM pragma_table_info('hub_research') WHERE name = 'missing_json'").get()) {
+      this.db.exec("ALTER TABLE hub_research ADD COLUMN missing_json TEXT NOT NULL DEFAULT '[]'");
+    }
     this.now = now;
   }
 
@@ -321,7 +328,8 @@ export class HubDb {
     const rows = this.db.prepare("SELECT * FROM hub_research ORDER BY created_at DESC").all() as unknown as ResearchRow[];
     return rows.map((row) => ({
       id: row.id, topic: row.topic, summary: row.summary, points: parseJson<string[]>(row.points_json, []),
-      sources: parseJson<ResearchSource[]>(row.sources_json, []), createdAt: row.created_at
+      sources: parseJson<ResearchSource[]>(row.sources_json, []),
+      missing: parseJson<string[]>(row.missing_json, []), createdAt: row.created_at
     }));
   }
 
@@ -333,8 +341,8 @@ export class HubDb {
       missing: (input.missing ?? []).slice(0, 5).map((m) => limit(m, 120)),
       createdAt: this.now().toISOString()
     };
-    this.db.prepare("INSERT INTO hub_research (id, topic, summary, points_json, sources_json, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .run(note.id, note.topic, note.summary, JSON.stringify(note.points), JSON.stringify(note.sources), note.createdAt);
+    this.db.prepare("INSERT INTO hub_research (id, topic, summary, points_json, sources_json, missing_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .run(note.id, note.topic, note.summary, JSON.stringify(note.points), JSON.stringify(note.sources), JSON.stringify(note.missing), note.createdAt);
     return note;
   }
 
@@ -716,56 +724,62 @@ export async function fetchNews(rawQuery: string, fetchFn: FetchFn = fetch, now:
       });
     }
     return items;
-  }).catch((error) => { throw new Error(`Hacker News feed failed: ${failText(error)}`); });
-  const rssTask = fetchRssNews(query, now).catch((error) => null);
-  const hn = await hnTask;
-  const rss = await rssTask;
-  const items: NewsItem[] = [...hn, ...(rss || [])];
+  });
+  const [hn, rss] = await Promise.allSettled([hnTask, fetchRssNews(query, now, fetchFn)]);
+  const items = rss.status === "fulfilled" ? rss.value : [];
+  if (hn.status === "fulfilled") items.push(...hn.value);
+  else if (!items.length) throw new Error(`Hacker News feed failed: ${failText(hn.reason)}`);
   items.sort((a, b) => b.points - a.points);
   return { query, items: items.slice(0, 15) };
 }
 
-async function fetchRssNews(query: string, now: Date): Promise<NewsItem[]> {
-  const since = Math.floor(now.getTime() / 1000) - 24 * 60 * 60;
+function parseFeed(xml: string, source: string, now: Date, query: string): NewsItem[] {
+  const parser = new SaxesParser();
+  const items: NewsItem[] = [];
+  let row: Record<string, string> | undefined;
+  let field = "";
+  const append = (value: string) => {
+    if (row && field) row[field] = (row[field] ?? "") + value;
+  };
+  parser.on("opentag", ({ name }) => {
+    if (name === "item") row = Object.create(null);
+    if (row && ["title", "link", "pubDate", "dc:date"].includes(name)) field = name;
+  });
+  parser.on("text", append);
+  parser.on("cdata", append);
+  parser.on("closetag", ({ name }) => {
+    if (name === field) field = "";
+    if (name !== "item" || !row) return;
+    const title = stripHtml(row.title ?? "").trim();
+    const url = httpUrl(row.link);
+    const date = Date.parse(row.pubDate || row["dc:date"] || "");
+    row = undefined;
+    if (!url || !title || !title.toLowerCase().includes(query.toLowerCase())) return;
+    if (!Number.isFinite(date) || date < now.getTime() - 86_400_000 || date > now.getTime()) return;
+    items.push({ title, url, source, points: 0, comments: 0, createdAt: new Date(date).toISOString() });
+  });
+  parser.write(xml).close();
+  return items;
+}
+
+async function fetchRssNews(query: string, now: Date, fetchFn: FetchFn): Promise<NewsItem[]> {
   const feeds = [
     { name: "NDTV", url: "https://feeds.feedburner.com/ndtvnews-news" },
-    { name: "BBC News", url: "http://feeds.bbci.co.uk/news/rss.xml" },
+    { name: "BBC News", url: "https://feeds.bbci.co.uk/news/rss.xml" },
     { name: "Reuters World", url: "https://www.reutersagency.com/feed/?taxonomy=Podcast&post_type=podcast&feed=rss2" },
     { name: "Guardian World", url: "https://www.theguardian.com/world/rss" },
-    { name: "Al Jazeera English", url: "https://feeds.bbci.co.uk/news/world/rss.xml" }
+    { name: "BBC World", url: "https://feeds.bbci.co.uk/news/world/rss.xml" }
   ];
-  const items: NewsItem[] = [];
-  const seen = new Set<string>();
-  for (const feed of feeds) {
-    try {
-      const xmlText = await fetchText(feed.url, fetchFn);
-      const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-      const itemsNode = doc.querySelector("channel")?.querySelectorAll("item");
-      if (!itemsNode) continue;
-      for (const item of itemsNode) {
-        if (!item || !(item instanceof HTMLElement)) continue;
-        const titleEl = item.querySelector("title");
-        const linkEl = item.querySelector("link");
-        const dateEl = item.querySelector("pubDate") ?? item.querySelector("dc\:date");
-        const title = titleEl ? stripHtml(titleEl.textContent ?? "") : "";
-        const link = linkEl ? linkEl.textContent?.trim() ?? "" : "";
-        const pub = dateEl ? (dateEl.textContent ?? "") : "";
-        if (title.length === 0 || link.length === 0) continue;
-        const created = pub.length > 0 ? (() => { const t = new Date(pub); return isNaN(t.getTime()) ? "" : t.toISOString(); })() : "";
-        const age = created ? Math.floor(new Date(created).getTime() / 1000) : 0;
-        if (age > 0 && age < since) continue;
-        const key = title.toLowerCase().slice(0, 80) + "|" + link.slice(0, 120);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        items.push({ title, url: link.startsWith("http") ? link : "https://ndtv.com/", source: feed.name, points: 0, comments: 0, createdAt: created || new Date().toISOString() });
-        if (items.length >= 12) break;
-      }
-      if (items.length >= 12) break;
-    } catch {
-      continue;
+  const results = await Promise.allSettled(feeds.map(async ({ name, url }) =>
+    parseFeed(await fetchText(url, fetchFn), name, now, query)
+  ));
+  const byUrl = new Map<string, NewsItem>();
+  for (const feed of results) {
+    if (feed.status === "fulfilled") {
+      for (const item of feed.value) if (!byUrl.has(item.url)) byUrl.set(item.url, item);
     }
   }
-  return items;
+  return [...byUrl.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 12);
 }
 
 async function fetchText(url: string, fetchFn: FetchFn): Promise<string> {

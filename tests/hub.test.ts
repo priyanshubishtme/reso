@@ -1,3 +1,4 @@
+import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -101,6 +102,7 @@ test("research gathers Wikipedia summaries and DuckDuckGo abstract with sources"
 test("news fetch asks for the last 24 hours and ranks by points", async () => {
   let seenUrl = "";
   const mock: FetchFn = async (url) => {
+    if (!url.includes("hn.algolia.com")) return new Response("<rss/>");
     seenUrl = url;
     return reply({ hits: [
       { title: "Small story", url: "https://a.example", points: 5, num_comments: 1, objectID: "1", created_at: "2026-12-25T06:00:00Z" },
@@ -167,4 +169,40 @@ test("hub API saves profile, application, offer, todo and draft without network"
     await desk.close();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("RSS accepts recent matching stories when other providers fail", async () => {
+  const now = new Date("2026-12-25T08:00:00Z");
+  const item = (title: string, link: string, date = "2026-12-25T07:00:00Z") =>
+    `<item><title><![CDATA[${title}]]></title><link>${link}</link><pubDate>${date}</pubDate></item>`;
+  const mock: FetchFn = async (url) => {
+    if (url.includes("hn.algolia.com")) throw new Error("offline");
+    if (!url.includes("bbci")) return new Response("<broken>");
+    return new Response("<rss><channel>" +
+      item("AI & music", "https://a.example") + item("AI copy", "https://a.example") +
+      item("Sport", "https://b.example") + item("AI old", "https://c.example", "2025-01-01") +
+      item("AI invalid", "javascript:void(0)") + "</channel></rss>");
+  };
+  const { items } = await fetchNews("ai", mock, now);
+  assert.deepEqual(items.map(i => [i.title, i.source]), [["AI & music", "BBC News"]]);
+});
+
+test("legacy research rows survive upgrade and missing details persist across restarts", () => {
+  const dir = mkdtempSync(join(tmpdir(), "hub-migration-"));
+  const path = join(dir, "legacy.sqlite");
+  try {
+    const legacy = new DatabaseSync(path);
+    legacy.exec("CREATE TABLE hub_research (id TEXT PRIMARY KEY, topic TEXT, summary TEXT, points_json TEXT, sources_json TEXT, created_at TEXT)");
+    legacy.exec("INSERT INTO hub_research VALUES ('old','topic','summary','[]','[]','2020-01-01')");
+    legacy.close();
+    const db = new HubDb(path);
+    try {
+      assert.deepEqual(db.listResearch()[0]?.missing, []);
+      db.addResearch({ topic: "new", summary: "", points: [], sources: [], missing: ["deadline"] });
+    } finally { db.close(); }
+    const reopened = new HubDb(path);
+    try {
+      assert.deepEqual(reopened.listResearch().map(n => n.missing), [["deadline"], []]);
+    } finally { reopened.close(); }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
